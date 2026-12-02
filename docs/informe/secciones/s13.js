@@ -26,7 +26,7 @@ module.exports = [
   h2('Limitaciones'),
   parrafo('Las limitaciones conocidas, de más a menos importante para quien vaya a desplegar el sistema; ninguna se presenta como resuelta sin estarlo.', { keepNext: true, despues: 60 }),
   ...lista([
-    '**Lo que nunca se probó:** el despliegue en Render y Neon, GitHub Actions, `TRUST_PROXY` detrás de Render, la subida del logo desde un navegador real (las imágenes de productos y mascotas sí), las mutaciones manuales sobre la tienda y la adopción, Newman de 623 requests contra el compose, la maquetación a 375 px de todas las pantallas y el contraste con colores de marca extremos (lista completa en la sección 10).',
+    '**Lo que nunca se probó:** el despliegue en Render y Neon, `TRUST_PROXY` detrás de Render, la subida del logo desde un navegador real (las imágenes de productos y mascotas sí), las mutaciones manuales sobre la tienda y la adopción, Newman de 623 requests contra el compose, la maquetación a 375 px de todas las pantallas y el contraste con colores de marca extremos (lista completa en la sección 10).',
     `**Límites en la memoria del proceso:** el de intentos de acceso, el de ${r.chatMaxMensajes} mensajes del chat por minuto y el de conexiones son por proceso (sin Redis) y no escalan a varias instancias sin sesiones fijas; tampoco hay límite general de peticiones ni tope de solicitudes por cliente (riesgo de spam).`,
     '**Vencidos sin cierre automático:** las solicitudes de cita, los pedidos (más de 7 días) y las solicitudes de adopción (más de 30) quedan marcados como vencidos hasta que el personal los cierre; no hay avisos por correo o ~push~ (la bandeja se actualiza por sondeo cada 60 s).',
     `**Búsqueda y archivos acotados:** el diccionario determinista solo reconoce las ${r.etiquetas} etiquetas del catálogo y no es un diagnóstico; el logo se valida por sus primeros bytes y se sirve con cabeceras restrictivas, pero no se re-codifica ni se cifra en la base.`,
@@ -36,7 +36,7 @@ module.exports = [
 
   h2('Trabajo futuro'),
   ...lista([
-    'Ejecutar y corregir lo no probado: el despliegue en Render y Neon, GitHub Actions y una revisión completa a 375 px.',
+    'Ejecutar y corregir lo no probado: el despliegue en Render y Neon y una revisión completa a 375 px.',
     'Reforzar la seguridad (segundo factor, CSP en la aplicación web, límite general de peticiones y tope por cliente, refresh token con revocación, JWT en cookie `HttpOnly`, re-codificación de imágenes) y compartir los límites con Redis.',
     'Cerrar automáticamente las solicitudes vencidas y avisar por correo o ~push~; guardar las conversaciones; guardar una zona horaria por clínica y dibujar las fechas especiales en el calendario; añadir paginación y recuperación de contraseña; y mejorar la búsqueda con búsqueda difusa o un modelo de lenguaje.',
   ]),

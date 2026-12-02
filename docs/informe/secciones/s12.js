@@ -19,7 +19,7 @@ module.exports = [
     'Estado del despliegue',
     [
       '**Docker Compose: construido y probado en local.** Se construyeron las imágenes, `docker compose up` levantó los tres servicios, la migración se aplicó sobre una base con datos y el logo subido siguió disponible tras reiniciar la API.',
-      '**Render y Neon: configuración escrita y revisada, NO probada.** Tampoco se ha ejecutado el flujo de integración continua en GitHub Actions: hasta que se haga no hay evidencia de que funcionen de punta a punta.',
+      '**Render y Neon: configuración escrita y revisada, NO probada.** El flujo de integración continua sí se ejecutó en GitHub Actions (1-12-2026, dos ejecuciones en verde), pero del despliegue de punta a punta aún no hay evidencia.',
       'Enlace del despliegue: [[COMPLETAR: enlace de la aplicación desplegada (frontend) y de la API, o «no desplegado»]]',
     ],
     'aviso'
@@ -84,7 +84,7 @@ module.exports = [
   parrafo(
     'El flujo `.github/workflows/ci.yml` se dispara en cada `push` y `pull_request`, cancela la ejecución anterior de la misma rama, no usa secretos reales y tiene cinco trabajos en paralelo: **backend** (ESLint, Jest con cobertura y umbrales, `prisma validate`), ' +
       '**backend-db** (`tests/db` contra un PostgreSQL 16 desechable), **backend-newman** (Postman y prueba del chat), **frontend** (ESLint, Vitest y compilación) y **docker-build** (compila las imágenes sin publicarlas). ' +
-      '**Está escrito, pero nunca se ha ejecutado en GitHub**; sus comandos sí se probaron en local.'
+      '**Se ejecutó en GitHub el 1-12-2026**: dos ejecuciones, una por cada commit publicado, y los cinco trabajos terminaron en verde en ambas (Node 22, la misma versión que usa la imagen de Docker).'
   ),
 
   h2('Despliegue en Render y Neon'),

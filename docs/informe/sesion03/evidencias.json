@@ -1,0 +1,197 @@
+{
+  "fecha": "2026-12-02T03:52:18.791Z",
+  "node": "v24.21.0",
+  "npm": "11.19.0",
+  "rutas": [
+    {
+      "ruta": "/",
+      "estado": "200 OK",
+      "tipo": "application/json; charset=utf-8",
+      "cors": null,
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"servicio\": \"Clinipet API\",\n    \"salud\": \"/api/health\",\n    \"documentacion\": \"/api/docs\"\n  },\n  \"message\": \"API de Clinipet funcionando\"\n}"
+    },
+    {
+      "ruta": "/api/health",
+      "estado": "200 OK",
+      "tipo": "application/json; charset=utf-8",
+      "cors": null,
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\",\n    \"uptime\": 119,\n    \"timestamp\": \"2026-12-02T03:52:19.211Z\"\n  },\n  \"message\": \"Servicio operativo\"\n}"
+    },
+    {
+      "ruta": "/api/public/etiquetas",
+      "estado": "200 OK",
+      "tipo": "application/json; charset=utf-8",
+      "cors": null,
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"clave\": \"VACUNACION\",\n      \"nombre\": \"Vacunación\",\n      \"icono\": \"Syringe\"\n    },\n    {\n      \"clave\": \"DERMATOLOGIA\",\n      \"nombre\": \"Dermatología\",\n      \"icono\": \"Bath\"\n    },\n    {\n      \"clave\": \"ODONTOLOGIA\",\n      \"nombre\": \"Odontología\",\n      \"icono\": \"Smile\"\n    },\n    {\n      \"clave\": \"TRAUMATOLOGIA\",\n      \"nombre\": \"Traumatología\",\n      \"icono\": \"Bone\"\n  ..."
+    },
+    {
+      "ruta": "/api/productos",
+      "estado": "401 Unauthorized",
+      "tipo": "application/json; charset=utf-8",
+      "cors": null,
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Debes iniciar sesión para acceder a este recurso\",\n  \"error\": {\n    \"code\": \"TOKEN_INVALIDO\"\n  }\n}"
+    },
+    {
+      "ruta": "/api/nope",
+      "estado": "404 Not Found",
+      "tipo": "application/json; charset=utf-8",
+      "cors": null,
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Ruta no encontrada: GET /api/nope\",\n  \"error\": {\n    \"code\": \"RUTA_NO_ENCONTRADA\"\n  }\n}"
+    }
+  ],
+  "cors": {
+    "ruta": "/api/health",
+    "estado": "200 OK",
+    "tipo": "application/json; charset=utf-8",
+    "cors": "http://localhost:5173",
+    "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\",\n    \"uptime\": 119,\n    \"timestamp\": \"2026-12-02T03:52:19.220Z\"\n  },\n  \"message\": \"Servicio operativo\"\n}"
+  },
+  "recarga": [
+    "Change detected in 'C:\\\\Users\\\\LENOVO\\\\Desktop\\\\vetsaas\\\\backend\\\\src\\\\app.js'",
+    "Restarting 'src/server.js'",
+    "22:52:20 INFO  API Clinipet escuchando en http://localhost:3000 (development)",
+    "22:52:20 INFO  Swagger UI: http://localhost:3000/api/docs",
+    "22:52:20 INFO  Chat en tiempo real: ws://localhost:3000/chat"
+  ],
+  "git": {
+    "remoto": "origin\thttps://github.com/DiegoCoaguilaArenas/veterinaria.git (fetch)",
+    "commits": [
+      "9537df7 Renombra la plataforma a Clinipet (antes VetSaaS)",
+      "b4b5750 VetSaaS: plataforma SaaS multi-clinica de gestion veterinaria (version inicial)"
+    ],
+    "archivos": 850,
+    "ignorados": [
+      ".gitignore:12:.env\t.env",
+      "backend/.gitignore:2:.env\tbackend/.env",
+      "frontend/.gitignore:5:.env\tfrontend/.env"
+    ],
+    "version": "git version 2.55.0.windows.3"
+  },
+  "dependencias": {
+    "name": "vetsaas-backend",
+    "version": "1.0.0",
+    "description": "Backend de la plataforma SaaS multi-clínica veterinaria (Express + Prisma + PostgreSQL)",
+    "main": "src/server.js",
+    "private": true,
+    "scripts": {
+      "dev": "node --watch src/server.js",
+      "start": "node src/server.js",
+      "start:prod": "prisma migrate deploy && node src/server.js",
+      "prisma:generate": "prisma generate",
+      "prisma:migrate": "prisma migrate dev",
+      "prisma:deploy": "prisma migrate deploy",
+      "prisma:seed": "node prisma/seed.js",
+      "prisma:superadmin": "node prisma/crear-superadmin.js",
+      "prisma:migrar-logos": "node prisma/migrar-logos-a-bd.js",
+      "test": "jest",
+      "test:watch": "jest --watchAll",
+      "test:cov": "jest --coverage",
+      "test:integration": "jest -c jest.db.config.js --runInBand",
+      "lint": "eslint . --max-warnings 0",
+      "postman:build": "node postman/generar-coleccion.js",
+      "postman:test": "node postman/probar-con-fake.js",
+      "postman:run": "newman run postman/Clinipet.postman_collection.json -e postman/Clinipet-Local.postman_environment.json",
+      "postman:fake": "node postman/servidor-prueba.js",
+      "chat:test": "node postman/probar-chat.js"
+    },
+    "engines": {
+      "node": ">=18"
+    },
+    "dependencies": {
+      "@prisma/client": "^6.19.3",
+      "bcryptjs": "^2.4.3",
+      "cors": "^2.8.5",
+      "dotenv": "^16.6.1",
+      "express": "^4.21.2",
+      "helmet": "^8.3.0",
+      "jsonwebtoken": "^9.0.2",
+      "multer": "^2.5.0",
+      "pino": "^10.4.0",
+      "pino-http": "^11.0.0",
+      "prisma": "^6.19.3",
+      "socket.io": "^4.8.4",
+      "swagger-ui-express": "^5.0.1",
+      "zod": "^3.25.76"
+    },
+    "devDependencies": {
+      "@apidevtools/swagger-parser": "^10.1.1",
+      "@eslint/js": "^9.39.5",
+      "ajv": "^8.20.0",
+      "ajv-formats": "^3.0.1",
+      "eslint": "^9.39.5",
+      "globals": "^15.15.0",
+      "jest": "^29.7.0",
+      "newman": "^6.2.3",
+      "socket.io-client": "^4.8.4",
+      "supertest": "^7.1.0"
+    }
+  },
+  "ci": [
+    {
+      "numero": 2,
+      "commit": "9537df7",
+      "estado": "completed/success",
+      "url": "https://github.com/DiegoCoaguilaArenas/veterinaria/actions/runs/46804956324",
+      "jobs": [
+        {
+          "nombre": "Frontend (lint + pruebas + build)",
+          "resultado": "success",
+          "segundos": 142
+        },
+        {
+          "nombre": "Docker (compilar imágenes)",
+          "resultado": "success",
+          "segundos": 65
+        },
+        {
+          "nombre": "Backend (PostgreSQL real)",
+          "resultado": "success",
+          "segundos": 39
+        },
+        {
+          "nombre": "Backend (colección Postman + chat)",
+          "resultado": "success",
+          "segundos": 45
+        },
+        {
+          "nombre": "Backend (lint + pruebas)",
+          "resultado": "success",
+          "segundos": 67
+        }
+      ]
+    },
+    {
+      "numero": 1,
+      "commit": "b4b5750",
+      "estado": "completed/success",
+      "url": "https://github.com/DiegoCoaguilaArenas/veterinaria/actions/runs/46802091313",
+      "jobs": [
+        {
+          "nombre": "Backend (PostgreSQL real)",
+          "resultado": "success",
+          "segundos": 44
+        },
+        {
+          "nombre": "Backend (colección Postman + chat)",
+          "resultado": "success",
+          "segundos": 34
+        },
+        {
+          "nombre": "Docker (compilar imágenes)",
+          "resultado": "success",
+          "segundos": 65
+        },
+        {
+          "nombre": "Backend (lint + pruebas)",
+          "resultado": "success",
+          "segundos": 44
+        },
+        {
+          "nombre": "Frontend (lint + pruebas + build)",
+          "resultado": "success",
+          "segundos": 133
+        }
+      ]
+    }
+  ]
+}

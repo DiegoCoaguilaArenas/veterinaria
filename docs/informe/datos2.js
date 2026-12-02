@@ -21,7 +21,7 @@ const backend = {
   eslintAvisos: d.backend.lintAvisos,
 };
 
-// Pruebas contra PostgreSQL 16 real (tests/db): 7 suites / 59 pruebas ejecutadas, todas correctas.
+// Pruebas contra PostgreSQL 16 real (tests/db): 9 suites / 80 pruebas ejecutadas, todas correctas (7 / 59 el 26-11; 9 / 80 el 27-11; también en el CI de GitHub el 1-12).
 const db = { suites: d.backend.testsDb.suites, tests: d.backend.testsDb.tests };
 
 const ch = d.frontend.chunksNuevos;

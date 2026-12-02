@@ -157,14 +157,14 @@ function figuraDespliegueV2() {
 
   // --- Integración continua ---
   s += caja({
-    x: 200, y: 706, w: 780, h: 62, titulo: 'GitHub Actions (.github/workflows/ci.yml): escrito, NO ejecutado en GitHub', size: 11.5, dash: '5,4', fill: C.ambarFondo, stroke: C.ambarBorde,
+    x: 200, y: 706, w: 780, h: 62, titulo: 'GitHub Actions (.github/workflows/ci.yml): ejecutado en GitHub, en verde (1-12-2026)', size: 11.5, fill: C.fondo, stroke: C.primario,
     detalle: ['jobs: backend (lint + Jest), backend-db (PostgreSQL real), backend-newman, frontend y docker-build (compila las imágenes sin publicarlas)'],
   });
 
   // Leyenda y fuente
   s += rect(20, 706, 150, 62, { fill: '#FAFCFC', stroke: C.borde, sw: 1.2, rx: 8 });
   s += rect(32, 718, 22, 11, { fill: C.fondo, stroke: C.primario, sw: 1.8, rx: 3 });
-  s += texto(60, 728, 'probado en local', { size: 10.5 });
+  s += texto(60, 728, 'probado (local o GitHub)', { size: 10.5 });
   s += rect(32, 740, 22, 11, { fill: C.ambarFondo, stroke: C.ambarBorde, sw: 1.5, rx: 3, dash: '3,2' });
   s += texto(60, 750, 'no probado', { size: 10.5 });
   s += texto(500, 796, 'Fuente: elaboración propia a partir de docker-compose.yml, render.yaml, frontend/nginx.conf y .github/workflows/ci.yml.', { size: 10.5, fill: C.grisClaro, anchor: 'middle', italica: true });

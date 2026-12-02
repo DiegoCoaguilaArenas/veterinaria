@@ -32,7 +32,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 
 ### Qué está verificado y qué NO
 
-> **Importante.** Las imágenes Docker y el `docker-compose.yml` se **construyeron y probaron en local** (Docker Desktop, 2026-11-21). El despliegue en **Render y Neon NO se ha probado** y los workflows de **GitHub Actions NO se han ejecutado aún**: los archivos `render.yaml` y `.github/workflows/ci.yml` están escritos y revisados, pero hasta que tú ejecutes esos pasos no hay evidencia de que funcionen de punta a punta. El [checklist de la sección 7](#7-checklist-post-despliegue) sirve para comprobarlo.
+> **Importante.** Las imágenes Docker y el `docker-compose.yml` se **construyeron y probaron en local** (Docker Desktop, 2026-11-21). El despliegue en **Render y Neon NO se ha probado**: `render.yaml` está escrito y revisado, pero hasta que tú ejecutes esos pasos no hay evidencia de que funcione de punta a punta. El workflow de **GitHub Actions sí se ejecutó** (2026-12-01): dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker). El [checklist de la sección 7](#7-checklist-post-despliegue) sirve para comprobarlo.
 
 | Aspecto | Estado |
 |---|---|
@@ -557,14 +557,14 @@ Si todos los puntos pasan, el despliegue está verificado **por ti**: anota la f
 - **Carrera de migraciones.** `prisma migrate deploy` se ejecuta en el arranque de cada instancia: con varias réplicas arrancando a la vez podrían competir. Con una instancia (lo previsto) es aceptable; para escalar, mueve las migraciones a un paso previo (*pre-deploy command* en un plan de pago de Render, o un servicio de migración aparte en Compose).
 - **Plan gratuito de Render:** arranque en frío (~50 s), sueño a los ~15 min, WebSocket cortados al dormirse y base de datos gratuita que caduca (30 días): adecuado para demostrar, no para operar.
 - **Logos en la base de datos:** cada logo (hasta 1 MiB) ocupa espacio en PostgreSQL y viaja en el `pg_dump`. Es aceptable para un logo por clínica; si hiciera falta almacenar muchos archivos, habría que añadir un driver de almacenamiento de objetos (el contrato de `backend/src/storage` lo permite sin tocar los servicios).
-- **Lo no probado:** el despliegue en Render y Neon (incluido `TRUST_PROXY=1` detrás del balanceador de Render), la ejecución real de GitHub Actions, la subida de un logo desde un navegador real, la maquetación a 375 px de todas las pantallas y el flujo de reserva completo del cliente en el navegador. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
+- **Lo no probado:** el despliegue en Render y Neon (incluido `TRUST_PROXY=1` detrás del balanceador de Render), la subida de un logo desde un navegador real, la maquetación a 375 px de todas las pantallas y el flujo de reserva completo del cliente en el navegador. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
 - **Sin CSP en la SPA, sin copias automáticas, sin recuperación de contraseña por correo.**
 
 ---
 
 ## 10. Integración continua (GitHub Actions)
 
-El flujo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull request` (una ejecución nueva de la misma rama cancela la anterior) con Node 22. **No usa secretos reales**: las claves que aparecen en el archivo son valores de prueba que solo existen durante la ejecución. **Este flujo no se ha ejecutado aún en GitHub**: los comandos equivalentes sí se ejecutaron en local, pero la primera ejecución real puede requerir ajustes (el badge de CI del README mostrará el resultado).
+El flujo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull request` (una ejecución nueva de la misma rama cancela la anterior) con Node 22. **No usa secretos reales**: las claves que aparecen en el archivo son valores de prueba que solo existen durante la ejecución. **Este flujo ya se ejecutó en GitHub** (2026-12-01): dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker), a la primera. El badge de CI del README muestra el resultado de la última ejecución.
 
 | Job | Qué hace |
 |---|---|

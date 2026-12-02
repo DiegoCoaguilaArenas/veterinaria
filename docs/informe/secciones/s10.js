@@ -110,7 +110,6 @@ module.exports = [
   parrafo('**Qué NO se probó**', { keepNext: true, despues: 60, alineacion: 'izquierda' }),
   ...lista([
     '**Despliegue en Render y Neon**: las imágenes Docker y `docker compose` sí se construyeron y probaron en local (con una migración sobre una base con datos), pero ningún servicio de nube se ha usado.',
-    '**GitHub Actions**: el flujo `.github/workflows/ci.yml` está escrito y sus comandos se ejecutaron en local, pero **nunca se ha ejecutado en GitHub**.',
     '**`TRUST_PROXY` y el límite de intentos detrás del balanceador de Render**: solo con pruebas automáticas, no con un proxy real de la nube.',
     '**Subida del logo desde un navegador real**: se verificó con curl, Newman y Supertest, no arrastrando un archivo en la interfaz (las imágenes de productos y de mascotas sí se subieron desde el navegador).',
     '**Newman completo contra el compose**: la colección de 623 requests solo se corrió contra la API simulada; las 565 anteriores sí pasaron contra el compose con PostgreSQL real (26-11).',

@@ -244,13 +244,12 @@ const verificacion = {
   navegadorSobreDocker: true, // buscador, bandeja, tres plantillas, y (26-11) subida de imágenes de producto y de mascota, pedidos vencidos y rechazo con motivo
   imagenesDesdeNavegadorReal: true, // productos y fotos de mascotas: subidas desde el navegador contra la API real (26-11-2026)
   despliegueEjecutado: false, // Render/Neon: configuración preparada, NO ejecutada
-  actionsEjecutado: false, // el workflow .github/workflows/ci.yml NO se ejecutó en GitHub
+  actionsEjecutado: true, // el workflow .github/workflows/ci.yml se ejecutó en GitHub el 2026-12-01: 2 ejecuciones, 5 trabajos en verde cada una
   logoDesdeNavegadorReal: false, // la subida del LOGO desde el navegador real no se probó (sí la de productos y mascotas)
   movil375TodasLasPantallas: false, // se revisaron la tienda, la adopción, los pedidos, las favoritas y el menú, no todas las pantallas
   reservaClienteEnNavegador: true, // probado a mano por el usuario en su entorno local (npm run dev, 27-11-2026), con resultado correcto
   noProbado: [
     'Despliegue en Render/Neon',
-    'Ejecución real del workflow de GitHub Actions',
     'Subida del logo desde el navegador real (las imágenes de productos y mascotas sí se probaron)',
     'Maquetación a 375 px de todas las pantallas (se revisaron las de tienda, adopción, favoritas y el menú)',
     'Mutaciones manuales sobre la tienda, la adopción y los favoritos',

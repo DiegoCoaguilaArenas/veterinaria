@@ -57,7 +57,7 @@ Capacidades principales:
 | Frontend | **Tailwind CSS 3** | Estilos *mobile-first* y marca blanca con variables CSS |
 | Frontend | **Axios**, **FullCalendar 6**, **lucide-react**, **socket.io-client** | Cliente HTTP, agenda, iconos y chat |
 | Frontend | **Vitest**, **Testing Library**, **ESLint 9** | Pruebas y calidad de código |
-| Despliegue | **Docker**, **Docker Compose**, **nginx**, **Render**, **GitHub Actions** | Docker Compose construido y probado en local; Render y CI sin ejecutar (ver [Limitaciones](#limitaciones)) |
+| Despliegue | **Docker**, **Docker Compose**, **nginx**, **Render**, **GitHub Actions** | Docker Compose construido y probado en local; CI de GitHub Actions en verde (2026-12-01); Render sin ejecutar (ver [Limitaciones](#limitaciones)) |
 
 ## Arquitectura
 
@@ -127,7 +127,7 @@ vetsaas/
     └── informe/                 generador del informe técnico (Word, con docx-js)
 ```
 
-`docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` y `.github/workflows/ci.yml` están escritos y revisados, pero **no se han ejecutado** en Render ni en GitHub Actions (ver [Limitaciones](#limitaciones)).
+`docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` está escrito y revisado, pero **no se ha ejecutado** en Render (ver [Limitaciones](#limitaciones)); `.github/workflows/ci.yml` sí se ejecutó en GitHub Actions el 2026-12-01: dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
 
 ## Requisitos
 
@@ -394,7 +394,7 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 | Lint y build del frontend | 0 errores y 0 avisos; compilación sin errores |
 | API | 94 operaciones, 70 rutas, 17 públicas, 70 restringidas por rol, 74 códigos de error |
 
-La suite `tests/db` se ejecutó contra una PostgreSQL 16 real desechable en la máquina de desarrollo; el job `backend-db` de CI (que la repite en GitHub) **no se ha ejecutado aún**. Detalle de qué garantiza cada suite y qué no en [`backend/tests/README.md`](backend/tests/README.md).
+La suite `tests/db` se ejecutó contra una PostgreSQL 16 real desechable en la máquina de desarrollo; el job `backend-db` de CI la repite en GitHub y **pasó en verde el 2026-12-01**. Detalle de qué garantiza cada suite y qué no en [`backend/tests/README.md`](backend/tests/README.md).
 
 ## Despliegue
 

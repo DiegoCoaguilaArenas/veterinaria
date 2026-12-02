@@ -9,7 +9,7 @@ Hay dos suites con propósitos distintos:
 | Suite | Comando | Base de datos | ¿Obligatoria? | Tamaño (2026-11-21) |
 |---|---|---|---|---|
 | **Principal** (`tests/unit` + `tests/integration`) | `npm test` | Ninguna: Prisma se sustituye por un **fake en memoria** (`tests/helpers/fakePrisma.js`) | Sí: es la que valida el proyecto | 68 suites, 8396 tests |
-| **PostgreSQL real** (`tests/db`) | `npm run test:integration` | PostgreSQL real, base desechable cuyo nombre contenga `test` (**la vacía**) | No: opcional; sin `DATABASE_URL_TEST` se omite (código 0) | 7 suites, 59 tests |
+| **PostgreSQL real** (`tests/db`) | `npm run test:integration` | PostgreSQL real, base desechable cuyo nombre contenga `test` (**la vacía**) | No: opcional; sin `DATABASE_URL_TEST` se omite (código 0) | 9 suites, 80 tests |
 
 Además hay tres comprobaciones que no son Jest: `npm run lint` (ESLint, 0 avisos), `npm run postman:test` (Newman, 623 requests, 0 fallos) y `npm run chat:test` (chat en tiempo real, 10 de 10 comprobaciones).
 
@@ -129,7 +129,7 @@ mide qué líneas se ejecutan, no si las aserciones detectarían un fallo: por e
 | Columna `bytea` de `archivos` (driver `bd`) | El fake guarda el `Buffer` tal cual | Sí: ida y vuelta de los 256 valores de byte, incluido `0x00` (`storage.bd`) |
 | `pg_advisory_xact_lock` (candado por veterinario) | **Solo se verifica que se invoca** (`$calls.queryRaw`) | Sí: se prueba que funciona |
 | Concurrencia real y aislamiento transaccional | No: el fake es secuencial (la transacción es una instantánea con rollback) | Sí: 2 `POST /citas` del personal simultáneos → `[201, 409]`; dos aceptaciones simultáneas de solicitudes solapadas → `[200, 409]` |
-| SQL real, collation en `orderBy`, precisión de `timestamptz(3)` | No | Parcial: solo lo que ejercitan esos 59 tests |
+| SQL real, collation en `orderBy`, precisión de `timestamptz(3)` | No | Parcial: solo lo que ejercitan esos 80 tests |
 | Que `schema.prisma` y la BD coincidan | No | Sí: `prisma db push` crea las tablas desde el schema |
 | Que el SQL de las **migraciones** funcione | No | **No** (la suite usa `db push`, no `migrate deploy`): se comprobó aparte con `prisma migrate deploy` sobre una base con datos (Docker) |
 | Cliente Prisma generado | No (se sustituye) | Sí (exige `npm run prisma:generate`) |
@@ -201,7 +201,7 @@ shell**: no se lee de `.env`.
    `tests/db/datos.js` (`prisma.<modelo>.create`, bcrypt coste 4) y cierra con `prisma.$disconnect()`.
 4. Sin reloj falso: las fechas son `Date.now()` + varios días a una hora UTC fija. Un solo worker (`--runInBand`).
 
-### Las 7 suites (59 tests)
+### Las 9 suites (80 tests)
 
 | Archivo | Tests | Qué comprueba |
 |---|---|---|
@@ -211,11 +211,13 @@ shell**: no se lee de `.env`.
 | `storage.bd.db.test.js` | 6 | Driver `bd`: los bytes guardados son exactamente los leídos (incluidos `0x00` y los 256 valores), la fila guarda `mime`, `tamano` y `contenido`, leer una clave inexistente da `null`, clave única (`P2002`, la primera fila se conserva), eliminar es idempotente y solo borra esa fila, y la migración de logos de disco a la BD conserva la clave y es idempotente |
 | `tienda.concurrencia.db.test.js` | 4 | Dos pedidos se disputan la última unidad y se confirman a la vez (5 repeticiones): un 200 y un 409 `STOCK_INSUFICIENTE`, stock en 0 y nunca negativo; 5 pedidos para 2 unidades; doble cancelación del mismo pedido confirmado (el stock se devuelve una sola vez); 7 pedidos simultáneos del mismo cliente (solo 5 se crean) |
 | `adopcion.concurrencia.db.test.js` | 4 | Dos solicitudes de la misma mascota aprobadas a la vez (5 repeticiones): un 200 y un 409 `MASCOTA_NO_DISPONIBLE`, la mascota queda ADOPTADA una vez y solo el ganador recibe la `Mascota`; la misma solicitud aprobada por dos usuarios; 3 solicitudes simultáneas del mismo cliente (una sola se crea); 6 fotos simultáneas (exactamente 4, con órdenes 0 a 3) |
+| `horarios.restricciones.db.test.js` | 14 | La migración `horarios_veterinario`: sus 3 `CHECK` (día o fecha, día válido, libre o bloque), la FK `Restrict`, la API con tipos reales (columna `DATE`; guardar de nuevo reemplaza todo), 5 guardados simultáneos del mismo veterinario (candado `horario:<id>`: queda exactamente el horario de uno solo) y el 422 `FUERA_DE_HORARIO` para el cliente frente al personal que sí programa |
+| `recomendaciones.restricciones.db.test.js` | 7 | La migración `recomendaciones`: su `CHECK` (título y contenido no vacíos), el enumerado de categorías y su orden, la FK `Restrict`, la API con tipos reales (el compañero no toca la recomendación de otro, el administrador sí) y la vista pública sin el autor |
 | `tienda.restricciones.db.test.js` | 20 | Los 5 `CHECK` de la migración (stock y precio no negativos, cantidad positiva, precio de línea no negativo, edad entre 0 y 360), los únicos (nombre de producto por clínica, favorito por cliente y clínica) y las claves foráneas `Restrict`. Como la suite usa `db push`, que no crea los `CHECK`, el `beforeAll` aplica los `ALTER TABLE ... CHECK` leídos de la migración |
 
-> **Estado de verificación:** las 7 suites (59 tests) se **ejecutaron contra una PostgreSQL 16 real y desechable y pasaron
-> en verde**. El job `backend-db` de `.github/workflows/ci.yml` las repite en GitHub contra un servicio `postgres:16`
-> (`vetsaas_test`), pero ese flujo **no se ha ejecutado aún**. Lo que la suite **no** cubre: el SQL de las migraciones
+> **Estado de verificación:** las 9 suites (80 tests) se **ejecutaron contra una PostgreSQL 16 real y desechable y pasaron
+> en verde** (las 2 últimas, el 2026-11-27). El job `backend-db` de `.github/workflows/ci.yml` las repite en GitHub contra un servicio `postgres:16`
+> (`vetsaas_test`) y **pasó en verde el 2026-12-01**. Lo que la suite **no** cubre: el SQL de las migraciones
 > (usa `db push`), el seed, ni el resto de consultas de los módulos, que solo se ejercitan con el fake.
 
 ## 6. Verificación manual de mutación
@@ -494,10 +496,9 @@ Para el informe técnico: esto es lo que la suite **no** garantiza.
 - **Schema y restricciones replicados a mano:** el fake reimplementa 3 unicidades y las FK; si
   `schema.prisma` cambia y el fake no, los tests pueden pasar con un schema distinto. No comprueba la
   generación del cliente Prisma.
-- **`tests/db` cubre solo una parte** (7 suites, 59 tests: concurrencia de citas del personal y de solicitudes,
-  4 restricciones, el driver `bd`, y la tienda y la adopción: stock de la última unidad, aprobación única de una adopción, tope de fotos y los 5 `CHECK`) y es opcional. Se **ejecutó contra una PostgreSQL 16 real y desechable y pasó en
-  verde**, pero solo en la máquina de desarrollo: el job `backend-db` de CI (que la repite en GitHub) no se ha
-  ejecutado aún. Usa `db push`, así que **no valida el SQL de las migraciones**; eso se comprobó aparte con
+- **`tests/db` cubre solo una parte** (9 suites, 80 tests: concurrencia de citas del personal y de solicitudes,
+  4 restricciones, el driver `bd`, la tienda y la adopción: stock de la última unidad, aprobación única de una adopción, tope de fotos y los 5 `CHECK`, y los horarios y las recomendaciones: sus `CHECK`, FK y el candado del horario) y es opcional. Se **ejecutó contra una PostgreSQL 16 real y desechable y pasó en
+  verde**, en la máquina de desarrollo y en el job `backend-db` de CI en GitHub (2026-12-01). Usa `db push`, así que **no valida el SQL de las migraciones**; eso se comprobó aparte con
   `prisma migrate deploy` sobre una base con datos.
 - **El seed no se ejecuta contra una base real** en ninguna suite automatizada; `unit/seed.test.js` lo
   prueba contra un fake.
@@ -514,7 +515,7 @@ Para el informe técnico: esto es lo que la suite **no** garantiza.
 - **Límite de intentos y `TRUST_PROXY`:** se prueban con la app real y un proxy simulado por cabeceras
   (`X-Forwarded-For`); con nginx se comprobó a mano el 429 en local, pero `TRUST_PROXY=1` detrás del balanceador real
   de Render no se ha probado.
-- **Mutaciones y CI:** la verificación por mutación es manual (no corre en CI) y GitHub Actions no se ha ejecutado aún.
+- **Mutaciones y CI:** la verificación por mutación es manual (no corre en CI) y GitHub Actions se ejecutó el 2026-12-01 con las cinco etapas en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
 - **Chatbot:** el motor es de reglas (no hay LLM), así que las pruebas fijan frases concretas: una redacción que
   nadie probó puede caer en `no_entendido`. El chat se prueba con un servidor y un cliente reales pero **de un solo
   proceso** y con el fake de Prisma: no cubre varias instancias (el límite de mensajes y el conteo de conexiones son

@@ -150,7 +150,7 @@ const RNF = [
   ['RNF-17', 'Privacidad', 'Búsqueda por necesidad determinista y sin servicios externos (diccionario cerrado de 18 etiquetas): el texto no sale del servidor y el mismo texto da el mismo resultado.'],
   ['RNF-18', 'Seguridad', 'Cabeceras con `helmet` (CSP estricta) y límite de 5 intentos fallidos en 15 minutos por IP y correo en el login (429 `DEMASIADOS_INTENTOS`); `TRUST_PROXY` fija la IP real (sección 9).'],
   ['RNF-19', 'Observabilidad', 'Registros `pino` (JSON en producción), una línea por petición, con censura de contraseñas, JWT, `Authorization` y cookies; nivel con `LOG_LEVEL`.'],
-  ['RNF-20', 'Mantenibilidad', `ESLint con --max-warnings 0 (backend: ${d.backend.lintAvisos} avisos; frontend: ${d.frontend.lintAvisos}) y un flujo de GitHub Actions (\`.github/workflows/ci.yml\`) con lint, pruebas, suite PostgreSQL, Newman, frontend e imágenes: **escrito, no ejecutado en GitHub**.`],
+  ['RNF-20', 'Mantenibilidad', `ESLint con --max-warnings 0 (backend: ${d.backend.lintAvisos} avisos; frontend: ${d.frontend.lintAvisos}) y un flujo de GitHub Actions (\`.github/workflows/ci.yml\`) con lint, pruebas, suite PostgreSQL, Newman, frontend e imágenes: **ejecutado en GitHub el 1-12-2026, con todos sus trabajos en verde**.`],
   ['RNF-21', 'Seguridad', 'Las imágenes de productos (1 por producto) y de mascotas en adopción (hasta 4) tienen las mismas defensas que el logotipo (tipo por magic bytes, 1 MiB, nombre generado, `nosniff` y CSP `sandbox`).'],
   ['RNF-22', 'Integridad', 'El stock no queda negativo: se revalida bajo candado por clínica al confirmar un pedido y la base de datos lo impide con un `CHECK`; las aprobaciones de adopción y el tope de fotos usan candados análogos.'],
   ['RNF-23', 'Rendimiento', 'Los listados nuevos (productos, pedidos, adopciones y solicitudes) son paginados, con un máximo de 50 elementos por página (12 por defecto), y llevan índices según sus consultas.'],
@@ -227,7 +227,7 @@ module.exports = [
     filas: [
       ['RF-45 a RF-63 (búsqueda, solicitudes, pacientes, logo, plantilla e interfaz)', 'Implementados', 'Pruebas de integración y de reglas puras; `tests/db` con concurrencia (un 200 y un 409 al aceptar dos solicitudes solapadas) y almacenamiento en BD; carpetas 15 a 17 de Newman; en el navegador sobre Docker: buscador, bandeja y aceptación, nueva cita (paso 1), las tres plantillas y la bandeja a 375 px; el logo persiste tras reiniciar la API. **La subida del logo desde el navegador real no se probó** (solo curl y Newman).'],
       ['RNF-14 a RNF-19', 'Cumplidos', 'Pruebas de magic bytes, límites, cabeceras, drivers, sondeo, búsqueda determinista, límite de intentos y registros; el 429 del login se comprobó a través de nginx en Docker.'],
-      ['RNF-20', 'Parcial', 'ESLint con 0 avisos en backend y frontend; el flujo de GitHub Actions está escrito, pero no se ejecutó en GitHub.'],
+      ['RNF-20', 'Implementados', 'ESLint con 0 avisos en backend y frontend; el flujo de GitHub Actions se ejecutó en GitHub el 1-12-2026 con todos sus trabajos en verde.'],
     ],
     origen: 'elaboración propia; mediciones del ' + d.FECHA_MEDICION + ' (sección 10).',
   }),

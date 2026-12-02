@@ -7,6 +7,7 @@
     "informe": "node generar-informe.js",
     "figuras": "node figuras.js",
     "sesion02": "node sesion02/generar-sesion02.js",
+    "sesion03": "node sesion03/generar-sesion03.js",
     "hito1": "node hito1/generar-hito1.js"
   },
   "dependencies": {
