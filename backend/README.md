@@ -665,7 +665,7 @@ backend/
     migrar-logos-a-bd.js  mueve los logos de disco a la tabla `archivos` (npm run prisma:migrar-logos)
   src/
     server.js             arranque (listen), enlace del chat Socket.io (/chat) y cierre ordenado
-    app.js                Express: trust proxy, registro de peticiones, helmet, CORS, JSON (límite 100 kb), /api/health, documentación, rutas, 404 y errores
+    app.js                Express: trust proxy, registro de peticiones, helmet, CORS, JSON (límite 100 kb), GET / (bienvenida), /api/health, documentación, rutas, 404 y errores
     config/               env.js (validación de variables con Zod), prisma.js (cliente), logger.js (pino con censura de datos sensibles)
     constants/            roles, estados (cita, clínica, modalidad; bloqueantes y vigentes), iconos y etiquetas (catálogo de 18)
     middlewares/          authenticate, authorize, tenantScope, validate, notFound, errorHandler, requestLogger,

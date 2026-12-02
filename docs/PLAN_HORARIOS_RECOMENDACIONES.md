@@ -159,4 +159,11 @@ Zod + OpenAPI + errores + Postman + tests (unit de reglas puras, integración, `
 
 ### Cierre — documentación regenerada (2026-11-28)
 `docs/informe/datos.js` (única fuente; bloque nuevo `ext2`), `datos2.js`, secciones 2, 4 a 8, 10, 11, 13 y 14 del informe (RF-86 a RF-97 y RNF-25 a RNF-27, tabla de estado, 8 operaciones nuevas marcadas con §, 4 códigos de error, 2 entidades y 2 migraciones, rutas y pantallas, lo no probado), figura 3 del informe con `HorarioVeterinario` y `Recomendacion`, documento del Hito 1 (RF, RNF, RN-35 a RN-38, entidades, campos y relaciones; sus figuras ER no incluyen las dos entidades nuevas), `README.md`, `backend/README.md` (tabla de las 94 operaciones, carpetas 21 y 22 de Postman), `backend/tests/README.md`, `frontend/README.md`, `docs/DESPLIEGUE.md` y `CLAUDE.md`. Informe: ≈ 50 páginas en Word (medidas con `medir-paginas.ps1`).
-**No actualizado a propósito:** `Sesion02_Propuesta_Diseno_Clinipet.docx` (cifras del 19-11). El informe y los README declaran como NO probado: las migraciones de horarios y recomendaciones y sus suites `tests/db` en PostgreSQL real, Newman de 623 requests contra el compose y la pestaña «Consejos» con MOSAICO en navegador.
+**No actualizado a propósito:** `Sesion02_Propuesta_Diseno_VetSaaS.docx` (cifras del 19-11). El informe y los README declaran como NO probado: las migraciones de horarios y recomendaciones y sus suites `tests/db` en PostgreSQL real, Newman de 623 requests contra el compose y la pestaña «Consejos» con MOSAICO en navegador.
+
+### Cierre de los pendientes (2026-12-01)
+Lo que los registros de las fases B y C dejaban como NO verificado o pendiente quedó resuelto:
+- **Migraciones y `tests/db`:** `horarios_veterinario` y `recomendaciones` se aplicaron con `prisma migrate deploy` en la base local del usuario y las suites `horarios.restricciones.db.test.js` y `recomendaciones.restricciones.db.test.js` pasaron contra una PostgreSQL 16 desechable (2026-11-27): `tests/db` queda en **9 suites / 80 tests** en verde (14 y 7 tests de las dos nuevas). También pasan en el job `backend-db` del CI de GitHub.
+- **Navegador:** el usuario probó a mano horarios, recomendaciones, reserva del cliente y la pestaña «Consejos» en su entorno local; resultado correcto.
+- **Documentación:** informe, READMEs y `CLAUDE.md` regenerados con las cifras finales (backend 68 suites / 8396 tests; el 8392 de los registros anteriores es previo a los 4 tests de `GET /`, la bienvenida de la API).
+- **Sigue sin verificarse:** Newman de 623 requests contra el compose y el despliegue en Render y Neon.

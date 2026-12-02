@@ -1,0 +1,73 @@
+# HANDOFF — estado del trabajo de Clinipet
+
+Última actualización: 2026-12-01. Es el estado **cambiante** del trabajo; el contexto estable del proyecto está en `CLAUDE.md`. Se actualiza al cerrar cada tanda de trabajo. No contiene secretos.
+
+## 1. Objetivo
+
+Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestión veterinaria, como proyecto integrador de la asignatura *Plataformas para el Desarrollo de Aplicaciones* (Unidad III). Lo trabajado en esta etapa:
+
+1. Plan `docs/PLAN_HORARIOS_RECOMENDACIONES.md`: calendario compacto (A), horarios por veterinario con aviso «fuera de horario» (B) y recomendaciones por especie con pestaña «Consejos» (C). **Hecho.**
+2. Entregable de la **Sesión 3** (guía «Configuración del backend»: Node, Express, estructura modular): backend verificable, `README`, `.env`/`.gitignore` y **repositorio en GitHub**, más un Word con las evidencias. **Hecho.**
+3. **Renombre a Clinipet** (solo la marca visible). **Hecho.**
+4. El **frontend lo rediseñará un tercero**: se le entregan capturas de todas las pantallas. **Capturas hechas; el rediseño no ha empezado.**
+
+## 2. Dónde me quedé
+
+- **Git:** rama `main`, `HEAD` = `d3c5f2e`, subido a https://github.com/DiegoCoaguilaArenas/veterinaria (repositorio **público**). Los cambios de esta última tanda (los `.md` actualizados, las herramientas de captura y este archivo) están **sin commit**: ver `git status`.
+- **Pruebas (última corrida completa):** backend 68 suites / 8396 tests y lint 0; frontend 142 archivos / 2288 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27).
+- **CI de GitHub Actions:** 3 ejecuciones (`b4b5750`, `9537df7`, `d3c5f2e`), todas en verde, con sus 5 trabajos.
+- **Documentos:** informe técnico regenerado (50 páginas); documento de la Sesión 3 generado (14 páginas).
+- **Docker:** Docker Desktop estaba apagado al cierre. El compose del proyecto (`vetsaas-web-1`, `-api-1`, `-db-1`, web en el puerto 8080) se levanta con `docker compose up --build -d`; sus contenedores arrancan las migraciones solos (`start:prod`). No hay contenedores de pruebas.
+- **Sin verificar:** Newman de 623 requests contra el compose, despliegue en Render y Neon, subida del logo desde un navegador real, mutaciones manuales sobre los módulos nuevos.
+
+## 3. Archivos de uso
+
+| Archivo o carpeta | Para qué sirve |
+|---|---|
+| `CLAUDE.md` | Contexto estable: stack, arquitectura, comandos, estado verificado y reglas de trabajo. |
+| `docs/PLAN_HORARIOS_RECOMENDACIONES.md` | Plan y registro de las fases A, B y C, con su «Cierre de los pendientes». |
+| `docs/informe/datos.js` (y `datos2.js`) | Única fuente de cifras del informe. Tras cambiarlas: `node generar-informe.js` una sola vez. |
+| `docs/informe/Informe_Tecnico_Clinipet.docx` | Informe técnico. Se mide con `docs/informe/medir-paginas.ps1`. |
+| `docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx` y `docs/informe/sesion03/` | Documento de la Sesión 3 y sus scripts: `recoger-evidencias.js`, `capturar.js`, `generar-sesion03.js` (`npm run sesion03`). Necesitan `npm run dev` del backend en marcha. |
+| `docs/capturas-frontend/` | Capturas de todas las pantallas (escritorio y móvil) y `LEEME.md` (ruta ↔ archivo de código). `herramientas/` repite las capturas. |
+| `backend/README.md` | API, variables, «Verificación rápida» y diferencias con la guía de la Sesión 3. |
+| `backend/tests/README.md` | Estrategia de pruebas y cobertura de `tests/db`. |
+| `docs/DESPLIEGUE.md` | Docker, Render, Neon y CI. |
+| `.github/workflows/ci.yml` | Integración continua (5 trabajos). |
+
+Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra terminal `cd frontend` → `npm run dev`. Sin base de datos: `npm run postman:fake` (backend) y `npm run dev:fake` (frontend). Para correr los tests: **backend y frontend uno tras otro**, no a la vez.
+
+## 4. Qué se cambió (resumen)
+
+- **Fases A, B y C** (migraciones `horarios_veterinario` y `recomendaciones`, módulos `disponibilidad` y `recomendaciones`, paneles `/panel/horario` y `/panel/recomendaciones`, pestaña «Consejos», calendario compacto).
+- **Verificación en PostgreSQL real:** migraciones aplicadas con `migrate deploy` y `tests/db` en verde.
+- **Sesión 3:** `GET /` (bienvenida, fuera de `/api` y excluido de la prueba de paridad con OpenAPI), sección «Verificación rápida» en `backend/README.md`, `backend/.gitignore` reforzado, repositorio git creado y publicado, Word de la Sesión 3.
+- **Renombre a Clinipet:** 766 ocurrencias en 72 archivos; archivos renombrados `Clinipet.postman_collection.json`, `Clinipet-Local.postman_environment.json`, `MarcaClinipet.jsx` e `Informe_Tecnico_Clinipet.docx`. Se conservan los identificadores técnicos `vetsaas` (correos `@vetsaas.test`, claves de localStorage, Docker, paquetes) y los documentos del Hito 1 y la Sesión 02.
+- **Frontend:** `frontend/src/test/setup.js` ahora fija `asyncUtilTimeout: 5000` (ver sección 5).
+- **Documentación:** se corrigió que el CI «nunca se había ejecutado» (sí corrió en verde), la cifra de tests (8396) y las cifras de `tests/db` (9 suites / 80 tests); `CLAUDE.md` reescrito y ordenado; este `HANDOFF.md`.
+- **Capturas del frontend** (92 imágenes) con sus herramientas de repetición.
+
+## 5. Qué falló y por qué
+
+| Qué falló | Por qué | Cómo se resolvió |
+|---|---|---|
+| Un test de `AppRouter.test.jsx` fallaba 2 de cada 3 veces | Las páginas cargan con `React.lazy` y el `findBy*` espera 1 s por defecto; en frío no alcanzaba. No era un fallo del producto. | `configure({ asyncUtilTimeout: 5000 })` en `frontend/src/test/setup.js`. |
+| Un test de `citas.estado` del backend dio `write UNKNOWN` (error de comunicación de Jest) | Se corrían backend y frontend a la vez y los workers se saturaron. Pasa solo (223 de 223). | Correr los tests **en serie**; quedó anotado en `CLAUDE.md`. |
+| Un test de `auth.limite` falló una vez (en una corrida solo del backend, de 20 s) | Muy probablemente tiempo: ese archivo hace muchos inicios de sesión con bcrypt y corre junto a otras suites. **No se investigó a fondo.** Pasó solo (24 de 24) y en las corridas completas siguientes. | Sin cambios; si reaparece, repetirlo solo antes de sospechar del código. |
+| Al añadir `GET /` fallaron 2 pruebas | Una prueba exigía 404 en `GET /`, y la de paridad Express↔OpenAPI contaba la nueva ruta. | La prueba usa ahora `POST /` y `GET /otra-cosa`; `rutasExpress.js` excluye la raíz. |
+| El renombre rompió referencias al archivo de la Sesión 02 | El reemplazo global cambió `Sesion02_Propuesta_Diseno_VetSaaS.docx` (que conserva su nombre) en 3 `.md`. | Corregido; no queda ninguna referencia a archivos inexistentes. |
+| La documentación decía que el CI de GitHub nunca se había ejecutado | Estaba desactualizada: al publicar, el workflow corrió y salió en verde. | Corregido en `CLAUDE.md`, READMEs, informe y figura de despliegue. |
+| La librería del informe (`util.js`) no sirvió para las figuras de la Sesión 3 | Numera figuras desde 5 y no admite referencias hacia adelante. | `figura03()` y `fig()` propios en `docs/informe/sesion03/datos03.js`, con comprobación del orden. |
+| Varios scripts salieron mal desde la terminal | Bash se comía comillas inversas y barras invertidas dentro de comandos con `node -e` y heredocs. Un `rm -rf ./*` fue bloqueado por seguridad (y no hacía falta). | Los scripts se escriben con la herramienta de archivos, no por la terminal. |
+| No se pudieron ver las páginas del PDF con `pdftoppm` | No está instalado. | Se usó `pdftotext` y el visor de PDF de Chrome (`pdf-shot.js`, en la carpeta temporal de la sesión). |
+| Cancelar o iniciar citas en la API simulada falla (`VALIDATION_ERROR`, `ROL_NO_PERMITIDO`) | **No se investigó.** No afecta a las capturas. | Pendiente, baja prioridad. |
+| `docker rm -f vetsaas-pg-test` falló al principio | Docker Desktop estaba apagado; después el contenedor ya no existía. | Sin consecuencias. |
+
+## 6. Siguiente paso
+
+1. **Hacer commit y push de esta tanda** (los `.md`, las herramientas de captura y este archivo), si el usuario lo confirma. Antes: `git status` y comprobar que no entra ningún `.env`.
+2. **Completar los créditos del `README.md`** (integrantes, universidad, curso, docente, fecha, licencia: hoy son marcadores `[[...]]`). El repositorio es **público**: decidir con el equipo qué nombres se publican.
+3. **Decidir si el repositorio pasa a privado** (GitHub → Settings → Danger Zone) y dar acceso a compañeros y docente.
+4. **Entregar el frontend al tercero:** que clone el repositorio, use `docs/capturas-frontend/` y mantenga en verde `npm run test:run`, `npm run lint` y `npm run build`. Al recibir su trabajo: correr los tests de ambos lados en serie, repetir las capturas (`docs/capturas-frontend/herramientas/`) y regenerar el informe una sola vez si cambian cifras o figuras.
+5. **Pendientes de verificación, por orden de valor:** Newman de 623 requests contra el compose (`docker compose up --build -d`, con el seed aplicado), despliegue en Render y Neon (lo ejecuta el usuario; el agente no maneja credenciales), subida del logo desde el navegador.
+6. **Al terminar cualquier tanda:** actualizar este archivo.

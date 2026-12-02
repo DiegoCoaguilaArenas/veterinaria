@@ -19,6 +19,17 @@ Están hechas con la **API simulada** del proyecto (datos de ejemplo en memoria)
 - Para verlo en local con datos de ejemplo, sin base de datos: en `backend` ejecuta `npm run postman:fake` y en `frontend` `npm run dev:fake`. Cuentas de demostración (contraseña `Demo1234`): `cliente@vetsaas.test`, `admin.patitas@vetsaas.test`, `vet1.patitas@vetsaas.test`, `superadmin@vetsaas.test`.
 - Antes de entregar cambios: `npm run test:run`, `npm run lint` y `npm run build` en `frontend` (hay 2288 pruebas; algunas dependen de textos y roles accesibles, así que si cambias etiquetas hay que actualizarlas).
 
+## Cómo repetir las capturas
+
+Las herramientas están en `docs/capturas-frontend/herramientas/`. Se ejecutan desde la **raíz** del proyecto y necesitan Chrome en `C:\Program Files\Google\Chrome\Application\chrome.exe`.
+
+1. `cd backend && npm run postman:fake` (API simulada, puerto 3100) y, en otra terminal, `cd frontend && npm run dev:fake` (puerto 5173).
+2. `node docs/capturas-frontend/herramientas/sembrar-datos-fake.js` (recomendaciones, horarios y solicitudes) y `node docs/capturas-frontend/herramientas/sembrar-citas-fake.js` (citas; cambia sus fechas por fechas futuras).
+3. `node docs/capturas-frontend/herramientas/capturar-pantallas.js` (borra y recrea las carpetas de capturas).
+4. `node docs/capturas-frontend/herramientas/generar-leeme.js` (regenera este archivo).
+
+Los datos de la API simulada viven en memoria: al reiniciarla hay que volver a cargarlos.
+
 ## Visitante sin sesión
 
 | Pantalla | Ruta | Código | Escritorio | Móvil |

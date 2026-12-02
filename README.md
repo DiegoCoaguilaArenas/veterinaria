@@ -99,6 +99,8 @@ En el backend cada módulo sigue el patrón `routes` (middlewares y validación 
 ```
 vetsaas/
 ├── README.md                    este archivo
+├── CLAUDE.md                    contexto del proyecto y reglas de trabajo (para quien continúe el trabajo)
+├── HANDOFF.md                   estado del trabajo, qué falló y siguiente paso
 ├── .gitignore
 ├── docker-compose.yml           servicios db, api, web y seed (perfil seed)
 ├── .env.docker.example          plantilla de variables para Docker Compose (cópiala a .env)
@@ -121,10 +123,11 @@ vetsaas/
     ├── DESPLIEGUE.md            guía de despliegue (Docker, Render, CI)
     ├── PLAN_DISENO.md · PLAN_FRONTEND.md · PLAN_CHATBOT.md · PLAN_PRUEBAS.md · PLAN_SWAGGER.md
     ├── PLAN_POSTMAN.md · PLAN_MASCOTAS_CLINICAS.md · PLAN_VETERINARIOS_HISTORIA.md · PLAN_MEJORAS.md
-    ├── PLAN_HORARIOS_RECOMENDACIONES.md  plan del siguiente trabajo (calendario, horarios por veterinario, recomendaciones)
+    ├── PLAN_HORARIOS_RECOMENDACIONES.md  plan y registro de avance (hecho): calendario compacto, horarios por veterinario y recomendaciones
     ├── PLAN_TIENDA_ADOPCION.md  plan y registro de avance de la tienda, la adopción y los favoritos (fases 1 a 7)
     ├── PLAN_DESPLIEGUE_INFORME.md · PROPUESTA_REACT.md · PENDIENTES_FRONT.md
-    └── informe/                 generador del informe técnico (Word, con docx-js)
+    ├── capturas-frontend/       capturas de todas las pantallas (escritorio y móvil) y herramientas para repetirlas
+    └── informe/                 generadores de los Word (informe técnico, Sesión 02 y Sesión 3) con docx-js
 ```
 
 `docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` está escrito y revisado, pero **no se ha ejecutado** en Render (ver [Limitaciones](#limitaciones)); `.github/workflows/ci.yml` sí se ejecutó en GitHub Actions el 2026-12-01: dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
@@ -410,7 +413,7 @@ Hay dos caminos, descritos paso a paso en **[`docs/DESPLIEGUE.md`](docs/DESPLIEG
 
 ## Cómo subir el proyecto a GitHub
 
-Crea primero un repositorio **vacío** en GitHub (sin README ni `.gitignore`). Después, desde la raíz del proyecto (`vetsaas/`), ejecuta estos pasos **tú mismo** (no se han ejecutado):
+El proyecto **ya está publicado** en https://github.com/DiegoCoaguilaArenas/veterinaria (rama `main`, 2026-12-01). Estos son los pasos que se siguieron; sirven para publicarlo en otro repositorio (créalo **vacío**, sin README ni `.gitignore`, y ejecútalos desde la raíz del proyecto):
 
 ```bash
 git init
@@ -435,7 +438,7 @@ git branch -M main
 ```
 
 ```bash
-git remote add origin [[COMPLETAR: URL del repositorio de GitHub, p. ej. https://github.com/usuario/vetsaas.git]]
+git remote add origin https://github.com/DiegoCoaguilaArenas/veterinaria.git
 ```
 
 ```bash
@@ -489,6 +492,10 @@ El listado completo de límites de cada parte está en `backend/README.md`, `bac
 | [`docs/PLAN_MEJORAS.md`](docs/PLAN_MEJORAS.md) | Mejoras v2: solicitudes, pacientes, búsqueda por necesidad, logo, plantillas y confirmaciones |
 | [`docs/PLAN_CHATBOT.md`](docs/PLAN_CHATBOT.md) | Diseño del asistente virtual y del protocolo Socket.io |
 | [`docs/PLAN_DESPLIEGUE_INFORME.md`](docs/PLAN_DESPLIEGUE_INFORME.md) | Plan del despliegue y del informe técnico |
+| [`HANDOFF.md`](HANDOFF.md) | Estado del trabajo: objetivo, dónde quedó, archivos de uso, qué cambió, qué falló y siguiente paso |
+| [`docs/capturas-frontend/LEEME.md`](docs/capturas-frontend/LEEME.md) | Capturas de todas las pantallas y su relación con las rutas y el código (para rediseñar el frontend) |
+| [`docs/informe/Informe_Tecnico_Clinipet.docx`](docs/informe/Informe_Tecnico_Clinipet.docx) | Informe técnico (Word, ≈50 páginas) |
+| [`docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx`](docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx) | Documento de la Sesión 3: configuración del backend, con evidencias reales |
 
 ## Créditos
 

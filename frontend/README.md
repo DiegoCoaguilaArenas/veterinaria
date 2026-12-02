@@ -381,6 +381,10 @@ cd frontend && npm run dev:fake
 
 Abre <http://localhost:5173/c/patitas-felices>, inicia sesión (usuarios en [Usuarios de prueba](#usuarios-de-prueba)) y pulsa el botón del asistente. Prueba: «¿Qué servicios ofrecen?», «mis mascotas», «mi perro vomita» (descargo médico), «xyzzy» (no entendido). Para ver el respaldo y la reconexión, detén el servidor del terminal 1 (pasa a «Reconectando…» y luego a «Modo de respaldo») y vuelve a arrancarlo (**Reconectar**). Para el límite, envía 21 mensajes en un minuto. Sin backend, las pruebas usan un socket falso (`src/test/socketFalso.js`) y `axios-mock-adapter`: `npx vitest run src/components/chat src/hooks/useChat.test.jsx`.
 
+## Capturas de todas las pantallas
+
+`docs/capturas-frontend/` (en la raíz del repositorio) contiene capturas de **todas** las pantallas, en escritorio (1440 px) y móvil (390 px), por rol: visitante, cliente, administrador, veterinario y super administrador. Su `LEEME.md` relaciona cada captura con su ruta y con el archivo que la dibuja, y explica cómo repetirlas con las herramientas de `docs/capturas-frontend/herramientas/` (API simulada con datos de ejemplo y Chrome en modo headless). Están pensadas para quien rediseñe la interfaz: si se cambian textos o etiquetas, hay que actualizar también las pruebas (Vitest).
+
 ## Capturas sugeridas para la sustentación
 
 1. **Buscador en móvil (375 px)**: «Usar mi ubicación», filtros de radio y de servicio, y tarjetas de resultados.
