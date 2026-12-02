@@ -281,7 +281,7 @@ module.exports = [
     fuente: 8,
     columnas: [
       { t: 'Requerimiento mínimo del enunciado', w: 42 },
-      { t: 'Cobertura en VetSaaS', w: 58 },
+      { t: 'Cobertura en Clinipet', w: 58 },
     ],
     filas: [
       ['Gestión de usuarios: registro, inicio de sesión y consulta', 'RF-01 a RF-04 y RF-14 a RF-18'],

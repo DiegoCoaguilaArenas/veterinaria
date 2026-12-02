@@ -1,4 +1,4 @@
-# VetSaaS — Backend (API REST)
+# Clinipet — Backend (API REST)
 
 API REST de una plataforma SaaS **multi-clínica veterinaria**: cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas, y los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica. Incluye autenticación con JWT, control de acceso por rol, **mascotas** de los clientes, **clínicas** (marca blanca con **logo subido** y **3 plantillas de ficha**, **especialidades**, alta y suspensión por el superadministrador, búsqueda pública de clínicas **cercanas** y **por necesidad**), **equipo de veterinarios** gestionado por el administrador de cada clínica, **cambio de contraseña**, catálogo público de servicios y de veterinarios, reserva y gestión de citas (presenciales y virtuales con enlace de videollamada) con **solicitudes de reserva** (bandeja del veterinario) y **citas programadas por el personal** para sus **pacientes**, **historia clínica** de cada cita y historial de cada mascota, **asistente virtual (chatbot) de preguntas frecuentes** por REST y en tiempo real con Socket.io, endurecimiento de seguridad (`helmet`, límite de intentos fallidos, registros `pino`) horario de atención por veterinario (semana tipo y fechas especiales, con aviso de fuera de horario para el personal), **recomendaciones por especie** y documentación interactiva con Swagger UI (**94 operaciones**).
 
@@ -100,7 +100,7 @@ Con `npm run dev` en marcha (los comandos están pensados para `bash`; en PowerS
 
 | Qué se comprueba | Cómo | Resultado esperado |
 |---|---|---|
-| El servidor inicia y responde | `curl http://localhost:3000/` | `200` con `{"success":true,"message":"API de VetSaaS funcionando",...}` |
+| El servidor inicia y responde | `curl http://localhost:3000/` | `200` con `{"success":true,"message":"API de Clinipet funcionando",...}` |
 | Salud de la API (JSON, sin base de datos) | `curl http://localhost:3000/api/health` | `200` con `"status":"ok"` |
 | Una ruta de un módulo (pública) | `curl http://localhost:3000/api/public/etiquetas` | `200` con el catálogo de etiquetas de búsqueda |
 | Una ruta protegida exige sesión | `curl -i http://localhost:3000/api/productos` | `401 TOKEN_INVALIDO` (el personal la usa con el token de `POST /api/auth/login`) |
@@ -201,8 +201,8 @@ El repositorio incluye una **colección de Postman con tests automáticos** (623
 
 | Archivo | Para qué sirve |
 |---|---|
-| `postman/VetSaaS.postman_collection.json` | La colección (esquema v2.1.0): 23 carpetas con sus requests, tests y guardias |
-| `postman/VetSaaS-Local.postman_environment.json` | El entorno **VetSaaS - Local** (`baseUrl`, correos del seed y contraseña; no hay ningún id que rellenar) |
+| `postman/Clinipet.postman_collection.json` | La colección (esquema v2.1.0): 23 carpetas con sus requests, tests y guardias |
+| `postman/Clinipet-Local.postman_environment.json` | El entorno **Clinipet - Local** (`baseUrl`, correos del seed y contraseña; no hay ningún id que rellenar) |
 | `postman/generar-coleccion.js` | Genera los dos JSON anteriores (`npm run postman:build`) |
 | `postman/servidor-prueba.js` y `postman/probar-con-fake.js` | Ejecutan la colección **sin PostgreSQL**, contra la API real sobre un Prisma falso, con el chat de Socket.io montado en el mismo servidor (`npm run postman:test`) |
 | `postman/probar-chat.js` | Prueba del chat en tiempo real (Postman no automatiza Socket.io): `npm run chat:test`; `postman:test` la ejecuta antes de Newman |
@@ -217,8 +217,8 @@ El repositorio incluye una **colección de Postman con tests automáticos** (623
 
 ### Pasos en Postman
 
-1. **Importar:** `Import` y arrastra los dos archivos de `backend/postman/` (la colección **VetSaaS API** y el entorno **VetSaaS - Local**). Si ya tenías el entorno de una versión anterior, impórtalo de nuevo (ya no lleva `mascotaId`).
-2. **Seleccionar el entorno** *VetSaaS - Local* (menú de entornos, arriba a la derecha). Si cambiaste `PORT`, edita `baseUrl` (por defecto `http://localhost:3000/api`).
+1. **Importar:** `Import` y arrastra los dos archivos de `backend/postman/` (la colección **Clinipet API** y el entorno **Clinipet - Local**). Si ya tenías el entorno de una versión anterior, impórtalo de nuevo (ya no lleva `mascotaId`).
+2. **Seleccionar el entorno** *Clinipet - Local* (menú de entornos, arriba a la derecha). Si cambiaste `PORT`, edita `baseUrl` (por defecto `http://localhost:3000/api`).
 3. **Ejecutar:** clic derecho sobre la colección y **Run collection** (Runner). Deja **todos** los requests marcados, **en el orden de la colección** y con **1 iteración**, y pulsa *Run*. El primer request (`00.1`) inicializa la pasada: borra el estado anterior y calcula nombres únicos y fechas.
 
 No hay que copiar ningún identificador: el **`mascotaId`** (la mascota *Firulais* del cliente del seed) lo obtiene sola la colección en `01.16` (`GET /mascotas` como cliente) y lo guarda como variable de la colección. Ya no hace falta abrir Prisma Studio ni editar el entorno.
@@ -281,7 +281,7 @@ npm run postman:run
 npm run postman:run -- --env-var baseUrl=http://localhost:3001/api
 
 # Informe HTML con un reporter externo (opcional; no es dependencia del proyecto)
-npx -p newman -p newman-reporter-htmlextra newman run postman/VetSaaS.postman_collection.json -e postman/VetSaaS-Local.postman_environment.json -r htmlextra
+npx -p newman -p newman-reporter-htmlextra newman run postman/Clinipet.postman_collection.json -e postman/Clinipet-Local.postman_environment.json -r htmlextra
 ```
 
 ### Validación sin base de datos (`npm run postman:test`)
@@ -634,7 +634,7 @@ Estado verificado el 2026-11-28:
 
 | Qué | Resultado |
 |---|---|
-| Jest (`npm test`) | 68 suites, 8392 tests |
+| Jest (`npm test`) | 68 suites, 8396 tests |
 | Cobertura (`npm run test:cov`) | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | `npm run lint` | 0 avisos |
 | Newman (`npm run postman:test`) | 623 requests, 0 fallos (contra la API simulada) |

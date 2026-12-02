@@ -43,7 +43,7 @@ module.exports = [
 
   h2('Conclusiones'),
   parrafo(
-    'VetSaaS demuestra que una arquitectura cliente-servidor desacoplada, con una API REST modular en Node.js y Express, un modelo relacional gestionado con Prisma y una interfaz React que solo consume esa API, ' +
+    'Clinipet demuestra que una arquitectura cliente-servidor desacoplada, con una API REST modular en Node.js y Express, un modelo relacional gestionado con Prisma y una interfaz React que solo consume esa API, ' +
       'resuelve un problema real —la gestión de citas de clínicas veterinarias pequeñas— con un diseño multi-clínica que aísla los datos de cada inquilino desde el propio token. La segunda versión lo acerca al uso real: el cliente envía una solicitud que la clínica acepta o rechaza con motivo, ' +
       'y la clínica puede programar citas, personalizar su ficha y ser encontrada por lo que sabe hacer. ' +
       'Los resultados cuantitativos respaldan la calidad del backend, ahora también frente a PostgreSQL real. ' +

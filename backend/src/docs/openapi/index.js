@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Especificación OpenAPI 3.0.3 de la API VetSaaS.
+ * Especificación OpenAPI 3.0.3 de la API Clinipet.
  *
  * `crearEspecificacion` es PURA: no lee variables de entorno ni toca Prisma/Express, así que se
  * puede probar y reutilizar sin arrancar nada. La URL del servidor la decide quien llama

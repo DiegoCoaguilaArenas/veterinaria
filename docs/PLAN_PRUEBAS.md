@@ -1,4 +1,4 @@
-# Plan de pruebas automatizadas — Backend VetSaaS (Jest + Supertest)
+# Plan de pruebas automatizadas — Backend Clinipet (Jest + Supertest)
 
 > Estrategia generada con Opus. Fuente de verdad para escribir los tests. Complementa `docs/PLAN_DISENO.md`.
 

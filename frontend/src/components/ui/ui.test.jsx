@@ -134,7 +134,7 @@ describe('PageHeader', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mis citas' })).toBeInTheDocument();
     expect(screen.getByText('Próximas e historial')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nueva' })).toBeInTheDocument();
-    expect(document.title).toBe('Mis citas · VetSaaS');
+    expect(document.title).toBe('Mis citas · Clinipet');
 
     const anterior = document.title;
     unmount();

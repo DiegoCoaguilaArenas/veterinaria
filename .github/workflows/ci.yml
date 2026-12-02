@@ -1,4 +1,4 @@
-# Integración continua de VetSaaS: backend (lint + pruebas con cobertura), pruebas contra PostgreSQL real, colección Postman
+# Integración continua de Clinipet: backend (lint + pruebas con cobertura), pruebas contra PostgreSQL real, colección Postman
 # (Newman sobre el servidor de prueba), frontend (lint + pruebas + build) y compilación de las imágenes Docker (sin publicar).
 #
 # No usa secretos reales: todas las claves de este archivo son valores de prueba que solo existen durante la ejecución.

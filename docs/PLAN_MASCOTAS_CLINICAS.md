@@ -1,4 +1,4 @@
-# Plan — Módulos Mascotas y Clínicas (backend VetSaaS)
+# Plan — Módulos Mascotas y Clínicas (backend Clinipet)
 
 > Generado con Opus tras revisar código, tests, fake de Prisma y colección Postman. **No hace falta migrar el schema ni ampliar el fake**: todo se apoya en operaciones ya soportadas (`findFirst`, `findUnique` por id/slug/email, `findMany` con `in`/`gte`/`lte` también sobre `Decimal`, `count`, `create`, `updateMany`, `deleteMany`, `$transaction(callback)`).
 

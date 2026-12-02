@@ -64,13 +64,13 @@ describe('Colección Postman (backend/postman)', () => {
   }
 
   test('el JSON versionado de la colección coincide con lo que genera el generador', () => {
-    igualOExplica(JSON.parse(leer(ARCHIVO_COLECCION)), coleccion, 'VetSaaS.postman_collection.json');
+    igualOExplica(JSON.parse(leer(ARCHIVO_COLECCION)), coleccion, 'Clinipet.postman_collection.json');
     // Mismo formato byte a byte: así "npm run postman:build" no deja diferencias en el control de versiones.
     expect(leer(ARCHIVO_COLECCION)).toBe(serializar(coleccion));
   });
 
   test('el JSON versionado del entorno coincide con lo que genera el generador', () => {
-    igualOExplica(JSON.parse(leer(ARCHIVO_ENTORNO)), construirEntorno(), 'VetSaaS-Local.postman_environment.json');
+    igualOExplica(JSON.parse(leer(ARCHIVO_ENTORNO)), construirEntorno(), 'Clinipet-Local.postman_environment.json');
     expect(leer(ARCHIVO_ENTORNO)).toBe(serializar(construirEntorno()));
   });
 

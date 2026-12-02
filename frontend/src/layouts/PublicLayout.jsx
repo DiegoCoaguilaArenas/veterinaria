@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import MarcaClinipet from '../components/MarcaClinipet';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
 import { claseBoton } from '../components/ui/Button';
@@ -20,7 +20,7 @@ export default function PublicLayout() {
       <SaltarAlContenido />
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4">
-          <MarcaVetSaaS />
+          <MarcaClinipet />
           <nav aria-label="Cuenta" className="flex items-center gap-1 sm:gap-2">
             <Link to="/adopcion" className={claseBoton({ variante: 'fantasma', tamano: 'sm', className: ENLACE })}>
               Adopción

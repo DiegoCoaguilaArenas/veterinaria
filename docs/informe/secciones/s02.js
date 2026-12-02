@@ -37,7 +37,7 @@ module.exports = [
   h1('Resumen del proyecto'),
 
   parrafo(
-    '**VetSaaS** es una plataforma web SaaS para la gestión de citas en clínicas veterinarias. Cada clínica pequeña organiza hoy su agenda, su catálogo y la relación con los ' +
+    '**Clinipet** es una plataforma web SaaS para la gestión de citas en clínicas veterinarias. Cada clínica pequeña organiza hoy su agenda, su catálogo y la relación con los ' +
       'dueños de mascotas con medios dispersos y sin imagen de marca coherente. La solución es una única plataforma **multi-clínica**: cada clínica es un inquilino (~tenant~) con su personal, ' +
       'servicios, citas y marca blanca (logotipo subido, colores y una de tres plantillas de ficha pública), mientras que los clientes —los dueños— son globales, ' +
       'encuentran clínicas por lo que necesita su mascota, solicitan una cita, compran en la tienda de la clínica (el pedido se recoge y se paga allí) y piden adoptar a sus mascotas en adopción.'

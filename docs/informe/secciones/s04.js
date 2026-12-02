@@ -16,7 +16,7 @@ module.exports = [
 
   h2('Objetivo general'),
   parrafo(
-    'Desarrollar e integrar **VetSaaS**, una plataforma web multi-clínica para la gestión de citas veterinarias, mediante una API REST ' +
+    'Desarrollar e integrar **Clinipet**, una plataforma web multi-clínica para la gestión de citas veterinarias, mediante una API REST ' +
       'propia (Node.js y Express), persistencia en PostgreSQL con Prisma ORM y una interfaz React que consuma esos servicios, ' +
       'aplicando criterios de seguridad, documentación, pruebas y despliegue.'
   ),

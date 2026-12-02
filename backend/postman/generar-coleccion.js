@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Generador de la colección Postman (esquema v2.1.0) y del entorno "VetSaaS - Local".
+ * Generador de la colección Postman (esquema v2.1.0) y del entorno "Clinipet - Local".
  *
  *   npm run postman:build     escribe los dos JSON de esta carpeta (salida DETERMINISTA: sin fechas ni
  *                             ids aleatorios, así que dos ejecuciones dan archivos idénticos)
@@ -6113,10 +6113,10 @@ function armar() {
   const coleccion = {
     info: {
       _postman_id: ID_COLECCION,
-      name: 'VetSaaS API',
+      name: 'Clinipet API',
       description:
-        'Pruebas automáticas del backend de VetSaaS (plataforma veterinaria multi-clínica).\n\n' +
-        'Cómo usarla: importa esta colección y el entorno "VetSaaS - Local", selecciona el entorno ' +
+        'Pruebas automáticas del backend de Clinipet (plataforma veterinaria multi-clínica).\n\n' +
+        'Cómo usarla: importa esta colección y el entorno "Clinipet - Local", selecciona el entorno ' +
         'y ejecuta la colección COMPLETA desde 00.1 con el Runner (1 iteración, en orden); no hay que rellenar ningún id a mano. ' +
         'Cada request declara su autenticación y sus tests; el estado (tokens, ids, fechas, la mascota Firulais) ' +
         'se guarda en variables de la colección. Las carpetas 17, 18 y 19 suben archivos (multipart): si usas el Runner de Postman, fija como Working directory la carpeta backend ' +
@@ -6142,7 +6142,7 @@ function construirEntorno() {
   const valor = (key, value, type = 'default') => ({ key, value, type, enabled: true });
   return {
     id: ID_ENTORNO,
-    name: 'VetSaaS - Local',
+    name: 'Clinipet - Local',
     values: [
       valor('baseUrl', 'http://localhost:3000/api'),
       // Contraseña de DESARROLLO de todas las cuentas del seed (ya es pública en el README).
@@ -6162,8 +6162,8 @@ function construirEntorno() {
 const { contadores: CONTADORES } = armar();
 const TOTAL_REQUESTS = CONTADORES.total;
 
-const ARCHIVO_COLECCION = path.join(__dirname, 'VetSaaS.postman_collection.json');
-const ARCHIVO_ENTORNO = path.join(__dirname, 'VetSaaS-Local.postman_environment.json');
+const ARCHIVO_COLECCION = path.join(__dirname, 'Clinipet.postman_collection.json');
+const ARCHIVO_ENTORNO = path.join(__dirname, 'Clinipet-Local.postman_environment.json');
 
 const serializar = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
 

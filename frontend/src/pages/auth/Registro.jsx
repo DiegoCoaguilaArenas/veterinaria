@@ -51,7 +51,7 @@ export default function Registro() {
   };
 
   const { ejecutar, enviando, error, erroresCampo, limpiar } = useMutation(registrar, {
-    mensajeExito: 'Tu cuenta fue creada. ¡Bienvenido a VetSaaS!',
+    mensajeExito: 'Tu cuenta fue creada. ¡Bienvenido a Clinipet!',
   });
   const { confirmar, dialogo } = useConfirmacion();
 

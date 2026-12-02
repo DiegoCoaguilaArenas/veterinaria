@@ -1,4 +1,4 @@
-# Capturas del frontend de VetSaaS
+# Capturas del frontend de Clinipet
 
 Capturas de **todas las pantallas** de la aplicación, para quien vaya a rediseñar el frontend. Cada pantalla está en dos tamaños:
 
@@ -25,7 +25,7 @@ Están hechas con la **API simulada** del proyecto (datos de ejemplo en memoria)
 |---|---|---|---|---|
 | Buscador de clínicas (inicio) | `/` | `frontend/src/pages/publico/BuscadorClinicas.jsx` | [ver](publico/escritorio/01-buscador.png) | [ver](publico/movil/01-buscador.png) |
 | Catálogo público de adopción | `/adopcion` | `frontend/src/pages/publico/Adopcion.jsx` | [ver](publico/escritorio/02-adopcion-catalogo.png) | [ver](publico/movil/02-adopcion-catalogo.png) |
-| Detalle de una mascota en adopción | `/adopcion/69e751fe-1bd2-4de6-8a5f-355017f51263` | `frontend/src/pages/publico/DetalleAdopcion.jsx` | [ver](publico/escritorio/03-adopcion-detalle.png) | [ver](publico/movil/03-adopcion-detalle.png) |
+| Detalle de una mascota en adopción | `/adopcion/33589acf-ac32-4cb2-9e14-cff0b3c629d9` | `frontend/src/pages/publico/DetalleAdopcion.jsx` | [ver](publico/escritorio/03-adopcion-detalle.png) | [ver](publico/movil/03-adopcion-detalle.png) |
 | Inicio de sesión | `/login` | `frontend/src/pages/auth/Login.jsx` | [ver](publico/escritorio/04-login.png) | [ver](publico/movil/04-login.png) |
 | Registro de cliente | `/registro` | `frontend/src/pages/auth/Registro.jsx` | [ver](publico/escritorio/05-registro.png) | [ver](publico/movil/05-registro.png) |
 | Ficha pública, plantilla CLASICA (info) | `/c/patitas-felices` | `frontend/src/components/ficha/FichaClasica.jsx` | [ver](publico/escritorio/06-ficha-clasica-info.png) | [ver](publico/movil/06-ficha-clasica-info.png) |
@@ -49,7 +49,7 @@ Están hechas con la **API simulada** del proyecto (datos de ejemplo en memoria)
 | Asistente de reserva de cita (paso 1 de 6) | `/c/patitas-felices/reservar` | `frontend/src/pages/cliente/ReservaWizard.jsx` | [ver](cliente/escritorio/01-reservar.png) | [ver](cliente/movil/01-reservar.png) |
 | Mis citas | `/cuenta/citas` | `frontend/src/pages/cliente/MisCitas.jsx` | [ver](cliente/escritorio/02-mis-citas.png) | [ver](cliente/movil/02-mis-citas.png) |
 | Mis mascotas | `/cuenta/mascotas` | `frontend/src/pages/cliente/MisMascotas.jsx` | [ver](cliente/escritorio/03-mis-mascotas.png) | [ver](cliente/movil/03-mis-mascotas.png) |
-| Historial clínico de una mascota | `/cuenta/mascotas/f93d3894-5fad-46a9-8660-fbafb1f937fe/historial` | `frontend/src/pages/cliente/HistorialMascota.jsx` | [ver](cliente/escritorio/04-historial-mascota.png) | [ver](cliente/movil/04-historial-mascota.png) |
+| Historial clínico de una mascota | `/cuenta/mascotas/d1ed28b5-65dc-4fe5-9f03-9b87365fa3ae/historial` | `frontend/src/pages/cliente/HistorialMascota.jsx` | [ver](cliente/escritorio/04-historial-mascota.png) | [ver](cliente/movil/04-historial-mascota.png) |
 | Mis pedidos de la tienda | `/cuenta/pedidos` | `frontend/src/pages/cliente/MisPedidos.jsx` | [ver](cliente/escritorio/05-mis-pedidos.png) | [ver](cliente/movil/05-mis-pedidos.png) |
 | Mis solicitudes de adopción | `/cuenta/adopciones` | `frontend/src/pages/cliente/MisSolicitudesAdopcion.jsx` | [ver](cliente/escritorio/06-mis-solicitudes-adopcion.png) | [ver](cliente/movil/06-mis-solicitudes-adopcion.png) |
 | Clínicas favoritas | `/cuenta/favoritos` | `frontend/src/pages/cliente/MisFavoritos.jsx` | [ver](cliente/escritorio/07-favoritos.png) | [ver](cliente/movil/07-favoritos.png) |

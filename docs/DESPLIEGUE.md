@@ -1,6 +1,6 @@
-# Guía de despliegue de VetSaaS
+# Guía de despliegue de Clinipet
 
-Esta guía explica cómo poner VetSaaS en marcha con **Docker Compose** (local o en un servidor propio) y en **Render** (nube, sin Docker), con **Neon** como alternativa para la base de datos, y describe la integración continua (GitHub Actions). Es el complemento operativo del [`README.md`](../README.md) de la raíz.
+Esta guía explica cómo poner Clinipet en marcha con **Docker Compose** (local o en un servidor propio) y en **Render** (nube, sin Docker), con **Neon** como alternativa para la base de datos, y describe la integración continua (GitHub Actions). Es el complemento operativo del [`README.md`](../README.md) de la raíz.
 
 > **Estado en una línea:** las imágenes Docker y el Compose están **construidos y probados en local**; Render y Neon **no se han probado**; los workflows de GitHub Actions **no se han ejecutado aún**.
 
@@ -36,7 +36,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 
 | Aspecto | Estado |
 |---|---|
-| Aplicación: 68 suites de Jest (8392 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 142 archivos de Vitest (2288 tests), lint de ambos lados en 0 avisos, Newman 623 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
+| Aplicación: 68 suites de Jest (8396 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 142 archivos de Vitest (2288 tests), lint de ambos lados en 0 avisos, Newman 623 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
 | Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (solo en local; el job de CI que la repite no se ha ejecutado) |
 | **Construcción de las imágenes** (`backend/Dockerfile`, `frontend/Dockerfile`) y `docker compose up --build -d` | **Probado en local**: `db`, `api` y `web` quedan *healthy*; la imagen del frontend se compila en **Debian** (en Alpine fallaba el *parser* de Rollup con «Code is nested too deeply») |
 | nginx (`frontend/nginx.conf`) con *proxy* de `/api/` y `/socket.io/` y `client_max_body_size 2m` | **Probado en local** en el puerto 8080 (la web, la API y el chat por el mismo origen) |
@@ -185,7 +185,7 @@ docker compose logs -f api            # logs de la API; Ctrl+C para salir (no la
 docker compose logs api | grep -i migrat      # PowerShell: docker compose logs api | Select-String migrat
 ```
 
-En el arranque de `api` debe aparecer la salida de `prisma migrate deploy` (por ejemplo «Applying migration ...» la primera vez y «No pending migrations to apply» las siguientes) seguida de `API VetSaaS escuchando en ...`. Otros servicios: `docker compose logs db`, `docker compose logs web`.
+En el arranque de `api` debe aparecer la salida de `prisma migrate deploy` (por ejemplo «Applying migration ...» la primera vez y «No pending migrations to apply» las siguientes) seguida de `API Clinipet escuchando en ...`. Otros servicios: `docker compose logs db`, `docker compose logs web`.
 
 ### Apagar y persistencia de datos
 
@@ -237,7 +237,7 @@ docker compose cp ./vetsaas-copia.dump db:/tmp/vetsaas.dump
 docker compose exec db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists /tmp/vetsaas.dump'
 ```
 
-Con `STORAGE_DRIVER=bd` la copia de `pg_dump` incluye también los logos (tabla `archivos`). Con `STORAGE_DRIVER=local` los logos están en el volumen `uploads` y **no** entran en el `pg_dump`: cópialos aparte. Programa la copia con la frecuencia que necesites: **VetSaaS no hace copias automáticas**.
+Con `STORAGE_DRIVER=bd` la copia de `pg_dump` incluye también los logos (tabla `archivos`). Con `STORAGE_DRIVER=local` los logos están en el volumen `uploads` y **no** entran en el `pg_dump`: cópialos aparte. Programa la copia con la frecuencia que necesites: **Clinipet no hace copias automáticas**.
 
 ---
 
@@ -272,7 +272,7 @@ Render lee el repositorio de GitHub. Sigue los pasos de [«Cómo subir el proyec
 
 El orden importa porque cada lado necesita la URL del otro:
 
-1. **La API primero.** Espera a que `vetsaas-api` termine el despliegue (estado *Live*). En sus logs debe verse la salida de `prisma migrate deploy` y `API VetSaaS escuchando en ...`. Copia su URL pública (algo como `https://vetsaas-api.onrender.com`; **si el nombre ya estaba ocupado, Render añade un sufijo**, así que usa la URL real que muestra el panel). Compruébala:
+1. **La API primero.** Espera a que `vetsaas-api` termine el despliegue (estado *Live*). En sus logs debe verse la salida de `prisma migrate deploy` y `API Clinipet escuchando en ...`. Copia su URL pública (algo como `https://vetsaas-api.onrender.com`; **si el nombre ya estaba ocupado, Render añade un sufijo**, así que usa la URL real que muestra el panel). Compruébala:
 
    ```bash
    curl https://vetsaas-api.onrender.com/api/health      # PowerShell: curl.exe ...

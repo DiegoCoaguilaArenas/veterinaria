@@ -219,7 +219,7 @@ function exigir(nombre, variables) {
     lineas.push(
       `const faltan = ${JSON.stringify(variables)}.filter(function (v) { return !pm.variables.get(v); });`,
       'if (faltan.length > 0) {',
-      `  console.warn(${q(`SALTADO ${nombre}: falta `)} + faltan.join(", ") + ". Selecciona el entorno 'VetSaaS - Local' y ejecuta la colección completa desde 00.1");`,
+      `  console.warn(${q(`SALTADO ${nombre}: falta `)} + faltan.join(", ") + ". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1");`,
       '  pm.execution.skipRequest();',
       '}'
     );

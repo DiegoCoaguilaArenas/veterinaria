@@ -23,7 +23,7 @@ module.exports = [
   ...figura({
     clave: 'er',
     archivo: rutaPng('er'),
-    titulo: 'Diagrama entidad-relación de VetSaaS (8 entidades).',
+    titulo: 'Diagrama entidad-relación de Clinipet (8 entidades).',
     anchoCm: 16,
     alt: 'Diagrama entidad-relación con Clinica, ClinicaEspecialidad, Archivo, Servicio, Usuario, Mascota, Cita e HistoriaClinica y sus cardinalidades',
   }),

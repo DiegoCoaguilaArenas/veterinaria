@@ -7,7 +7,7 @@ const app = require('./app');
 const { crearServidorChat } = require('./modules/chatbot/chat.socket');
 
 const server = app.listen(env.PORT, () => {
-  logger.info(`API VetSaaS escuchando en http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  logger.info(`API Clinipet escuchando en http://localhost:${env.PORT} (${env.NODE_ENV})`);
   if (env.DOCS_ENABLED) logger.info(`Swagger UI: http://localhost:${env.PORT}/api/docs`);
   logger.info(`Chat en tiempo real: ws://localhost:${env.PORT}/chat`);
 });

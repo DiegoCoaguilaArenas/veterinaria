@@ -22,7 +22,7 @@ describe('NoAutorizado (403)', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Acceso no autorizado' })).toBeInTheDocument();
     expect(screen.getByText(/No tienes permiso para ver esta página/)).toBeInTheDocument();
-    expect(document.title).toBe('Acceso no autorizado · VetSaaS');
+    expect(document.title).toBe('Acceso no autorizado · Clinipet');
   });
 
   it.each([

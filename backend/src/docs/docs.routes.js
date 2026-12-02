@@ -20,7 +20,7 @@ const { crearEspecificacion } = require('./openapi');
 const spec = crearEspecificacion({ serverUrl: env.DOCS_SERVER_URL });
 
 const opcionesUi = {
-  customSiteTitle: 'VetSaaS API — Docs',
+  customSiteTitle: 'Clinipet API — Docs',
   swaggerOptions: {
     persistAuthorization: true, // conserva el token al recargar la página
     docExpansion: 'list', // grupos desplegados, operaciones plegadas

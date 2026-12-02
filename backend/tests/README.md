@@ -1,6 +1,6 @@
 # Pruebas del backend (Jest + Supertest)
 
-Documento de referencia de la batería de pruebas de VetSaaS. La estrategia completa y el catálogo de
+Documento de referencia de la batería de pruebas de Clinipet. La estrategia completa y el catálogo de
 casos están en [`docs/PLAN_PRUEBAS.md`](../../docs/PLAN_PRUEBAS.md); este archivo explica **cómo
 ejecutarlas, cómo leer los resultados y qué garantizan (y qué no)**.
 
@@ -8,7 +8,7 @@ Hay dos suites con propósitos distintos:
 
 | Suite | Comando | Base de datos | ¿Obligatoria? | Tamaño (2026-11-21) |
 |---|---|---|---|---|
-| **Principal** (`tests/unit` + `tests/integration`) | `npm test` | Ninguna: Prisma se sustituye por un **fake en memoria** (`tests/helpers/fakePrisma.js`) | Sí: es la que valida el proyecto | 68 suites, 8392 tests |
+| **Principal** (`tests/unit` + `tests/integration`) | `npm test` | Ninguna: Prisma se sustituye por un **fake en memoria** (`tests/helpers/fakePrisma.js`) | Sí: es la que valida el proyecto | 68 suites, 8396 tests |
 | **PostgreSQL real** (`tests/db`) | `npm run test:integration` | PostgreSQL real, base desechable cuyo nombre contenga `test` (**la vacía**) | No: opcional; sin `DATABASE_URL_TEST` se omite (código 0) | 7 suites, 59 tests |
 
 Además hay tres comprobaciones que no son Jest: `npm run lint` (ESLint, 0 avisos), `npm run postman:test` (Newman, 623 requests, 0 fallos) y `npm run chat:test` (chat en tiempo real, 10 de 10 comprobaciones).

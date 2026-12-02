@@ -12,7 +12,7 @@ module.exports = [
 
   parrafo(
     'Informe técnico final del proyecto integrador de la Unidad III de **Plataformas para el desarrollo de aplicaciones**, cuyo enunciado exige analizar, diseñar, desarrollar, probar, ' +
-      'documentar y desplegar una plataforma web con una API REST propia (Node.js y Express), una base de datos relacional con Prisma y una interfaz React que consuma esa API. El proyecto se denomina **VetSaaS**.'
+      'documentar y desplegar una plataforma web con una API REST propia (Node.js y Express), una base de datos relacional con Prisma y una interfaz React que consuma esa API. El proyecto se denomina **Clinipet**.'
   ),
 
   ...tabla({
@@ -32,7 +32,7 @@ module.exports = [
       ['Unidad', 'Unidad III — Desarrollo e integración de plataformas mediante APIs REST (proyecto integrador)'],
       ['Docente', M('nombre del docente')],
       ['Ciclo y sección', M('ciclo y sección')],
-      ['Proyecto', 'VetSaaS — plataforma SaaS multi-clínica veterinaria'],
+      ['Proyecto', 'Clinipet — plataforma SaaS multi-clínica veterinaria'],
       ['Nombre del equipo', M('nombre del equipo')],
       ['Fecha de entrega', M('fecha de entrega')],
       ['Repositorio en GitHub', M('URL del repositorio de GitHub')],

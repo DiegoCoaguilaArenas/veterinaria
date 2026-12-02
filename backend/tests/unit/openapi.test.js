@@ -372,7 +372,7 @@ describe('cabecera del documento', () => {
   });
 
   it('info: título, versión del package.json y descripción', () => {
-    expect(spec.info.title).toBe('VetSaaS API — Plataforma multi-clínica veterinaria');
+    expect(spec.info.title).toBe('Clinipet API — Plataforma multi-clínica veterinaria');
     expect(spec.info.version).toBe(pkg.version);
     expect(spec.info.description.length).toBeGreaterThan(500);
   });

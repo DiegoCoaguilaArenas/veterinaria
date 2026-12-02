@@ -21,7 +21,7 @@ const FUENTE = 'Calibri';
 const FUENTE_CODIGO = 'Consolas';
 
 const COLORES = {
-  primario: '0F766E', // verde azulado de la marca por defecto de VetSaaS
+  primario: '0F766E', // verde azulado de la marca por defecto de Clinipet
   oscuro: '134E4A',
   texto: '1F2937',
   gris: '4B5563',

@@ -26,6 +26,6 @@ describe('Recomendaciones (panel)', () => {
   it('fija el título del documento', async () => {
     renderConProviders(<Recomendaciones />, { usuario: usuarioDePrueba('VETERINARIO') });
     await screen.findByText('Paseos diarios');
-    expect(document.title).toBe('Recomendaciones · VetSaaS');
+    expect(document.title).toBe('Recomendaciones · Clinipet');
   });
 });

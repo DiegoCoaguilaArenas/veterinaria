@@ -28,8 +28,8 @@ describe('GET / (bienvenida)', () => {
     const res = await api().get('/');
     const data = esperarExito(res);
 
-    expect(res.body.message).toBe('API de VetSaaS funcionando');
-    expect(data).toEqual({ servicio: 'VetSaaS API', salud: '/api/health', documentacion: '/api/docs' });
+    expect(res.body.message).toBe('API de Clinipet funcionando');
+    expect(data).toEqual({ servicio: 'Clinipet API', salud: '/api/health', documentacion: '/api/docs' });
     expect(res.headers['content-type']).toMatch(/application\/json/);
   });
 

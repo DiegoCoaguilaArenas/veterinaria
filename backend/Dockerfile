@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# API de VetSaaS: Node 22 (LTS) sobre Debian slim (glibc: Prisma detecta el motor sin binaryTargets).
+# API de Clinipet: Node 22 (LTS) sobre Debian slim (glibc: Prisma detecta el motor sin binaryTargets).
 
 # ---------------------------------------------------------------------------
 # Etapa deps: dependencias de producción + cliente de Prisma generado.

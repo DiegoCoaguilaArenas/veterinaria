@@ -138,7 +138,7 @@ export default function ChatWidget({ clinicaSlug }) {
           <header className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2">
             <div className="flex min-w-0 flex-col items-start gap-1">
               <h2 id={idTitulo} className="text-sm font-semibold text-gray-900">
-                Asistente de VetSaaS
+                Asistente de Clinipet
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <InsigniaEstado estado={estado} />

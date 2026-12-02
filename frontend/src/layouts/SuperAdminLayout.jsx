@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Building2, LogOut } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
-import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import MarcaClinipet from '../components/MarcaClinipet';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +17,7 @@ export default function SuperAdminLayout() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-3">
-            <MarcaVetSaaS to="/superadmin/clinicas" />
+            <MarcaClinipet to="/superadmin/clinicas" />
             <span className="hidden rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 sm:inline">
               Administración
             </span>

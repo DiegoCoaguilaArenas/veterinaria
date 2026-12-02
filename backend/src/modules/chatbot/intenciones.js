@@ -471,7 +471,7 @@ const BIENVENIDA = definir({
   responder: async (ctx) => ({
     texto: ctx.clinica
       ? `¡Hola! Soy el asistente virtual de ${ctx.clinica.nombre}. Puedo resolver tus dudas sobre citas, servicios y tu cuenta.`
-      : '¡Hola! Soy el asistente virtual de VetSaaS. Puedo resolver tus dudas sobre citas, servicios y tu cuenta.',
+      : '¡Hola! Soy el asistente virtual de Clinipet. Puedo resolver tus dudas sobre citas, servicios y tu cuenta.',
     sugerencias: iniciales(ctx),
   }),
 });

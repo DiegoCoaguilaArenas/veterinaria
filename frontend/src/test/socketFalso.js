@@ -76,7 +76,7 @@ export const sobreError = (code, { details, message = 'Error' } = {}) => ({
 /** `Respuesta` del asistente con valores por defecto; `extra` sobrescribe campos. */
 export const respuestaDePrueba = (extra = {}) => ({
   intencion: 'saludo',
-  texto: '¡Hola! Soy el asistente de VetSaaS.',
+  texto: '¡Hola! Soy el asistente de Clinipet.',
   sugerencias: [],
   acciones: [],
   clinica: null,

@@ -1,6 +1,6 @@
-# VetSaaS · Frontend
+# Clinipet · Frontend
 
-Aplicación web (SPA) de **VetSaaS**, una plataforma multi-clínica (SaaS) para reservar citas veterinarias, presenciales o por videollamada. Cada clínica tiene su propia **marca blanca** (colores, logo y nombre) y cada tipo de usuario ve solo lo que le corresponde.
+Aplicación web (SPA) de **Clinipet**, una plataforma multi-clínica (SaaS) para reservar citas veterinarias, presenciales o por videollamada. Cada clínica tiene su propia **marca blanca** (colores, logo y nombre) y cada tipo de usuario ve solo lo que le corresponde.
 
 Este paquete es el cliente de la API REST de [`../backend`](../backend/README.md). No contiene lógica de negocio crítica: las reglas (horarios, transiciones de estado, permisos) las decide siempre el servidor; el frontend las refleja y muestra sus errores de forma legible.
 
@@ -214,7 +214,7 @@ frontend/
     │   ├── chat/      # ChatWidget (botón flotante + panel) y ChatMensaje (burbujas)
     │   ├── buscador/ · citas/ · cliente/ · clinicas/ · equipo/ · ficha/ · historia/ · marca/ · mascotas/ · perfil/
     │   │   · reserva/ · servicios/ · solicitudes/ · tienda/ · adopcion/ · favoritos/
-    │   └── BrandHeader, TenantGate, ServicioIcon, CitaCalendar, CitaEvent, MarcaVetSaaS
+    │   └── BrandHeader, TenantGate, ServicioIcon, CitaCalendar, CitaEvent, MarcaClinipet
     ├── pages/
     │   ├── publico/ · auth/ · cliente/ · staff/ · comun/ · superadmin/ · errores/
     └── test/
@@ -342,7 +342,7 @@ Para una demostración en vivo: reserva la cita virtual con 20 a 30 minutos de m
 
 ## Asistente de chat (chatbot)
 
-Botón flotante «Asistente» (abajo a la derecha) que abre un panel de chat con el asistente de preguntas frecuentes de VetSaaS. Está disponible **solo con sesión iniciada** y se monta en tres layouts: la cuenta del cliente (`ClienteLayout`), el panel del personal (`StaffLayout`) y la página de una clínica (`ClinicaLayout`, que le pasa el `slug` de la URL para que el asistente responda sobre esa clínica: servicios, ubicación, veterinarios). No aparece en el panel del super admin, ni en login/registro, ni en las páginas públicas. El plan completo y el protocolo están en [`docs/PLAN_CHATBOT.md`](../docs/PLAN_CHATBOT.md).
+Botón flotante «Asistente» (abajo a la derecha) que abre un panel de chat con el asistente de preguntas frecuentes de Clinipet. Está disponible **solo con sesión iniciada** y se monta en tres layouts: la cuenta del cliente (`ClienteLayout`), el panel del personal (`StaffLayout`) y la página de una clínica (`ClinicaLayout`, que le pasa el `slug` de la URL para que el asistente responda sobre esa clínica: servicios, ubicación, veterinarios). No aparece en el panel del super admin, ni en login/registro, ni en las páginas públicas. El plan completo y el protocolo están en [`docs/PLAN_CHATBOT.md`](../docs/PLAN_CHATBOT.md).
 
 **Qué hace.** Responde con reglas (sin IA generativa): reservar y cancelar citas, teleconsulta, historia clínica, cambio de contraseña, buscar clínicas, servicios y precios, ubicación, veterinarios, mis mascotas y mi próxima cita. Ante una consulta médica (síntomas, medicamentos...) **nunca diagnostica**: muestra un descargo fijo y ofrece reservar una cita. Cada respuesta puede traer **sugerencias** (botones que envían la pregunta) y **acciones** (enlaces a pantallas de la propia app, p. ej. «Reservar cita»). Un pie permanente recuerda: «Asistente automático: no sustituye una consulta veterinaria».
 

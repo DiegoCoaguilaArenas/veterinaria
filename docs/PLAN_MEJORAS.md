@@ -1,4 +1,4 @@
-# PLAN_MEJORAS — VetSaaS v2 (diseño de Opus, 2026-11-20)
+# PLAN_MEJORAS — Clinipet v2 (diseño de Opus, 2026-11-20)
 
 Cinco mejoras: (1) búsqueda de clínicas por necesidad, (2) solicitudes de reserva con bandeja del veterinario, (3) logo por archivo + 3 plantillas de ficha, (4) confirmaciones en acciones con datos personales, (5) el veterinario crea citas para sus pacientes y el cliente las ve.
 

@@ -54,7 +54,7 @@ const FILAS_TRAZA = [
   ['**Horarios y recomendaciones**: horario por veterinario con aviso de fuera de horario, recomendaciones por especie, pestaña «Consejos» y calendario compacto', '`backend/src/modules/` (`disponibilidad`, `recomendaciones`); migraciones `20261127120000_horarios_veterinario` y `20261128120000_recomendaciones`; `frontend/src/` (`pages/staff/Horario.jsx` y `Recomendaciones.jsx`, `components/horario`, `recomendaciones`, `consejos`, `ficha/FichaConsejos.jsx`, `reserva/PasoFechaHora.jsx`); `docs/PLAN_HORARIOS_RECOMENDACIONES.md`', '4, 5, 7, 8 y 11'],
   ['**Funciones de la segunda versión**: solicitudes, citas del personal, pacientes, búsqueda, logo y plantillas', '`backend/src/modules/` (`citas`, `pacientes`, `clinicas/busqueda.rules.js`); `constants/etiquetas.js`; `frontend/src/` (`staff/Solicitudes.jsx`, `components/citas`, `buscador`, `ficha`, `marca`)', '4, 8 y 11'],
   ['**Enlaces o evidencias del despliegue** (§9)', '`docker-compose.yml`, `render.yaml`, los `Dockerfile`, `frontend/nginx.conf`, `docs/DESPLIEGUE.md`; [[COMPLETAR: enlace del despliegue, si se realiza]]', '12'],
-  ['**Informe técnico final** y presentación de sustentación (§9)', '`docs/informe/Informe_Tecnico_VetSaaS.docx` (generado con `generar-informe.js`); [[COMPLETAR: archivo de la presentación de sustentación]]', 'Todas'],
+  ['**Informe técnico final** y presentación de sustentación (§9)', '`docs/informe/Informe_Tecnico_Clinipet.docx` (generado con `generar-informe.js`); [[COMPLETAR: archivo de la presentación de sustentación]]', 'Todas'],
 ];
 
 const CAPTURAS = [

@@ -2,7 +2,7 @@
   "name": "vetsaas-informe",
   "version": "1.0.0",
   "private": true,
-  "description": "Generador del informe técnico de VetSaaS en Word (docx-js)",
+  "description": "Generador del informe técnico de Clinipet en Word (docx-js)",
   "scripts": {
     "informe": "node generar-informe.js",
     "figuras": "node figuras.js",

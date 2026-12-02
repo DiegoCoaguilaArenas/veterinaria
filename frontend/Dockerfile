@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Frontend de VetSaaS: compilación con Vite y servido con nginx (que también hace de proxy a la API).
+# Frontend de Clinipet: compilación con Vite y servido con nginx (que también hace de proxy a la API).
 
 # ---------------------------------------------------------------------------
 # Etapa build: genera la SPA estática. La URL de la API se fija en tiempo de compilación.

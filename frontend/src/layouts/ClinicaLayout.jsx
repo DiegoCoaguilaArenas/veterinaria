@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Link, Outlet, useParams } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import BotonFavorito from '../components/favoritos/BotonFavorito';
-import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import MarcaClinipet from '../components/MarcaClinipet';
 import TenantGate from '../components/TenantGate';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
@@ -26,7 +26,7 @@ function Cabecera() {
     return (
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center px-4">
-          <MarcaVetSaaS />
+          <MarcaClinipet />
         </div>
       </header>
     );

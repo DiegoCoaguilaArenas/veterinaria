@@ -18,7 +18,7 @@ describe('NoEncontrado (404)', () => {
     renderConProviders(<Rutas />, { ruta: '/esta/ruta/no/existe' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeInTheDocument();
-    expect(document.title).toBe('Página no encontrada · VetSaaS');
+    expect(document.title).toBe('Página no encontrada · Clinipet');
   });
 
   it('«Ir al buscador» vuelve a la página principal', async () => {

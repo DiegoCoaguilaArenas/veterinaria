@@ -11,7 +11,7 @@ describe('CambiarPassword (página)', () => {
     renderConProviders(<CambiarPassword />, { usuario: usuarioDePrueba(rol) });
     expect(screen.getByRole('heading', { level: 1, name: 'Contraseña' })).toBeInTheDocument();
     expect(screen.getByRole('form', { name: 'Cambiar contraseña' })).toBeInTheDocument();
-    expect(document.title).toBe('Contraseña · VetSaaS');
+    expect(document.title).toBe('Contraseña · Clinipet');
   });
 
   it('el envío llama al servicio con la contraseña actual y la nueva', async () => {

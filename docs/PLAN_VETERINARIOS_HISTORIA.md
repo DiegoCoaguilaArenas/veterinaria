@@ -1,4 +1,4 @@
-# Plan — Gestión de veterinarios e historia clínica (VetSaaS)
+# Plan — Gestión de veterinarios e historia clínica (Clinipet)
 
 > Generado con Opus tras revisar el código. **No hace falta migrar la BD** (`HistoriaClinica` con `citaId` único y `Usuario` con `activo/rol/clinicaId/email` ya lo cubren). **El seed no cambia** (`seed.test.js` fija cantidades). El fake de Prisma ya soporta lo necesario de `usuario`; solo falta el modelo `historiaClinica`. La API pasa de **30 a 40 operaciones**.
 

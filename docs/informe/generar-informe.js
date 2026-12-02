@@ -1,14 +1,14 @@
 'use strict';
 
 /**
- * generar-informe.js — genera docs/informe/Informe_Tecnico_VetSaaS.docx con docx-js.
+ * generar-informe.js — genera docs/informe/Informe_Tecnico_Clinipet.docx con docx-js.
  *
  * Uso (desde docs/informe/):   npm install   y luego   node generar-informe.js
  *
  * ESTRUCTURA DEL DOCUMENTO
  *   1. Portada (sección propia, sin encabezado ni pie, sin número de página visible).
  *   2. Sección principal: índice (tabla de contenido) + secciones numeradas 1…14.
- *      Encabezado «VetSaaS — Informe técnico»; pie «Página X de Y».
+ *      Encabezado «Clinipet — Informe técnico»; pie «Página X de Y».
  *
  * CONTRATO PARA AÑADIR LAS SECCIONES 8–14 (agente 4)
  *   - Cree docs/informe/secciones/s08.js … s14.js. Este script los carga solo si existen
@@ -50,7 +50,7 @@ const U = require('./util');
 const { generarFiguras } = require('./figuras');
 const d = require('./datos');
 
-const SALIDA = path.join(__dirname, 'Informe_Tecnico_VetSaaS.docx');
+const SALIDA = path.join(__dirname, 'Informe_Tecnico_Clinipet.docx');
 const { FUENTE, COLORES } = E;
 
 // --- Portada ----------------------------------------------------------------------------------------
@@ -69,7 +69,7 @@ function portada() {
       alignment: AlignmentType.CENTER,
       spacing: { before: 0, after: 160 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: COLORES.primario, space: 10 } },
-      children: [t('VetSaaS', { size: 96, bold: true, color: COLORES.primario })],
+      children: [t('Clinipet', { size: 96, bold: true, color: COLORES.primario })],
     }),
     centro([t('Plataforma SaaS multi-clínica veterinaria', { size: 32, color: COLORES.texto })], 80, 160),
     centro(
@@ -135,7 +135,7 @@ const encabezado = new Header({
       alignment: AlignmentType.LEFT,
       spacing: { after: 0 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: COLORES.borde, space: 4 } },
-      children: [new TextRun({ text: 'VetSaaS — Informe técnico', font: FUENTE, size: 18, color: COLORES.gris })],
+      children: [new TextRun({ text: 'Clinipet — Informe técnico', font: FUENTE, size: 18, color: COLORES.gris })],
     }),
   ],
 });
@@ -164,8 +164,8 @@ async function main() {
   const { elementos, cargadas } = cargarSecciones();
 
   const documento = new Document({
-    creator: 'Equipo VetSaaS',
-    title: 'VetSaaS — Informe técnico',
+    creator: 'Equipo Clinipet',
+    title: 'Clinipet — Informe técnico',
     description: `Informe técnico del proyecto integrador de la Unidad III (mediciones del ${d.FECHA_MEDICION})`,
     styles: E.estilos,
     numbering: E.numbering,

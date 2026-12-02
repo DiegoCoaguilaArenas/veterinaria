@@ -1,4 +1,4 @@
-# VetSaaS
+# Clinipet
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
@@ -314,7 +314,7 @@ Los clientes nuevos se registran desde `/registro`. Para ver la bandeja de solic
 | Herramienta | Cómo usarla |
 |---|---|
 | **Swagger UI** | Con la API en marcha y la documentación activa (por defecto, fuera de producción): <http://localhost:3000/api/docs> (spec crudo en `/api/docs.json`). Ejecuta `POST /auth/login`, copia `data.token`, pulsa **Authorize** y pega el token **sin** `Bearer`. Con Docker, la documentación viene apagada: pon `DOCS_ENABLED=true` en `.env` solo para una demo local y accede por <http://localhost:8080/api/docs> |
-| **Postman** | Importa `backend/postman/VetSaaS.postman_collection.json` y `backend/postman/VetSaaS-Local.postman_environment.json`, selecciona el entorno *VetSaaS - Local* y ejecuta la colección completa con el Runner (623 requests, 23 carpetas). Requiere la API en el puerto 3000 con el seed cargado y un `LOGIN_MAX_INTENTOS` alto (ver la nota de la ejecución local A) |
+| **Postman** | Importa `backend/postman/Clinipet.postman_collection.json` y `backend/postman/Clinipet-Local.postman_environment.json`, selecciona el entorno *Clinipet - Local* y ejecuta la colección completa con el Runner (623 requests, 23 carpetas). Requiere la API en el puerto 3000 con el seed cargado y un `LOGIN_MAX_INTENTOS` alto (ver la nota de la ejecución local A) |
 | **Newman (con tu API)** | `cd backend && npm run postman:run` (opciones y alternativas en `backend/README.md`) |
 | **Newman (sin base de datos)** | `cd backend && npm run postman:test`: ejecuta la colección contra la API real sobre un Prisma falso en memoria (puerto 3100), tras la prueba del chat |
 | **API simulada** | `cd backend && npm run postman:fake` (puerto 3100); en el frontend, `npm run dev:fake` |
@@ -384,7 +384,7 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 
 | Qué | Resultado (verificado el 2026-11-28) |
 |---|---|
-| Backend (Jest) | 68 suites, 8392 tests |
+| Backend (Jest) | 68 suites, 8396 tests |
 | Cobertura del backend | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | Lint del backend | 0 errores y 0 avisos |
 | Newman (`postman:test`) | 623 requests en 23 carpetas, 0 fallos (contra la API simulada; las 565 anteriores también contra el compose con PostgreSQL real) |
@@ -427,7 +427,7 @@ git status
 **Antes de continuar, revisa la salida de `git status`: no debe aparecer ningún archivo `.env`** (sí pueden aparecer `.env.example`, `.env.fake` y `.env.docker.example`, que son plantillas sin secretos). Si aparece un `.env`, **no hagas el commit**: revisa el `.gitignore`.
 
 ```bash
-git commit -m "VetSaaS: API REST, frontend React, pruebas, Swagger, Postman y despliegue Docker/Render"
+git commit -m "Clinipet: API REST, frontend React, pruebas, Swagger, Postman y despliegue Docker/Render"
 ```
 
 ```bash
@@ -492,7 +492,7 @@ El listado completo de límites de cada parte está en `backend/README.md`, `bac
 
 ## Créditos
 
-- **Proyecto:** VetSaaS — plataforma SaaS multi-clínica veterinaria.
+- **Proyecto:** Clinipet — plataforma SaaS multi-clínica veterinaria.
 - **Integrantes:** `[[INTEGRANTE 1]]`, `[[INTEGRANTE 2]]`, `[[INTEGRANTE 3]]`
 - **Universidad / facultad:** `[[UNIVERSIDAD]]` · `[[FACULTAD]]`
 - **Curso:** `[[CURSO]]` · **Docente:** `[[DOCENTE]]`

@@ -2,14 +2,14 @@ import { useEffect } from 'react';
 
 /**
  * Encabezado de página: <h1>, descripción opcional y acciones (botones) a la derecha.
- * Además fija `document.title` ("Título · VetSaaS") mientras la página está montada.
+ * Además fija `document.title` ("Título · Clinipet") mientras la página está montada.
  * Cada página debe tener un único PageHeader.
  */
 export default function PageHeader({ titulo, descripcion, acciones }) {
   useEffect(() => {
     if (!titulo) return undefined;
     const anterior = document.title;
-    document.title = `${titulo} · VetSaaS`;
+    document.title = `${titulo} · Clinipet`;
     return () => {
       document.title = anterior;
     };

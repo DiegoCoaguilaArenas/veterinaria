@@ -61,14 +61,14 @@ describe('BrandHeader', () => {
     expect(await screen.findByRole('img')).toHaveAttribute('src', expect.stringContaining('v=nuevo0001'));
   });
 
-  it('sin clínica muestra «VetSaaS» y pinta los hijos a la derecha', () => {
+  it('sin clínica muestra «Clinipet» y pinta los hijos a la derecha', () => {
     conClinica(null);
     render(
       <BrandHeader>
         <a href="/login">Iniciar sesión</a>
       </BrandHeader>,
     );
-    expect(screen.getByText('VetSaaS')).toBeInTheDocument();
+    expect(screen.getByText('Clinipet')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 });

@@ -21,7 +21,7 @@
     "lint": "eslint . --max-warnings 0",
     "postman:build": "node postman/generar-coleccion.js",
     "postman:test": "node postman/probar-con-fake.js",
-    "postman:run": "newman run postman/VetSaaS.postman_collection.json -e postman/VetSaaS-Local.postman_environment.json",
+    "postman:run": "newman run postman/Clinipet.postman_collection.json -e postman/Clinipet-Local.postman_environment.json",
     "postman:fake": "node postman/servidor-prueba.js",
     "chat:test": "node postman/probar-chat.js"
   },

@@ -24,7 +24,7 @@ const FECHA_MEDICION = '28-11-2026';
 
 const backend = {
   suites: 68, // EDITABLE: medido el 28-11-2026 (tras los horarios por veterinario y las recomendaciones por especie)
-  tests: 8392, // EDITABLE: ídem
+  tests: 8396, // EDITABLE: ídem
   cobertura: { lineas: '100', funciones: '100', sentencias: '100', ramas: '99,4' }, // porcentajes
   umbralGlobal: { sentencias: 85, ramas: 75, funciones: 85, lineas: 85 }, // jest.config.js
   lintAvisos: 0, // npm run lint del backend (ESLint, --max-warnings 0)

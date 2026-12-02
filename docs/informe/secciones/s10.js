@@ -96,7 +96,7 @@ module.exports = [
     origen: `backend/tests/README.md, backend/README.md y mediciones del ${d2.FECHA}.`,
   }),
 
-  ...capturaRecuadro(2, `Postman Runner (o salida de Newman) con la colección VetSaaS API ejecutada: ${n.requests} requests y ${n.fallos} fallos`, { altoCm: 1.2 }),
+  ...capturaRecuadro(2, `Postman Runner (o salida de Newman) con la colección Clinipet API ejecutada: ${n.requests} requests y ${n.fallos} fallos`, { altoCm: 1.2 }),
   ...capturaRecuadro(3, `Salida de npm run test:cov del backend: tabla de cobertura y resumen con ${pct(b.cobertura.sentencias)} de sentencias y ${pct(b.cobertura.ramas)} de ramas`, { altoCm: 1.2 }),
   ...capturaRecuadro(4, `Salida de npm run test:run del frontend (Vitest): ${f.archivosTest} archivos y ${f.tests} pruebas correctas`, { altoCm: 1.2 }),
 

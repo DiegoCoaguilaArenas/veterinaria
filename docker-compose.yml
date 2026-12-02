@@ -1,4 +1,4 @@
-# VetSaaS: PostgreSQL + API (Node 22 + Prisma) + web (nginx con la SPA y proxy a la API).
+# Clinipet: PostgreSQL + API (Node 22 + Prisma) + web (nginx con la SPA y proxy a la API).
 #
 #   cp .env.docker.example .env        # y define JWT_SECRET y POSTGRES_PASSWORD
 #   docker compose up --build -d

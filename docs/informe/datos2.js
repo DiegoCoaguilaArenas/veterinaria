@@ -12,7 +12,7 @@ const d = require('./datos');
 
 const FECHA = d.FECHA_MEDICION;
 
-// Backend (npx jest, 28-11-2026): 68 suites / 8392 pruebas; cobertura 100 / 99,4 / 100 / 100.
+// Backend (npx jest, 28-11-2026): 68 suites / 8396 pruebas; cobertura 100 / 99,4 / 100 / 100.
 const backend = {
   suites: d.backend.suites,
   tests: d.backend.tests,

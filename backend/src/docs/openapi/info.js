@@ -14,7 +14,7 @@ const filasCredenciales = Object.values(CREDENCIALES_SEED)
   .join('\n');
 
 const description = `
-API REST de la plataforma SaaS **multi-clínica veterinaria (VetSaaS)**. Cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas; los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica.
+API REST de la plataforma SaaS **multi-clínica veterinaria (Clinipet)**. Cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas; los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica.
 
 ## Cómo probarla desde esta página
 
@@ -109,7 +109,7 @@ El asistente virtual (preguntas frecuentes sobre citas, servicios, mascotas y cu
 `.trim();
 
 const info = {
-  title: 'VetSaaS API — Plataforma multi-clínica veterinaria',
+  title: 'Clinipet API — Plataforma multi-clínica veterinaria',
   version,
   description,
 };

@@ -1,4 +1,4 @@
-# Plan de implementación — Documentación Swagger/OpenAPI del backend VetSaaS
+# Plan de implementación — Documentación Swagger/OpenAPI del backend Clinipet
 
 > Generado con Opus tras leer el código real (`app.js`, rutas, controladores, esquemas, servicios, `cita.rules.js`, middlewares, `env.js`, `seed.js`, tests). No hay `helmet`/CSP y no había ninguna dependencia de Swagger. Se documenta **lo que hace el código**, no lo que decía `PLAN_DISENO.md` cuando difieren.
 
@@ -45,7 +45,7 @@ Reglas que deben aparecer en las descripciones:
 
 ## 3. Componentes reutilizables
 
-- **`info`:** `title` "VetSaaS API — Plataforma multi-clínica veterinaria"; `version` = `require('../../../package.json').version`; `description` markdown con formato de respuestas, criterio de códigos (400/401/403/404/409/422), fechas UTC ISO 8601 con offset, y pasos para autenticarse: (1) `POST /auth/login`, (2) copiar `data.token`, (3) **Authorize** y pegar el token **sin** prefijo "Bearer". Tabla de credenciales del seed (contraseña `Demo1234`): `superadmin@`, `admin.patitas@`, `vet1.patitas@`, `admin.wasi@`, `cliente@vetsaas.test`. Flujo para IDs: `/auth/me` → `/servicios`, más Prisma Studio para mascotas y veterinarios.
+- **`info`:** `title` "Clinipet API — Plataforma multi-clínica veterinaria"; `version` = `require('../../../package.json').version`; `description` markdown con formato de respuestas, criterio de códigos (400/401/403/404/409/422), fechas UTC ISO 8601 con offset, y pasos para autenticarse: (1) `POST /auth/login`, (2) copiar `data.token`, (3) **Authorize** y pegar el token **sin** prefijo "Bearer". Tabla de credenciales del seed (contraseña `Demo1234`): `superadmin@`, `admin.patitas@`, `vet1.patitas@`, `admin.wasi@`, `cliente@vetsaas.test`. Flujo para IDs: `/auth/me` → `/servicios`, más Prisma Studio para mascotas y veterinarios.
 - **`servers`:** `[{ url: serverUrl, description: 'Servidor actual' }]`, `serverUrl` = `env.DOCS_SERVER_URL` (def. `/api`).
 - **Seguridad:** `securitySchemes.bearerAuth = {type:'http', scheme:'bearer', bearerFormat:'JWT'}` (descripción: HS256, expira según `JWT_EXPIRES_IN` (8 h), sin refresh, rol y clínica se recargan desde la BD). `security: [{bearerAuth:[]}]` global; las públicas lo anulan con `security: []`.
 - **`tags`** en orden: Sistema, Autenticación, Servicios, Catálogo público, Citas.
@@ -60,7 +60,7 @@ Reglas que deben aparecer en las descripciones:
 - **`env.js`:** `DOCS_ENABLED: z.enum(['true','false']).optional()` exportado como booleano: `datos.DOCS_ENABLED ? datos.DOCS_ENABLED === 'true' : datos.NODE_ENV !== 'production'`. `DOCS_SERVER_URL: z.string().min(1).refine(v => v.startsWith('/') || /^https?:\/\//.test(v)).default('/api')`. Añadir ambas a `.env.example` y a `tests/setup/env.js` (`DOCS_ENABLED:'true'`, `DOCS_SERVER_URL:'/api'`).
 - **`app.js`:** tras `/api/health` y **antes** de `app.use('/api', routes)`: `if (env.DOCS_ENABLED) app.use('/api', require('./docs/docs.routes'));`. Con docs desactivadas `/api/docs` → 404 `RUTA_NO_ENCONTRADA`.
 - **`docs.routes.js`:** `router.get('/docs.json', (req,res) => res.json(spec))` (crudo, sin envoltorio); `router.use('/docs', swaggerUi.serveFiles(spec, opciones), swaggerUi.setup(spec, opciones))` (`serveFiles`, no `serve`: `serve` comparte estado global y los tests crean varias apps con `isolateModules`).
-- **Opciones UI:** `customSiteTitle: 'VetSaaS API — Docs'`, `swaggerOptions: { persistAuthorization:true, docExpansion:'list', displayRequestDuration:true, filter:true }`; sin sorters (respeta el orden del spec).
+- **Opciones UI:** `customSiteTitle: 'Clinipet API — Docs'`, `swaggerOptions: { persistAuthorization:true, docExpansion:'list', displayRequestDuration:true, filter:true }`; sin sorters (respeta el orden del spec).
 - No hay interferencia con CORS (mismo origen), `app.test.js` ni `x-powered-by`. **`server.js`** (fuera de cobertura): si docs activas, log `Swagger UI: http://localhost:${PORT}/api/docs`.
 
 ## 5. Estructura de archivos

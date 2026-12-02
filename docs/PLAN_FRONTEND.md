@@ -1,4 +1,4 @@
-# Plan de implementación del frontend de VetSaaS
+# Plan de implementación del frontend de Clinipet
 
 > Generado con Opus tras leer la base existente en `frontend/` y los contratos del backend. Rutas relativas a `frontend/` salvo indicación.
 

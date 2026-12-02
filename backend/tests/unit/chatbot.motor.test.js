@@ -1065,7 +1065,7 @@ describe('bienvenida', () => {
       expect(r.texto).toContain('Patitas Felices');
       expect(r.clinica).toEqual({ slug: 'patitas-felices', nombre: 'Patitas Felices' });
     } else {
-      expect(r.texto).toContain('VetSaaS');
+      expect(r.texto).toContain('Clinipet');
       expect(r.clinica).toBeNull();
     }
   });

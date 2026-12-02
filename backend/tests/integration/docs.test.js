@@ -527,7 +527,7 @@ describe('Swagger UI en /api/docs', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/^text\/html/);
     expect(res.text).toContain('swagger-ui');
-    expect(res.text).toContain('<title>VetSaaS API — Docs</title>');
+    expect(res.text).toContain('<title>Clinipet API — Docs</title>');
     expect(res.text).toContain('swagger-ui-init.js');
   });
 
@@ -595,7 +595,7 @@ describe('documentación desactivada (DOCS_ENABLED)', () => {
 
     it('la bienvenida (GET /) anuncia la documentación como null', async () => {
       const res = await request(sinDocs).get('/');
-      expect(esperarExito(res)).toEqual({ servicio: 'VetSaaS API', salud: '/api/health', documentacion: null });
+      expect(esperarExito(res)).toEqual({ servicio: 'Clinipet API', salud: '/api/health', documentacion: null });
     });
 
     it('el resto de la API sigue montada (ruta protegida sin token -> 401, no 404)', async () => {

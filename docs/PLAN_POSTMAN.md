@@ -1,4 +1,4 @@
-# Plan — Colección Postman con tests automáticos (VetSaaS backend)
+# Plan — Colección Postman con tests automáticos (Clinipet backend)
 
 > Generado con Opus tras leer rutas, schemas Zod, `cita.rules.js`, servicios, `errorHandler`, `seed.js`, `fakePrisma.js`, `factories.js` y `tests/setup/env.js`.
 
@@ -11,10 +11,10 @@
 Archivos (en `backend/postman/`):
 - `generar-coleccion.js`: exporta `construirColeccion()`, `construirEntorno()`, `TOTAL_REQUESTS`, `REQUESTS_CON_MASCOTA`. Si se ejecuta directamente escribe los dos JSON con `JSON.stringify(obj, null, 2) + '\n'`. **Salida determinista**: `_postman_id` fijo y nada de `Date` en el JSON.
 - `lib/scripts.js`: helpers que devuelven arrays de líneas para `exec`.
-- `VetSaaS.postman_collection.json` y `VetSaaS-Local.postman_environment.json`: generados y versionados.
+- `Clinipet.postman_collection.json` y `Clinipet-Local.postman_environment.json`: generados y versionados.
 - `servidor-prueba.js`: la app con el fake de Prisma (§6). `probar-con-fake.js`: arranca el servidor de prueba y ejecuta Newman por API.
 
-Dependencia dev: **`newman@^6.2.1`** y nada más (trae `postman-collection`). Scripts npm: `postman:build` (`node postman/generar-coleccion.js`), `postman:test` (`node postman/probar-con-fake.js`, sin BD), `postman:run` (`newman run postman/VetSaaS.postman_collection.json -e postman/VetSaaS-Local.postman_environment.json`; se añade `-- --env-var mascotaId=<uuid>`), `postman:fake` (servidor fake suelto).
+Dependencia dev: **`newman@^6.2.1`** y nada más (trae `postman-collection`). Scripts npm: `postman:build` (`node postman/generar-coleccion.js`), `postman:test` (`node postman/probar-con-fake.js`, sin BD), `postman:run` (`newman run postman/Clinipet.postman_collection.json -e postman/Clinipet-Local.postman_environment.json`; se añade `-- --env-var mascotaId=<uuid>`), `postman:fake` (servidor fake suelto).
 
 **Test Jest nuevo `tests/unit/postman.coleccion.test.js`** (en `npm test`): (1) el JSON versionado es `toEqual` a `construirColeccion()` (si falla: "ejecuta npm run postman:build"); (2) nombres de request únicos; (3) toda URL empieza por `{{baseUrl}}`; (4) todo request declara `auth` explícito (`bearer` o `noauth`); (5) todo request tiene al menos un `pm.test` propio; (6) las 17 operaciones de `crearEspecificacion().paths` (método + plantilla, normalizando `{{var}}` a `{param}`) tienen al menos un request; (7) los emails de `servidor-prueba.js` aparecen literalmente en `prisma/seed.js`.
 
@@ -45,7 +45,7 @@ Nombre del request: `NN.MM Descripción (rol) → STATUS`. Helpers del generador
 ## 3. Variables
 
 **DECISIÓN:** el entorno guarda la configuración; las variables de colección guardan el estado de la ejecución.
-- Entorno `VetSaaS - Local`: `baseUrl = http://localhost:3000/api`; `passwordSeed = Demo1234` (`type:"secret"`, contraseña de desarrollo ya pública en el README); `emailSuperAdmin`, `emailAdminPatitas`, `emailVet1Patitas`, `emailVet2Patitas`, `emailAdminWasi`, `emailVet1Wasi`, `emailCliente`; `mascotaId = ""`.
+- Entorno `Clinipet - Local`: `baseUrl = http://localhost:3000/api`; `passwordSeed = Demo1234` (`type:"secret"`, contraseña de desarrollo ya pública en el README); `emailSuperAdmin`, `emailAdminPatitas`, `emailVet1Patitas`, `emailVet2Patitas`, `emailAdminWasi`, `emailVet1Wasi`, `emailCliente`; `mascotaId = ""`.
 - Variables de colección: tokens, ids, `runId`, nombres, fechas, `mascotaFicticiaId`, `uuidInexistente` (`11111111-1111-4111-8111-111111111111`), `tokenManipulado`; todas declaradas vacías; se leen con `pm.variables.get` y se escriben con `pm.collectionVariables.set`.
 - **Inicialización (pre-request de 00.1):** (1) borra todas las variables de estado; (2) `runId = Date.now().toString(36)`, `nombreServicio = 'Postman ' + runId`, `nombreServicioMinus = nombreServicio.toLowerCase()`, `emailClienteNuevo = 'postman.' + runId + '@vetsaas.test'`; (3) fechas: `k = Math.floor(Date.now()/60000) % 960` (un bloque de 2 h distinto cada minuto dentro de 80 días), `T0 = medianocheUTC(hoy + 3 días) + k·2 h` (máx. 83 días < 90), `fechaCitaA = T0`, `fechaSolape = T0+15'`, `fechaCitaB = T0+30'`, `fechaCitaV = T0+60'`, `fechaPasada = ahora − 1 h`, `fechaMuyLejana = ahora + 120 días`, `rangoDesde = T0 − 1 h`, `rangoHasta = T0 + 3 h`; todo con `toISOString()`.
 
@@ -62,7 +62,7 @@ Nombre del request: `NN.MM Descripción (rol) → STATUS`. Helpers del generador
 **Diferencias fake vs PostgreSQL → asserts tolerantes:** orden alfabético (`localeCompare('es')` vs collation) → nunca comprobar orden; datos que se acumulan entre ejecuciones → `some`/`every`/"incluye id", nunca cuentas exactas salvo `meta.total === data.length`; `TELEMED_BASE_URL` puede cambiar → solo `vetsaas-` y `http`; el candado de concurrencia no existe en el fake (la colección es secuencial); la primera petición real paga la conexión → umbral 3 s; consultas no soportadas del fake dan 500 (lo delata el test global de 5xx).
 
 ## 7. Documentación
-`backend/README.md`: reescribir "Probar con Postman" (importar `/api/docs.json` queda como alternativa): requisitos (API en marcha y seed), importar los dos JSON de `backend/postman/`, seleccionar entorno "VetSaaS - Local", rellenar `mascotaId`, abrir Runner (colección completa, en orden, 1 iteración), qué esperar (todo verde; sin `mascotaId` la carpeta 06b sale *skipped*), Newman (`npm run postman:run -- --env-var mascotaId=<uuid>`), validación sin BD (`npm run postman:test`), tabla de trazabilidad con el PDF (éxito → 01.7–01.13, 02.3, 06b.3; validación → 01.3, 02.6–02.8, 06a.3–06a.5; no autorizado → 04, 03; reglas de negocio → 02.17, 06b.4, 06b.18, 06b.12–06b.23, 06b.31). **No se añade `htmlextra`** (se documenta como opción: `npx -p newman -p newman-reporter-htmlextra newman run … -r htmlextra`). Capturas para la sustentación: Runner con resumen en verde; detalle de 06b.4 (409 solape) con pestaña Tests; 03.1 (aislamiento 404); 04.5 (403); pestaña Variables con tokens; salida de `npm run postman:test`.
+`backend/README.md`: reescribir "Probar con Postman" (importar `/api/docs.json` queda como alternativa): requisitos (API en marcha y seed), importar los dos JSON de `backend/postman/`, seleccionar entorno "Clinipet - Local", rellenar `mascotaId`, abrir Runner (colección completa, en orden, 1 iteración), qué esperar (todo verde; sin `mascotaId` la carpeta 06b sale *skipped*), Newman (`npm run postman:run -- --env-var mascotaId=<uuid>`), validación sin BD (`npm run postman:test`), tabla de trazabilidad con el PDF (éxito → 01.7–01.13, 02.3, 06b.3; validación → 01.3, 02.6–02.8, 06a.3–06a.5; no autorizado → 04, 03; reglas de negocio → 02.17, 06b.4, 06b.18, 06b.12–06b.23, 06b.31). **No se añade `htmlextra`** (se documenta como opción: `npx -p newman -p newman-reporter-htmlextra newman run … -r htmlextra`). Capturas para la sustentación: Runner con resumen en verde; detalle de 06b.4 (409 solape) con pestaña Tests; 03.1 (aislamiento 404); 04.5 (403); pestaña Variables con tokens; salida de `npm run postman:test`.
 
 ## 8. Riesgos, límites y orden
 - **Idempotencia:** `runId` y el bloque horario por minuto; dos ejecuciones en el mismo minuto podrían chocar solo si la primera se abortó antes de la limpieza 06b.29–06b.30 (esperar un minuto).

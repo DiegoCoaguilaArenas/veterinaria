@@ -49,7 +49,7 @@ app.use(express.json({ limit: '100kb' }));
 // Página de bienvenida: confirma que el servidor responde y apunta a la salud y a la documentación.
 // Está fuera de /api y no forma parte de la API de negocio (no se documenta en el spec OpenAPI).
 app.get('/', (_req, res) =>
-  ok(res, { servicio: 'VetSaaS API', salud: '/api/health', documentacion: env.DOCS_ENABLED ? '/api/docs' : null }, 'API de VetSaaS funcionando')
+  ok(res, { servicio: 'Clinipet API', salud: '/api/health', documentacion: env.DOCS_ENABLED ? '/api/docs' : null }, 'API de Clinipet funcionando')
 );
 
 // Comprobación de vida (no consulta la base de datos).

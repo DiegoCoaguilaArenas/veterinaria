@@ -50,14 +50,14 @@ module.exports = [
 
   h2('Visión general'),
   parrafo(
-    'VetSaaS sigue la arquitectura **cliente-servidor desacoplada** del enunciado: React se encarga de la presentación, la API REST implementa la lógica de negocio y PostgreSQL almacena la información ' +
+    'Clinipet sigue la arquitectura **cliente-servidor desacoplada** del enunciado: React se encarga de la presentación, la API REST implementa la lógica de negocio y PostgreSQL almacena la información ' +
       `(${refFigura('arquitectura')}). El navegador usa dos canales: REST con JSON y \`Authorization: Bearer\`, y un WebSocket (Socket.io) al espacio \`/chat\`, con el mismo JWT. ` +
       'Las videollamadas no pasan por la API (solo genera el enlace de una sala de Jitsi Meet) y los avisos de solicitudes se consultan por sondeo cada 60 segundos, sin WebSocket.'
   ),
   ...figura({
     clave: 'arquitectura',
     archivo: rutaPng('arquitectura'),
-    titulo: 'Arquitectura de VetSaaS: SPA React, API REST con Express, almacenamiento de imágenes, Prisma y PostgreSQL.',
+    titulo: 'Arquitectura de Clinipet: SPA React, API REST con Express, almacenamiento de imágenes, Prisma y PostgreSQL.',
     anchoCm: 15.5,
     alt: 'Diagrama de arquitectura: navegador con React, API Express con middlewares y capas, Prisma y PostgreSQL',
   }),

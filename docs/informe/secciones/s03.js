@@ -39,7 +39,7 @@ module.exports = [
     columnas: [
       { t: 'Rol', w: 16 },
       { t: 'Perfil', w: 22 },
-      { t: 'Necesidades que cubre VetSaaS', w: 62 },
+      { t: 'Necesidades que cubre Clinipet', w: 62 },
     ],
     negritaPrimera: true,
     filas: [
@@ -82,7 +82,7 @@ module.exports = [
     fuente: 8.5,
     columnas: [
       { t: 'Condición del enunciado', w: 33 },
-      { t: 'Cómo la cumple VetSaaS', w: 67 },
+      { t: 'Cómo la cumple Clinipet', w: 67 },
     ],
     filas: [
       ['Problema, contexto y usuarios identificados', 'Secciones 3.1 a 3.3 de este informe.'],

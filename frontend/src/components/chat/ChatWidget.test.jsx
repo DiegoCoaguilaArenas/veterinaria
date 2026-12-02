@@ -105,7 +105,7 @@ describe('ChatWidget: visibilidad y botón flotante', () => {
 describe('ChatWidget: panel, foco y teclado', () => {
   it('al abrir muestra un diálogo con nombre accesible y enfoca el campo de texto', async () => {
     await abrir();
-    const dialogo = screen.getByRole('dialog', { name: 'Asistente de VetSaaS' });
+    const dialogo = screen.getByRole('dialog', { name: 'Asistente de Clinipet' });
     expect(dialogo.className).toContain('fixed');
     expect(dialogo.className).toContain('inset-0');
     expect(dialogo.className).toContain('sm:h-[32rem]');

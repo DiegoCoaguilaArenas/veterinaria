@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { CalendarDays, Heart, HeartHandshake, KeyRound, LogOut, PawPrint, Search, ShoppingBag } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
-import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import MarcaClinipet from '../components/MarcaClinipet';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
 import { useAuth } from '../context/AuthContext';
@@ -49,7 +49,7 @@ export default function ClienteLayout() {
       <SaltarAlContenido />
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4">
-          <MarcaVetSaaS />
+          <MarcaClinipet />
           <nav aria-label="Mi cuenta" className="hidden items-center gap-1 md:flex">
             {[...ENLACES, ENLACE_FAVORITAS, ENLACE_PASSWORD].map(({ to, etiqueta, icono: Icono, end }) => (
               <NavLink key={to} to={to} end={end} className={claseSuperior}>

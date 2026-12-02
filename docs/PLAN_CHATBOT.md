@@ -1,4 +1,4 @@
-# Plan — Chatbot asistente de FAQs con Socket.io (VetSaaS)
+# Plan — Chatbot asistente de FAQs con Socket.io (Clinipet)
 
 > Generado con Opus tras revisar el código. **Sin migración de BD, sin LLM, sin cambios en `fakePrisma.js`.** La API pasa de **40 a 42 operaciones**. Motor determinista por reglas (palabras clave), testeable.
 

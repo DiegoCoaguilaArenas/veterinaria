@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import MarcaClinipet from '../components/MarcaClinipet';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
 import { TenantProvider } from '../context/TenantProvider';
@@ -11,7 +11,7 @@ export default function AuthLayout() {
     <TenantProvider>
       <SaltarAlContenido />
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8">
-        <MarcaVetSaaS className="mb-6" />
+        <MarcaClinipet className="mb-6" />
         <main id="contenido" tabIndex={-1} className="w-full max-w-md focus:outline-none">
           <Suspense
             fallback={

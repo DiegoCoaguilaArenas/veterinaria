@@ -18,7 +18,7 @@ function iniciales(nombre = '') {
  */
 export default function BrandHeader({ children }) {
   const { clinica } = useTenant();
-  const nombre = clinica?.nombre ?? 'VetSaaS';
+  const nombre = clinica?.nombre ?? 'Clinipet';
   const logo = logoDeClinica(clinica);
   const [logoRoto, setLogoRoto] = useState(false);
 

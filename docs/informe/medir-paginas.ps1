@@ -5,7 +5,7 @@
 # - Con -Pdf exporta además un PDF.
 # - Cierra SOLO la instancia de Word que abre este script (no toca otras ventanas de Word del usuario).
 param(
-  [string]$Docx = (Join-Path $PSScriptRoot 'Informe_Tecnico_VetSaaS.docx'),
+  [string]$Docx = (Join-Path $PSScriptRoot 'Informe_Tecnico_Clinipet.docx'),
   [string]$Pdf = ''
 )
 $ErrorActionPreference = 'Stop'
