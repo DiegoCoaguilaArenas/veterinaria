@@ -1,0 +1,16 @@
+{
+  "name": "vetsaas-informe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generador del informe técnico de VetSaaS en Word (docx-js)",
+  "scripts": {
+    "informe": "node generar-informe.js",
+    "figuras": "node figuras.js",
+    "sesion02": "node sesion02/generar-sesion02.js",
+    "hito1": "node hito1/generar-hito1.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "docx": "^9.0.0"
+  }
+}

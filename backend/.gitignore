@@ -1,0 +1,13 @@
+node_modules
+.env
+.env.local
+.env.*.local
+coverage
+# Logos subidos con STORAGE_DRIVER=local (datos de usuarios: no se versionan)
+uploads/
+# Archivo de prueba de 1 MiB que genera la colección Postman
+postman/fixtures/logo-grande.png
+*.log
+npm-debug.log*
+# Las plantillas de variables SÍ se versionan
+!.env.example

@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+# Variables locales (la plantilla .env.example y el modo fake .env.fake sí se versionan)
+.env
+.env.local
+.env.*.local

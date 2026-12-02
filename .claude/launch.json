@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api-fake",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "backend", "run", "postman:fake"],
+      "port": 3100
+    },
+    {
+      "name": "frontend-fake",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev:fake"],
+      "port": 5173
+    }
+  ]
+}

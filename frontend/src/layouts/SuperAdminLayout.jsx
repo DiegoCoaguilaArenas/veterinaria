@@ -1,0 +1,64 @@
+import { Suspense } from 'react';
+import { Building2, LogOut } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router-dom';
+import MarcaVetSaaS from '../components/MarcaVetSaaS';
+import Spinner from '../components/ui/Spinner';
+import SaltarAlContenido from '../components/ui/SaltarAlContenido';
+import { useAuth } from '../context/AuthContext';
+import { TenantProvider } from '../context/TenantProvider';
+
+/** Layout de la administración de la plataforma (`/superadmin/*`, tema neutro). */
+export default function SuperAdminLayout() {
+  const { usuario, logout } = useAuth();
+
+  return (
+    <TenantProvider>
+      <SaltarAlContenido />
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
+          <div className="flex items-center gap-3">
+            <MarcaVetSaaS to="/superadmin/clinicas" />
+            <span className="hidden rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 sm:inline">
+              Administración
+            </span>
+          </div>
+          <nav aria-label="Administración" className="flex items-center gap-1">
+            <NavLink
+              to="/superadmin/clinicas"
+              className={({ isActive }) =>
+                `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                  isActive ? 'bg-primary/10 text-primary' : 'text-gray-700 hover:bg-gray-100'
+                }`
+              }
+            >
+              <Building2 size={18} aria-hidden="true" />
+              Clínicas
+            </NavLink>
+            <span className="mx-2 hidden max-w-[10rem] truncate text-sm text-gray-600 md:inline" title={usuario?.email}>
+              {usuario?.nombre}
+            </span>
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              <LogOut size={18} aria-hidden="true" />
+              Salir
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 focus:outline-none">
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-16">
+              <Spinner size="lg" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
+      </main>
+    </TenantProvider>
+  );
+}

@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Marca por defecto (tema neutro: buscador, super admin, o clínica que falla al cargar).
+ * Formato "r g b" (sin comas) para que Tailwind pueda aplicar opacidad (bg-primary/10).
+ * TenantProvider sobrescribe estas variables en <html> con los colores de la clínica.
+ */
+:root {
+  --color-primary: 15 118 110; /* #0f766e */
+  --color-secondary: 245 158 11; /* #f59e0b */
+  --color-on-primary: 255 255 255; /* texto sobre el primario */
+  --color-on-secondary: 17 24 39; /* texto sobre el secundario (#f59e0b es claro) */
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  /* Foco visible y coherente con la marca en cualquier elemento interactivo. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+  }
+
+  /* Respeta la preferencia de movimiento reducido del sistema. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * FullCalendar hereda la marca: sus variables --fc-* apuntan a las variables de la clínica.
+ * Va fuera de @layer a propósito: Tailwind purgaría ahí las clases que no aparecen en el JSX (.fc).
+ */
+.fc {
+  --fc-button-bg-color: rgb(var(--color-primary));
+  --fc-button-border-color: rgb(var(--color-primary));
+  --fc-button-text-color: rgb(var(--color-on-primary));
+  --fc-button-hover-bg-color: rgb(var(--color-primary) / 0.85);
+  --fc-button-hover-border-color: rgb(var(--color-primary) / 0.85);
+  --fc-button-active-bg-color: rgb(var(--color-primary) / 0.7);
+  --fc-button-active-border-color: rgb(var(--color-primary) / 0.7);
+  --fc-today-bg-color: rgb(var(--color-primary) / 0.06);
+  --fc-now-indicator-color: rgb(var(--color-secondary));
+}
+
+.fc .fc-button {
+  text-transform: capitalize;
+}
+
+/* Barra de herramientas compacta: el título por defecto (1.75em) desborda en móvil. */
+.fc .fc-toolbar {
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Botones táctiles (≥40 px) en móvil; en escritorio, más pequeños. */
+.fc .fc-button {
+  font-size: 0.8125rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .fc .fc-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 1.125rem;
+  }
+
+  .fc .fc-button {
+    min-height: 0;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.625rem;
+  }
+}
+
+/* Franjas de 30 min compactas (~28 px, antes 44 px); las citas cortas muestran solo icono + mascota. */
+.fc .fc-timegrid-slot {
+  height: 1.75rem;
+}
+
+.fc .fc-timegrid-slot-label-cushion,
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.75rem;
+}
+
+.fc .fc-timegrid-event-short .cita-evento-servicio {
+  display: none;
+}
+
+.fc .fc-timegrid-event {
+  border-left-width: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+}

@@ -1,0 +1,81 @@
+# Blueprint de Render: PostgreSQL + API (Node) + sitio estático (SPA). Sin Docker.
+# Guía paso a paso: docs/DESPLIEGUE.md
+#
+# Orden: 1) crear el Blueprint (despliega BD y API; el estático falla o queda sin API hasta fijar su variable)
+#        2) en vetsaas-web define VITE_API_URL = https://<url-de-la-api>.onrender.com/api y vuelve a desplegar
+#        3) en vetsaas-api define CORS_ORIGIN = URL EXACTA del sitio estático (sin barra final) y vuelve a desplegar
+# Las migraciones se aplican al arrancar la API (start:prod): el plan gratuito no tiene preDeployCommand.
+
+databases:
+  - name: vetsaas-db
+    plan: free
+    databaseName: vetsaas
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: vetsaas-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vetsaas-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # URL del sitio estático, exactamente como la ve el navegador y sin barra final (p. ej. https://vetsaas-web.onrender.com).
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DOCS_ENABLED
+        value: "false"
+      # Render pone su balanceador delante de la API: 1 salto de proxy para que req.ip (usada por el límite de intentos
+      # fallidos de /auth) sea la IP del cliente y no la del balanceador. Si en tu despliegue hubiera más de un proxy
+      # (p. ej. un CDN delante), súbelo al número de saltos.
+      - key: TRUST_PROXY
+        value: "1"
+      # Intentos fallidos de login por IP + correo y ventana (ms). Valores por defecto; se listan para poder ajustarlos.
+      - key: LOGIN_MAX_INTENTOS
+        value: "5"
+      - key: LOGIN_VENTANA_MS
+        value: "900000"
+      # Registros en JSON (fatal, error, warn, info, debug, trace, silent).
+      - key: LOG_LEVEL
+        value: info
+      - key: CHAT_ZONA_HORARIA
+        value: America/Lima
+      # Logos subidos: en la base de datos (tabla `archivos`). El disco del plan gratuito es efímero (se borra en cada
+      # despliegue o reinicio), así que el driver `local` perdería los logos.
+      - key: STORAGE_DRIVER
+        value: bd
+
+  - type: web
+    name: vetsaas-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # URL pública de la API incluyendo /api (p. ej. https://vetsaas-api.onrender.com/api). Se fija al compilar.
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      # SPA: las rutas del cliente (p. ej. /panel/agenda) devuelven index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

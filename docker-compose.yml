@@ -1,0 +1,99 @@
+# VetSaaS: PostgreSQL + API (Node 22 + Prisma) + web (nginx con la SPA y proxy a la API).
+#
+#   cp .env.docker.example .env        # y define JWT_SECRET y POSTGRES_PASSWORD
+#   docker compose up --build -d
+#   docker compose --profile seed run --rm seed     # (opcional) datos de DEMO; restablece contraseñas a Demo1234
+#   abrir http://localhost:8080
+#
+# Solo "web" publica un puerto: el navegador habla con nginx (mismo origen) y nginx reenvía /api y /socket.io a "api".
+
+# Entorno común de la API y del seed (la misma base de datos y los mismos secretos).
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "3000"
+  DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+  JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+  JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+  DOCS_ENABLED: ${DOCS_ENABLED:-false}
+  DOCS_SERVER_URL: /api
+  TELEMED_BASE_URL: ${TELEMED_BASE_URL:-https://meet.jit.si}
+  # Límite de intentos fallidos de login/registro/cambio de contraseña (por IP real + correo) y registros de la API.
+  LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
+  LOGIN_VENTANA_MS: ${LOGIN_VENTANA_MS:-900000}
+  # 1 salto de proxy (el nginx del servicio "web"): req.ip es la IP que nginx vio, no la de nginx. Sin esto todos los
+  # clientes compartirían contador (la IP del contenedor nginx).
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  CHAT_MAX_MENSAJES: ${CHAT_MAX_MENSAJES:-20}
+  CHAT_VENTANA_MS: ${CHAT_VENTANA_MS:-60000}
+  CHAT_MAX_SOCKETS_POR_USUARIO: ${CHAT_MAX_SOCKETS_POR_USUARIO:-5}
+  CHAT_ZONA_HORARIA: ${CHAT_ZONA_HORARIA:-America/Lima}
+  # Dónde se guardan los logos subidos. Por defecto `bd`: el archivo vive en la tabla `archivos` de PostgreSQL, así que
+  # sobrevive a reinicios y recreaciones del contenedor sin depender de ningún volumen.
+  # El volumen `uploads` (más abajo) SOLO se usa si pones STORAGE_DRIVER=local (carpeta UPLOADS_DIR dentro del contenedor).
+  STORAGE_DRIVER: ${STORAGE_DRIVER:-bd}
+  UPLOADS_DIR: /app/uploads
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Sin puertos publicados: solo la API accede a la base. Para usar psql/pgAdmin desde el equipo, descomenta:
+    # ports: ["5432:5432"]
+
+  api:
+    build: ./backend
+    image: vetsaas-api:local
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *api-env
+    # Volumen de los logos del driver `local` (no se usa con el STORAGE_DRIVER=bd por defecto; ver x-api-env).
+    volumes:
+      - uploads:/app/uploads
+    # El healthcheck (y el CMD que aplica las migraciones) vienen del Dockerfile de ./backend.
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    image: vetsaas-web:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  # Datos de DEMO (8 cuentas con la contraseña Demo1234). NO usar en producción:
+  # el seed restablece esas contraseñas cada vez que se ejecuta. Para producción: prisma/crear-superadmin.js.
+  seed:
+    build: ./backend
+    image: vetsaas-api:local
+    profiles: ["seed"]
+    command: ["node", "prisma/seed.js"]
+    environment:
+      <<: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,570 @@
+// Esquema Prisma — Plataforma SaaS multi-clínica veterinaria (sección 4 del plan de diseño).
+//
+// Convenciones:
+//  - IDs UUID; camelCase en Prisma con @map/@@map a snake_case en PostgreSQL.
+//  - Fechas en Timestamptz(3) (siempre UTC).
+//  - onDelete: Restrict en todas las relaciones; las bajas son lógicas (activo / estado)
+//    y las citas nunca se borran.
+//
+// Opcional (SQL manual en la migración), regla de tenancy del plan:
+//   ALTER TABLE usuarios ADD CONSTRAINT usuarios_clinica_por_rol
+//     CHECK (rol IN ('SUPER_ADMIN','CLIENTE') OR clinica_id IS NOT NULL);
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Rol {
+  SUPER_ADMIN
+  ADMIN_CLINICA
+  VETERINARIO
+  CLIENTE
+
+  @@map("rol")
+}
+
+enum EstadoClinica {
+  ACTIVA
+  SUSPENDIDA
+
+  @@map("estado_clinica")
+}
+
+enum Modalidad {
+  PRESENCIAL
+  VIRTUAL
+
+  @@map("modalidad")
+}
+
+enum EstadoCita {
+  PENDIENTE
+  CONFIRMADA
+  EN_CURSO
+  COMPLETADA
+  CANCELADA
+  NO_ASISTIO
+  /// Solicitud rechazada por el personal (con motivoRechazo). Estado final.
+  RECHAZADA
+
+  @@map("estado_cita")
+}
+
+/// Quién originó la cita: el cliente (solicitud) o la clínica (cita programada por el personal).
+enum OrigenCita {
+  CLIENTE
+  CLINICA
+
+  @@map("origen_cita")
+}
+
+/// Diseño de la ficha pública de la clínica.
+enum PlantillaFicha {
+  CLASICA
+  EDITORIAL
+  MOSAICO
+
+  @@map("plantilla_ficha")
+}
+
+/// Categoría de un producto de la tienda de la clínica.
+enum CategoriaProducto {
+  ALIMENTO
+  ACCESORIO
+  HIGIENE
+  MEDICAMENTO_VENTA_LIBRE
+  OTRO
+
+  @@map("categoria_producto")
+}
+
+/// Estado de un pedido. PENDIENTE no descuenta stock; CONFIRMADO sí. Finales: ENTREGADO, CANCELADO, RECHAZADO.
+enum EstadoPedido {
+  PENDIENTE
+  CONFIRMADO
+  LISTO
+  ENTREGADO
+  CANCELADO
+  RECHAZADO
+
+  @@map("estado_pedido")
+}
+
+/// Método de pago preferido del cliente. Solo informativo: la tienda no procesa pagos (se paga en la clínica).
+enum MetodoPagoPedido {
+  EFECTIVO
+  YAPE_PLIN
+  TARJETA_EN_TIENDA
+
+  @@map("metodo_pago_pedido")
+}
+
+/// Estado de una mascota publicada en adopción. ADOPTADA solo se alcanza al aprobar una solicitud.
+enum EstadoAdopcion {
+  DISPONIBLE
+  EN_PROCESO
+  ADOPTADA
+
+  @@map("estado_adopcion")
+}
+
+enum SexoAdopcion {
+  MACHO
+  HEMBRA
+
+  @@map("sexo_adopcion")
+}
+
+enum TamanoAdopcion {
+  PEQUENO
+  MEDIANO
+  GRANDE
+
+  @@map("tamano_adopcion")
+}
+
+/// Estado de una solicitud de adopción. «En conflicto» no se guarda: se calcula (PENDIENTE sobre una mascota ADOPTADA).
+enum EstadoSolicitudAdopcion {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  CANCELADA
+
+  @@map("estado_solicitud_adopcion")
+}
+
+// ---------------------------------------------------------------------------
+// Modelos
+// ---------------------------------------------------------------------------
+
+/// Tenant raíz: cada clínica es un inquilino con su propia marca blanca.
+model Clinica {
+  id              String         @id @default(uuid()) @db.Uuid
+  nombre          String         @db.VarChar(120)
+  slug            String         @unique @db.VarChar(80)
+  direccion       String         @db.VarChar(255)
+  telefono        String?        @db.VarChar(30)
+  /// Decimal(9,6): convertir con Number() al serializar.
+  latitud         Decimal        @db.Decimal(9, 6)
+  longitud        Decimal        @db.Decimal(9, 6)
+  logoUrl         String?        @map("logo_url") @db.VarChar(500)
+  /// Clave del logo en el almacenamiento (Archivo.clave o disco). Tiene prioridad sobre logoUrl.
+  logoClave       String?        @map("logo_clave") @db.VarChar(120)
+  plantilla       PlantillaFicha @default(CLASICA)
+  colorPrimario   String         @default("#0F766E") @map("color_primario") @db.VarChar(7)
+  colorSecundario String         @default("#F59E0B") @map("color_secundario") @db.VarChar(7)
+  estado          EstadoClinica  @default(ACTIVA)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  usuarios         Usuario[]
+  servicios        Servicio[]
+  citas            Cita[]
+  especialidades   ClinicaEspecialidad[]
+  productos        Producto[]
+  pedidos          Pedido[]
+  mascotasAdopcion MascotaAdopcion[]
+  favoritos        FavoritoClinica[]
+  horarios         HorarioVeterinario[]
+  recomendaciones  Recomendacion[]
+
+  @@index([estado, latitud, longitud])
+  @@map("clinicas")
+}
+
+/// Especialidad de una clínica (máx. 5 por clínica, validado en la API). `etiqueta` es una clave del
+/// catálogo cerrado src/constants/etiquetas.js (VarChar, no enum: una etiqueta nueva no exige migración).
+model ClinicaEspecialidad {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicaId String   @map("clinica_id") @db.Uuid
+  etiqueta  String   @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicaId, etiqueta])
+  @@index([etiqueta])
+  @@map("clinica_especialidades")
+}
+
+/// Catálogo de servicios de una clínica (cada clínica tiene el suyo).
+model Servicio {
+  id          String   @id @default(uuid()) @db.Uuid
+  clinicaId   String   @map("clinica_id") @db.Uuid
+  nombre      String   @db.VarChar(80)
+  descripcion String?  @db.VarChar(500)
+  /// Nombre de icono de lucide-react (lista blanca en src/constants/iconos.js).
+  nombreIcono String   @map("nombre_icono") @db.VarChar(40)
+  /// Duración en minutos (5–480, múltiplo de 5). Cambiarla no altera citas ya creadas.
+  duracionMin Int      @default(30) @map("duracion_min")
+  precio      Decimal? @db.Decimal(10, 2)
+  /// Etiqueta de búsqueda (clave de src/constants/etiquetas.js); null = sin etiquetar.
+  etiqueta    String?  @db.VarChar(40)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  citas   Cita[]
+
+  @@unique([clinicaId, nombre])
+  @@index([clinicaId, activo])
+  @@map("servicios")
+}
+
+/// Usuarios de todos los roles. clinicaId es null para SUPER_ADMIN y CLIENTE (globales).
+model Usuario {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicaId String?  @map("clinica_id") @db.Uuid
+  nombre    String   @db.VarChar(100)
+  /// Único global; se guarda en minúsculas y sin espacios.
+  email     String   @unique @db.VarChar(254)
+  /// Hash bcrypt. Nunca se devuelve en las respuestas.
+  password  String   @db.VarChar(100)
+  telefono  String?  @db.VarChar(30)
+  rol       Rol
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica              Clinica?             @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  mascotas             Mascota[]
+  citasComoVeterinario Cita[]               @relation("VeterinarioCitas")
+  pedidos              Pedido[]
+  solicitudesAdopcion  SolicitudAdopcion[]
+  favoritos            FavoritoClinica[]
+  horarios             HorarioVeterinario[]
+  recomendaciones      Recomendacion[]
+
+  @@index([clinicaId, rol, activo])
+  @@map("usuarios")
+}
+
+/// Pertenece al cliente (usuarioId); no tiene clinicaId. El personal la ve vía citas.
+model Mascota {
+  id              String    @id @default(uuid()) @db.Uuid
+  usuarioId       String    @map("usuario_id") @db.Uuid
+  nombre          String    @db.VarChar(80)
+  especie         String    @db.VarChar(40)
+  raza            String?   @db.VarChar(80)
+  fechaNacimiento DateTime? @map("fecha_nacimiento") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  citas   Cita[]
+
+  @@index([usuarioId])
+  @@map("mascotas")
+}
+
+model Cita {
+  id                String     @id @default(uuid()) @db.Uuid
+  clinicaId         String     @map("clinica_id") @db.Uuid
+  servicioId        String     @map("servicio_id") @db.Uuid
+  veterinarioId     String     @map("veterinario_id") @db.Uuid
+  mascotaId         String     @map("mascota_id") @db.Uuid
+  /// Inicio de la cita (UTC).
+  fechaHora         DateTime   @map("fecha_hora") @db.Timestamptz(3)
+  /// fechaHora + duracionMin del servicio al momento de reservar. Intervalo [fechaHora, fechaFin).
+  fechaFin          DateTime   @map("fecha_fin") @db.Timestamptz(3)
+  modalidad         Modalidad  @default(PRESENCIAL)
+  estado            EstadoCita @default(PENDIENTE)
+  /// Solo para citas VIRTUAL; el CLIENTE lo ve únicamente cuando la cita está EN_CURSO.
+  linkReunion       String?    @map("link_reunion") @db.VarChar(500)
+  motivo            String?    @db.VarChar(500)
+  motivoCancelacion String?    @map("motivo_cancelacion") @db.VarChar(500)
+  iniciadaEn        DateTime?  @map("iniciada_en") @db.Timestamptz(3)
+  /// CLIENTE = solicitud del cliente; CLINICA = cita programada por el personal.
+  origen            OrigenCita @default(CLIENTE)
+  /// Cuándo la vio por primera vez el veterinario asignado (bandeja de solicitudes).
+  leidaEn           DateTime?  @map("leida_en") @db.Timestamptz(3)
+  /// Cuándo el personal aceptó o rechazó la solicitud.
+  respondidaEn      DateTime?  @map("respondida_en") @db.Timestamptz(3)
+  motivoRechazo     String?    @map("motivo_rechazo") @db.VarChar(500)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica         Clinica          @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  servicio        Servicio         @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  veterinario     Usuario          @relation("VeterinarioCitas", fields: [veterinarioId], references: [id], onDelete: Restrict)
+  mascota         Mascota          @relation(fields: [mascotaId], references: [id], onDelete: Restrict)
+  historiaClinica HistoriaClinica?
+
+  @@index([clinicaId, fechaHora])
+  @@index([veterinarioId, fechaHora, fechaFin])
+  @@index([veterinarioId, estado])
+  @@index([mascotaId, fechaHora])
+  @@index([clinicaId, estado])
+  // Añadido sobre el plan: acelera el chequeo "servicio con citas" al eliminar un servicio.
+  @@index([servicioId])
+  @@map("citas")
+}
+
+/// Una historia por cita (citaId único). Se aísla por relación: where: { cita: { clinicaId } }.
+model HistoriaClinica {
+  id            String   @id @default(uuid()) @db.Uuid
+  citaId        String   @unique @map("cita_id") @db.Uuid
+  diagnostico   String   @db.Text
+  receta        String?  @db.Text
+  observaciones String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cita Cita @relation(fields: [citaId], references: [id], onDelete: Restrict)
+
+  @@map("historias_clinicas")
+}
+
+/// Archivos binarios (logos de clínica) guardados en la base de datos (driver de almacenamiento `bd`).
+/// Sin FK: Clinica.logoClave lo referencia lógicamente por `clave` (p. ej. logos/<uuid>.png).
+model Archivo {
+  id        String   @id @default(uuid()) @db.Uuid
+  clave     String   @unique @db.VarChar(120)
+  mime      String   @db.VarChar(40)
+  tamano    Int
+  contenido Bytes    @db.ByteA
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("archivos")
+}
+
+// ---------------------------------------------------------------------------
+// Tienda por clínica
+// ---------------------------------------------------------------------------
+// SQL manual en la migración (Prisma no lo expresa; `db push` NO lo aplica):
+//   CHECK (productos.stock >= 0), CHECK (productos.precio >= 0), CHECK (pedido_items.cantidad > 0),
+//   CHECK (pedido_items.precio_unitario >= 0). `stock >= 0` es la última barrera contra vender de más.
+
+/// Producto del catálogo de una clínica. `imagenClave` apunta a Archivo.clave (productos/<uuid>.<ext>).
+model Producto {
+  id          String            @id @default(uuid()) @db.Uuid
+  clinicaId   String            @map("clinica_id") @db.Uuid
+  nombre      String            @db.VarChar(100)
+  descripcion String?           @db.VarChar(1000)
+  /// Decimal(10,2): convertir con Number() al serializar.
+  precio      Decimal           @db.Decimal(10, 2)
+  stock       Int               @default(0)
+  categoria   CategoriaProducto @default(OTRO)
+  imagenClave String?           @map("imagen_clave") @db.VarChar(120)
+  activo      Boolean           @default(true)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  items   PedidoItem[]
+
+  @@unique([clinicaId, nombre])
+  @@index([clinicaId, activo, categoria])
+  @@map("productos")
+}
+
+/// Pedido para recoger y pagar en la clínica. Todos sus productos son de una sola clínica (clinicaId).
+model Pedido {
+  id                String            @id @default(uuid()) @db.Uuid
+  clinicaId         String            @map("clinica_id") @db.Uuid
+  clienteId         String            @map("cliente_id") @db.Uuid
+  estado            EstadoPedido      @default(PENDIENTE)
+  /// Calculado por el servidor (suma de cantidad × precioUnitario); nunca viene del cliente.
+  total             Decimal           @db.Decimal(10, 2)
+  metodoPago        MetodoPagoPedido? @map("metodo_pago")
+  notaCliente       String?           @map("nota_cliente") @db.VarChar(500)
+  motivoRechazo     String?           @map("motivo_rechazo") @db.VarChar(500)
+  motivoCancelacion String?           @map("motivo_cancelacion") @db.VarChar(500)
+  /// Cuándo lo vio por primera vez el personal (marca «Nuevo»).
+  leidoEn           DateTime?         @map("leido_en") @db.Timestamptz(3)
+  respondidoEn      DateTime?         @map("respondido_en") @db.Timestamptz(3)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  cliente Usuario      @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  items   PedidoItem[]
+
+  @@index([clinicaId, estado, createdAt])
+  @@index([clienteId, createdAt])
+  @@map("pedidos")
+}
+
+/// Línea de un pedido. precioUnitario y nombreProducto se copian al crear: conservan el historial.
+model PedidoItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  pedidoId       String   @map("pedido_id") @db.Uuid
+  productoId     String   @map("producto_id") @db.Uuid
+  cantidad       Int
+  precioUnitario Decimal  @map("precio_unitario") @db.Decimal(10, 2)
+  nombreProducto String   @map("nombre_producto") @db.VarChar(100)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pedido   Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Restrict)
+  producto Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+
+  @@index([pedidoId])
+  @@index([productoId])
+  @@map("pedido_items")
+}
+
+// ---------------------------------------------------------------------------
+// Adopción de mascotas
+// ---------------------------------------------------------------------------
+
+/// Mascota publicada en adopción por una clínica. `especie` es una clave de src/constants/especies.js (VarChar, no enum).
+model MascotaAdopcion {
+  id           String         @id @default(uuid()) @db.Uuid
+  clinicaId    String         @map("clinica_id") @db.Uuid
+  nombre       String         @db.VarChar(80)
+  especie      String         @db.VarChar(20)
+  raza         String?        @db.VarChar(80)
+  sexo         SexoAdopcion
+  /// Edad aproximada en meses (0–360).
+  edadMeses    Int            @map("edad_meses")
+  tamano       TamanoAdopcion
+  descripcion  String         @db.VarChar(2000)
+  estadoSalud  String?        @map("estado_salud") @db.VarChar(500)
+  vacunado     Boolean        @default(false)
+  esterilizado Boolean        @default(false)
+  caracter     String?        @db.VarChar(500)
+  estado       EstadoAdopcion @default(DISPONIBLE)
+  adoptadaEn   DateTime?      @map("adoptada_en") @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica     Clinica             @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  fotos       FotoAdopcion[]
+  solicitudes SolicitudAdopcion[]
+
+  @@index([clinicaId, estado])
+  @@index([estado, especie])
+  @@map("mascotas_adopcion")
+}
+
+/// Foto de una mascota en adopción (Archivo.clave = adopciones/<uuid>.<ext>). orden 0 = portada.
+model FotoAdopcion {
+  id                String   @id @default(uuid()) @db.Uuid
+  mascotaAdopcionId String   @map("mascota_adopcion_id") @db.Uuid
+  clave             String   @db.VarChar(120)
+  orden             Int
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  mascotaAdopcion MascotaAdopcion @relation(fields: [mascotaAdopcionId], references: [id], onDelete: Restrict)
+
+  @@index([mascotaAdopcionId, orden])
+  @@map("fotos_adopcion")
+}
+
+/// Solicitud de adopción de un cliente. La clínica sale de mascotaAdopcion.clinicaId.
+model SolicitudAdopcion {
+  id                String                  @id @default(uuid()) @db.Uuid
+  mascotaAdopcionId String                  @map("mascota_adopcion_id") @db.Uuid
+  clienteId         String                  @map("cliente_id") @db.Uuid
+  mensaje           String                  @db.VarChar(1000)
+  telefonoContacto  String?                 @map("telefono_contacto") @db.VarChar(30)
+  estado            EstadoSolicitudAdopcion @default(PENDIENTE)
+  motivoRechazo     String?                 @map("motivo_rechazo") @db.VarChar(500)
+  leidaEn           DateTime?               @map("leida_en") @db.Timestamptz(3)
+  respondidaEn      DateTime?               @map("respondida_en") @db.Timestamptz(3)
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  mascotaAdopcion MascotaAdopcion @relation(fields: [mascotaAdopcionId], references: [id], onDelete: Restrict)
+  cliente         Usuario         @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+
+  @@index([mascotaAdopcionId, estado])
+  @@index([clienteId, createdAt])
+  @@map("solicitudes_adopcion")
+}
+
+// ---------------------------------------------------------------------------
+// Favoritos
+// ---------------------------------------------------------------------------
+
+/// Clínica marcada como favorita por un cliente.
+model FavoritoClinica {
+  id        String   @id @default(uuid()) @db.Uuid
+  clienteId String   @map("cliente_id") @db.Uuid
+  clinicaId String   @map("clinica_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  cliente Usuario @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+
+  @@unique([clienteId, clinicaId])
+  @@index([clinicaId])
+  @@map("favoritos_clinicas")
+}
+
+// ---------------------------------------------------------------------------
+// Disponibilidad del veterinario
+// ---------------------------------------------------------------------------
+
+/// Bloque de atención de un veterinario. Dos usos en la misma tabla (los CHECK de la migración fijan cuál):
+///  - SEMANA TIPO: `diaSemana` (0 = domingo ... 6 = sábado) + `inicioMin`/`finMin`; se repite cada semana.
+///  - EXCEPCIÓN por fecha: `fecha` + `libre` (día libre, sin horas) o bloques `inicioMin`/`finMin` que
+///    REEMPLAZAN la semana tipo de ese día.
+/// Las horas son minutos desde la medianoche en la zona horaria de la clínica (src/constants/horario.js).
+/// Un veterinario SIN ninguna fila no tiene restricciones (comportamiento anterior a este módulo).
+model HorarioVeterinario {
+  id            String    @id @default(uuid()) @db.Uuid
+  clinicaId     String    @map("clinica_id") @db.Uuid
+  veterinarioId String    @map("veterinario_id") @db.Uuid
+  diaSemana     Int?      @map("dia_semana")
+  fecha         DateTime? @db.Date
+  libre         Boolean   @default(false)
+  inicioMin     Int?      @map("inicio_min")
+  finMin        Int?      @map("fin_min")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinica     Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  veterinario Usuario @relation(fields: [veterinarioId], references: [id], onDelete: Restrict)
+
+  @@index([veterinarioId, diaSemana])
+  @@index([veterinarioId, fecha])
+  @@index([clinicaId])
+  @@map("horarios_veterinario")
+}
+
+// ---------------------------------------------------------------------------
+// Recomendaciones por especie
+// ---------------------------------------------------------------------------
+
+enum CategoriaRecomendacion {
+  LIMPIEZA
+  CUIDADO
+  ALIMENTACION
+  COMPORTAMIENTO
+
+  @@map("categoria_recomendacion")
+}
+
+/// Consejo general de la clínica para una especie (limpieza, cuidado, alimentación o comportamiento), escrito por su
+/// personal y visible en la ficha pública si está activo. Texto plano. No es consejo médico: la ficha lo avisa.
+/// `especie` es una clave de src/constants/especies.js (VarChar, no enum: una especie nueva no exige migración).
+model Recomendacion {
+  id        String                 @id @default(uuid()) @db.Uuid
+  clinicaId String                 @map("clinica_id") @db.Uuid
+  /// Quién la escribió: solo él y el administrador pueden editarla o borrarla. Nunca se muestra al público.
+  autorId   String                 @map("autor_id") @db.Uuid
+  especie   String                 @db.VarChar(40)
+  categoria CategoriaRecomendacion
+  titulo    String                 @db.VarChar(100)
+  contenido String                 @db.VarChar(2000)
+  activa    Boolean                @default(true)
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  autor   Usuario @relation(fields: [autorId], references: [id], onDelete: Restrict)
+
+  @@index([clinicaId, especie, categoria, activa])
+  @@index([autorId])
+  @@map("recomendaciones")
+}

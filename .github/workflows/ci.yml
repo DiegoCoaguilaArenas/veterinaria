@@ -1,0 +1,195 @@
+# Integración continua de VetSaaS: backend (lint + pruebas con cobertura), pruebas contra PostgreSQL real, colección Postman
+# (Newman sobre el servidor de prueba), frontend (lint + pruebas + build) y compilación de las imágenes Docker (sin publicar).
+#
+# No usa secretos reales: todas las claves de este archivo son valores de prueba que solo existen durante la ejecución.
+# Cada job es independiente y se ejecuta en paralelo; un push nuevo a la misma rama cancela la ejecución anterior.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Una ejecución nueva de la misma rama / PR cancela la anterior (ahorra minutos y evita resultados obsoletos).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Backend: ESLint (0 avisos) y Jest con cobertura (los umbrales de jest.config.js hacen fallar el job si bajan).
+  # La BD se sustituye por un Prisma falso en memoria (tests/helpers/fakePrisma.js): no hace falta PostgreSQL.
+  # ---------------------------------------------------------------------------
+  backend:
+    name: Backend (lint + pruebas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el cliente de Prisma
+        run: npx prisma generate
+
+      - name: Validar el esquema de Prisma
+        run: npx prisma validate
+        env:
+          # Solo para validar la sintaxis del esquema: no se conecta a ninguna base.
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/vetsaas_ci?schema=public
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Pruebas (Jest) con cobertura
+        run: npm run test:cov
+
+  # ---------------------------------------------------------------------------
+  # Backend contra PostgreSQL real (tests/db): concurrencia de citas, restricciones y almacenamiento en BD.
+  # OJO: esta suite ejecuta `prisma db push --force-reset` y TRUNCATE sobre DATABASE_URL_TEST. Aquí es la base desechable
+  # del servicio `postgres` de CI (su nombre contiene "test", requisito de tests/db/globalSetup.js). Nunca apuntes
+  # DATABASE_URL_TEST a una base con datos reales.
+  # ---------------------------------------------------------------------------
+  backend-db:
+    name: Backend (PostgreSQL real)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vetsaas
+          POSTGRES_PASSWORD: vetsaas-ci-test
+          POSTGRES_DB: vetsaas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vetsaas -d vetsaas_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgresql://vetsaas:vetsaas-ci-test@localhost:5432/vetsaas_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el cliente de Prisma
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL_TEST }}
+
+      - name: Pruebas contra PostgreSQL real
+        run: npm run test:integration
+
+  # ---------------------------------------------------------------------------
+  # Colección Postman con Newman sobre el servidor de prueba (la API real con Prisma en memoria) y prueba del chat.
+  # ---------------------------------------------------------------------------
+  backend-newman:
+    name: Backend (colección Postman + chat)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el cliente de Prisma
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/vetsaas_ci?schema=public
+
+      - name: Regenerar la colección Postman
+        run: npm run postman:build
+
+      - name: Newman (todos los requests, 0 fallos) y chat en tiempo real
+        run: npm run postman:test
+
+  # ---------------------------------------------------------------------------
+  # Frontend: ESLint, Vitest y compilación de producción.
+  # ---------------------------------------------------------------------------
+  frontend:
+    name: Frontend (lint + pruebas + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Pruebas (Vitest)
+        run: npm run test:run
+
+      - name: Compilar
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Imágenes Docker: solo se COMPILAN (api y web), sin publicarlas ni ejecutarlas.
+  # docker-compose.yml exige estas variables al interpolarse; son valores de prueba.
+  # ---------------------------------------------------------------------------
+  docker-build:
+    name: Docker (compilar imágenes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JWT_SECRET: ci-jwt-secret-solo-para-compilar-0123456789
+      POSTGRES_USER: vetsaas
+      POSTGRES_PASSWORD: ci-solo-compilar
+      POSTGRES_DB: vetsaas
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: docker compose build
+        run: docker compose build

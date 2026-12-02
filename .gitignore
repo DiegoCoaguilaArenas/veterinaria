@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# VetSaaS - .gitignore de la raíz del repositorio
+# ---------------------------------------------------------------------------
+
+# Dependencias
+node_modules/
+docs/informe/node_modules/
+
+# Variables de entorno LOCALES (pueden contener secretos: NUNCA se versionan).
+# Las plantillas SÍ se versionan: .env.example, .env.fake y .env.docker.example
+# (ver las excepciones del final de este bloque).
+.env
+.env.local
+.env.*.local
+
+# Compilaciones e informes generados
+dist/
+coverage/
+
+# Logos subidos con STORAGE_DRIVER=local (datos de usuarios: no se versionan)
+uploads/
+
+# Archivo de prueba de 1 MiB que genera la colección Postman (backend/postman/lib/fixtures.js)
+backend/postman/fixtures/logo-grande.png
+
+# Registros
+*.log
+npm-debug.log*
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos temporales de Word (se crean mientras un .docx está abierto)
+~$*.docx
+
+# Editores
+.idea/
+.vscode/
+
+# ---------------------------------------------------------------------------
+# Excepciones: estos archivos SÍ deben subirse al repositorio
+# ---------------------------------------------------------------------------
+!.env.example
+!.env.fake
+!.env.docker.example
+!backend/.env.example
+!frontend/.env.example
+!frontend/.env.fake
+# backend/prisma/migrations/ no está ignorada: el despliegue la necesita (prisma migrate deploy)
