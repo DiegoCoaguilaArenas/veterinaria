@@ -496,6 +496,7 @@ El listado completo de límites de cada parte está en `backend/README.md`, `bac
 | [`docs/capturas-frontend/LEEME.md`](docs/capturas-frontend/LEEME.md) | Capturas de todas las pantallas y su relación con las rutas y el código (para rediseñar el frontend) |
 | [`docs/informe/Informe_Tecnico_Clinipet.docx`](docs/informe/Informe_Tecnico_Clinipet.docx) | Informe técnico (Word, ≈50 páginas) |
 | [`docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx`](docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx) | Documento de la Sesión 3: configuración del backend, con evidencias reales |
+| [Sesion04_Diseno_API_REST_Clinipet.docx](docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx) | Documento de la Sesión 4: diseño de la API REST, CRUD y pruebas con Postman |
 
 ## Créditos
 

@@ -1,0 +1,140 @@
+newman
+
+Clinipet - Sesión 4 (CRUD y errores)
+
+Folder 0. Sesión
+Sub-folder 00 Iniciar sesión (administrador)
+  POST http://localhost:3100/api/auth/login [200 OK, 1.61kB, 38ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Folder 1. CRUD de servicios
+Sub-folder 01 Listar servicios
+  GET http://localhost:3100/api/servicios [200 OK, 2.78kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 02 Registrar un servicio
+  POST http://localhost:3100/api/servicios [201 Created, 1.24kB, 6ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 03 Consultar el servicio creado
+  GET http://localhost:3100/api/servicios/bbefa94f-82af-4259-a7a9-d789d85cbb76 [200 OK, 1.23kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 04 Actualizar completamente (PUT)
+  PUT http://localhost:3100/api/servicios/bbefa94f-82af-4259-a7a9-d789d85cbb76 [200 OK, 1.24kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 05 Actualizar parcialmente (PATCH: estado)
+  PATCH http://localhost:3100/api/servicios/bbefa94f-82af-4259-a7a9-d789d85cbb76/estado [200 OK, 1.24kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 06 Eliminar el servicio
+  DELETE http://localhost:3100/api/servicios/bbefa94f-82af-4259-a7a9-d789d85cbb76 [204 No Content, 722B, 4ms]
+  Pass  Responde 204
+
+Sub-folder 07 Consultar el servicio eliminado
+  GET http://localhost:3100/api/servicios/bbefa94f-82af-4259-a7a9-d789d85cbb76 [404 Not Found, 939B, 5ms]
+  Pass  Responde 404
+  Pass  Devuelve JSON
+
+Folder 2. Errores controlados
+Sub-folder 08 Consultar un servicio inexistente
+  GET http://localhost:3100/api/servicios/00000000-0000-4000-8000-000000000000 [404 Not Found, 939B, 4ms]
+  Pass  Responde 404
+  Pass  Devuelve JSON
+
+Sub-folder 09 Registrar sin nombre
+  POST http://localhost:3100/api/servicios [400 Bad Request, 1kB, 3ms]
+  Pass  Responde 400
+  Pass  Devuelve JSON
+
+Sub-folder 10 Registrar con precio negativo
+  POST http://localhost:3100/api/servicios [400 Bad Request, 1kB, 4ms]
+  Pass  Responde 400
+  Pass  Devuelve JSON
+
+Sub-folder 11 Actualizar un servicio inexistente
+  PUT http://localhost:3100/api/servicios/00000000-0000-4000-8000-000000000000 [404 Not Found, 939B, 4ms]
+  Pass  Responde 404
+  Pass  Devuelve JSON
+
+Sub-folder 12 Eliminar un servicio inexistente
+  DELETE http://localhost:3100/api/servicios/00000000-0000-4000-8000-000000000000 [404 Not Found, 939B, 3ms]
+  Pass  Responde 404
+  Pass  Devuelve JSON
+
+Sub-folder 13 Registrar un nombre repetido
+  POST http://localhost:3100/api/servicios [409 Conflict, 949B, 5ms]
+  Pass  Responde 409
+  Pass  Devuelve JSON
+
+Sub-folder 14 Listar sin iniciar sesión
+  GET http://localhost:3100/api/servicios [401 Unauthorized, 947B, 5ms]
+  Pass  Responde 401
+  Pass  Devuelve JSON
+
+Sub-folder 15 Iniciar sesión (veterinario)
+  POST http://localhost:3100/api/auth/login [200 OK, 1.62kB, 8ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 16 El veterinario no puede registrar
+  POST http://localhost:3100/api/servicios [403 Forbidden, 947B, 4ms]
+  Pass  Responde 403
+  Pass  Devuelve JSON
+
+Folder 3. Segundo recurso: mascotas
+Sub-folder 17 Iniciar sesión (cliente)
+  POST http://localhost:3100/api/auth/login [200 OK, 1.33kB, 12ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 18 Registrar una mascota
+  POST http://localhost:3100/api/mascotas [201 Created, 1.13kB, 8ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 19 Listar mis mascotas
+  GET http://localhost:3100/api/mascotas [200 OK, 1.39kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 20 Consultar la mascota creada
+  GET http://localhost:3100/api/mascotas/5730eda5-95c7-427d-a2ad-ac41a6f766ad [200 OK, 1.13kB, 6ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 21 Actualizar la mascota
+  PUT http://localhost:3100/api/mascotas/5730eda5-95c7-427d-a2ad-ac41a6f766ad [200 OK, 1.13kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 22 Eliminar la mascota
+  DELETE http://localhost:3100/api/mascotas/5730eda5-95c7-427d-a2ad-ac41a6f766ad [204 No Content, 722B, 3ms]
+  Pass  Responde 204
+
+---------------------------------------------------------------
+|                         |        executed |          failed |
+--------------------------+-----------------+------------------
+|              iterations |               1 |               0 |
+--------------------------+-----------------+------------------
+|                requests |              23 |               0 |
+--------------------------+-----------------+------------------
+|            test-scripts |              23 |               0 |
+--------------------------+-----------------+------------------
+|      prerequest-scripts |               0 |               0 |
+--------------------------+-----------------+------------------
+|              assertions |              44 |               0 |
+---------------------------------------------------------------
+| total run duration: 2s                                      |
+---------------------------------------------------------------
+| total data received: 8.26kB (approx)                        |
+---------------------------------------------------------------
+| average response time: 6ms [min: 3ms, max: 38ms, s.d.: 7ms] |
+---------------------------------------------------------------

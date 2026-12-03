@@ -1,0 +1,1496 @@
+{
+  "fecha": "2026-12-03T16:39:16.169Z",
+  "base": "http://localhost:3100/api",
+  "node": "v24.21.0",
+  "totales": {
+    "peticiones": 23,
+    "aserciones": 44,
+    "fallidas": 0
+  },
+  "peticiones": [
+    {
+      "nombre": "00 Iniciar sesión (administrador)",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "envio": "{\n  \"email\": \"admin.patitas@vetsaas.test\",\n  \"password\": \"Demo1234\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"…\",\n    \"usuario\": {\n      \"id\": \"a0250cf8-5cda-4bc6-9a45-7dda65181af6\",\n      \"nombre\": \"Andrea Salazar\",\n      \"email\": \"admin.patitas@vetsaas.test\",\n      \"telefono\": null,\n      \"rol\": \"ADMIN_CLINICA\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"activo\": true,\n      \"clinica\": {\n        \"id\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n        \"nombre\": \"Veterinaria Patitas Felices\",\n        \"slug\": \"patitas-felices\",\n        \"logoUrl\": null,\n        \"colorPrimario\": \"#0F766E\",\n        \"colorSecundario\": \"#F59E0B\",\n        \"estado\": \"ACTIVA\"\n      }\n    }\n  },\n  \"message\": \"Inicio de sesión exitoso\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "01 Listar servicios",
+      "metodo": "GET",
+      "ruta": "/servicios",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"96887a91-fe6e-4587-a38e-aac52eac5767\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Análisis de laboratorio\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"FlaskConical\",\n      \"duracionMin\": 30,\n      \"precio\": 70,\n      \"etiqueta\": \"LABORATORIO\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    },\n    {\n      \"id\": \"7af16ecb-07bc-4d80-ab57-e1ffd70346bb\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Cirugía menor\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"Bandage\",\n      \"duracionMin\": 90,\n      \"precio\": 250,\n      \"etiqueta\": \"CIRUGIA\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    },\n    {\n      \"id\": \"944157aa-810e-484e-9b02-82e543b9739f\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Consulta general\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"Stethoscope\",\n      \"duracionMin\": 30,\n      \"precio\": 60,\n      \"etiqueta\": \"CONSULTA_GENERAL\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    },\n    {\n      \"id\": \"0cf478a3-68b4-4174-83b0-12b3a6f80ce5\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Peluquería y baño\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"Scissors\",\n      \"duracionMin\": 60,\n      \"precio\": 80,\n      \"etiqueta\": \"PELUQUERIA\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    },\n    {\n      \"id\": \"3945057b-f34b-477e-9a6e-12e1d10402e9\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Teleconsulta\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"Video\",\n      \"duracionMin\": 30,\n      \"precio\": 50,\n      \"etiqueta\": \"TELEMEDICINA\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    },\n    {\n      \"id\": \"c52167da-8b57-40b8-ba0b-61aa1e17440b\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"nombre\": \"Vacunación\",\n      \"descripcion\": null,\n      \"nombreIcono\": \"Syringe\",\n      \"duracionMin\": 20,\n      \"precio\": 45,\n      \"etiqueta\": \"VACUNACION\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-03T16:39:00.630Z\",\n      \"updatedAt\": \"2026-12-03T16:39:00.630Z\"\n    }\n  ],\n  \"message\": \"Servicios obtenidos\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "02 Registrar un servicio",
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "envio": "{\n  \"nombre\": \"Control dental 1796315954\",\n  \"descripcion\": \"Revisión de dientes y encías.\",\n  \"nombreIcono\": \"Stethoscope\",\n  \"etiqueta\": \"ODONTOLOGIA\",\n  \"duracionMin\": 30,\n  \"precio\": 55\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"4a7db5d0-b768-4b01-8ad8-e329f2691810\",\n    \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n    \"nombre\": \"Control dental 1796315954\",\n    \"descripcion\": \"Revisión de dientes y encías.\",\n    \"nombreIcono\": \"Stethoscope\",\n    \"duracionMin\": 30,\n    \"precio\": 55,\n    \"etiqueta\": \"ODONTOLOGIA\",\n    \"activo\": true,\n    \"createdAt\": \"2026-12-03T16:39:14.190Z\",\n    \"updatedAt\": \"2026-12-03T16:39:14.190Z\"\n  },\n  \"message\": \"Servicio creado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "03 Consultar el servicio creado",
+      "metodo": "GET",
+      "ruta": "/servicios/4a7db5d0-b768-4b01-8ad8-e329f2691810",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"4a7db5d0-b768-4b01-8ad8-e329f2691810\",\n    \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n    \"nombre\": \"Control dental 1796315954\",\n    \"descripcion\": \"Revisión de dientes y encías.\",\n    \"nombreIcono\": \"Stethoscope\",\n    \"duracionMin\": 30,\n    \"precio\": 55,\n    \"etiqueta\": \"ODONTOLOGIA\",\n    \"activo\": true,\n    \"createdAt\": \"2026-12-03T16:39:14.190Z\",\n    \"updatedAt\": \"2026-12-03T16:39:14.190Z\"\n  },\n  \"message\": \"Servicio obtenido\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "04 Actualizar completamente (PUT)",
+      "metodo": "PUT",
+      "ruta": "/servicios/4a7db5d0-b768-4b01-8ad8-e329f2691810",
+      "envio": "{\n  \"nombre\": \"Control dental completo 1796315954\",\n  \"descripcion\": \"Revisión y limpieza.\",\n  \"nombreIcono\": \"Stethoscope\",\n  \"etiqueta\": \"ODONTOLOGIA\",\n  \"duracionMin\": 45,\n  \"precio\": 70\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"4a7db5d0-b768-4b01-8ad8-e329f2691810\",\n    \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n    \"nombre\": \"Control dental completo 1796315954\",\n    \"descripcion\": \"Revisión y limpieza.\",\n    \"nombreIcono\": \"Stethoscope\",\n    \"duracionMin\": 45,\n    \"precio\": 70,\n    \"etiqueta\": \"ODONTOLOGIA\",\n    \"activo\": true,\n    \"createdAt\": \"2026-12-03T16:39:14.190Z\",\n    \"updatedAt\": \"2026-12-03T16:39:14.377Z\"\n  },\n  \"message\": \"Servicio actualizado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "05 Actualizar parcialmente (PATCH: estado)",
+      "metodo": "PATCH",
+      "ruta": "/servicios/4a7db5d0-b768-4b01-8ad8-e329f2691810/estado",
+      "envio": "{\n  \"activo\": false\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"4a7db5d0-b768-4b01-8ad8-e329f2691810\",\n    \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n    \"nombre\": \"Control dental completo 1796315954\",\n    \"descripcion\": \"Revisión y limpieza.\",\n    \"nombreIcono\": \"Stethoscope\",\n    \"duracionMin\": 45,\n    \"precio\": 70,\n    \"etiqueta\": \"ODONTOLOGIA\",\n    \"activo\": false,\n    \"createdAt\": \"2026-12-03T16:39:14.190Z\",\n    \"updatedAt\": \"2026-12-03T16:39:14.455Z\"\n  },\n  \"message\": \"Servicio desactivado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "06 Eliminar el servicio",
+      "metodo": "DELETE",
+      "ruta": "/servicios/4a7db5d0-b768-4b01-8ad8-e329f2691810",
+      "envio": null,
+      "estado": 204,
+      "textoEstado": "No Content",
+      "cuerpo": "",
+      "aserciones": [
+        {
+          "nombre": "Responde 204",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "07 Consultar el servicio eliminado",
+      "metodo": "GET",
+      "ruta": "/servicios/4a7db5d0-b768-4b01-8ad8-e329f2691810",
+      "envio": null,
+      "estado": 404,
+      "textoEstado": "Not Found",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El servicio no existe en tu clínica\",\n  \"error\": {\n    \"code\": \"SERVICIO_NO_ENCONTRADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 404",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "08 Consultar un servicio inexistente",
+      "metodo": "GET",
+      "ruta": "/servicios/00000000-0000-4000-8000-000000000000",
+      "envio": null,
+      "estado": 404,
+      "textoEstado": "Not Found",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El servicio no existe en tu clínica\",\n  \"error\": {\n    \"code\": \"SERVICIO_NO_ENCONTRADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 404",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "09 Registrar sin nombre",
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "envio": "{\n  \"nombreIcono\": \"Syringe\",\n  \"precio\": 40\n}",
+      "estado": 400,
+      "textoEstado": "Bad Request",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Los datos enviados no son válidos\",\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"details\": [\n      {\n        \"campo\": \"nombre\",\n        \"mensaje\": \"Este campo es obligatorio\"\n      }\n    ]\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 400",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "10 Registrar con precio negativo",
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "envio": "{\n  \"nombre\": \"Servicio de prueba\",\n  \"nombreIcono\": \"Syringe\",\n  \"precio\": -5\n}",
+      "estado": 400,
+      "textoEstado": "Bad Request",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Los datos enviados no son válidos\",\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"details\": [\n      {\n        \"campo\": \"precio\",\n        \"mensaje\": \"Debe ser mayor o igual a 0\"\n      }\n    ]\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 400",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "11 Actualizar un servicio inexistente",
+      "metodo": "PUT",
+      "ruta": "/servicios/00000000-0000-4000-8000-000000000000",
+      "envio": "{\n  \"nombre\": \"Control dental completo 1796315955\",\n  \"descripcion\": \"Revisión y limpieza.\",\n  \"nombreIcono\": \"Stethoscope\",\n  \"etiqueta\": \"ODONTOLOGIA\",\n  \"duracionMin\": 45,\n  \"precio\": 70\n}",
+      "estado": 404,
+      "textoEstado": "Not Found",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El servicio no existe en tu clínica\",\n  \"error\": {\n    \"code\": \"SERVICIO_NO_ENCONTRADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 404",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "12 Eliminar un servicio inexistente",
+      "metodo": "DELETE",
+      "ruta": "/servicios/00000000-0000-4000-8000-000000000000",
+      "envio": null,
+      "estado": 404,
+      "textoEstado": "Not Found",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El servicio no existe en tu clínica\",\n  \"error\": {\n    \"code\": \"SERVICIO_NO_ENCONTRADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 404",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "13 Registrar un nombre repetido",
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "envio": "{\n  \"nombre\": \"Consulta general\",\n  \"nombreIcono\": \"Stethoscope\"\n}",
+      "estado": 409,
+      "textoEstado": "Conflict",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Ya existe un servicio con ese nombre en tu clínica\",\n  \"error\": {\n    \"code\": \"SERVICIO_DUPLICADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 409",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "14 Listar sin iniciar sesión",
+      "metodo": "GET",
+      "ruta": "/servicios",
+      "envio": null,
+      "estado": 401,
+      "textoEstado": "Unauthorized",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Debes iniciar sesión para acceder a este recurso\",\n  \"error\": {\n    \"code\": \"TOKEN_INVALIDO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 401",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "15 Iniciar sesión (veterinario)",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "envio": "{\n  \"email\": \"vet1.patitas@vetsaas.test\",\n  \"password\": \"Demo1234\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"…\",\n    \"usuario\": {\n      \"id\": \"99fa43e6-2726-4f29-9c2b-e8623b23343c\",\n      \"nombre\": \"Dra. Lucía Fernández\",\n      \"email\": \"vet1.patitas@vetsaas.test\",\n      \"telefono\": null,\n      \"rol\": \"VETERINARIO\",\n      \"clinicaId\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n      \"activo\": true,\n      \"clinica\": {\n        \"id\": \"51de8711-abb4-4bc6-a0bd-eecbf041bfd6\",\n        \"nombre\": \"Veterinaria Patitas Felices\",\n        \"slug\": \"patitas-felices\",\n        \"logoUrl\": null,\n        \"colorPrimario\": \"#0F766E\",\n        \"colorSecundario\": \"#F59E0B\",\n        \"estado\": \"ACTIVA\"\n      }\n    }\n  },\n  \"message\": \"Inicio de sesión exitoso\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "16 El veterinario no puede registrar",
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "envio": "{\n  \"nombre\": \"No permitido\",\n  \"nombreIcono\": \"Syringe\"\n}",
+      "estado": 403,
+      "textoEstado": "Forbidden",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Tu rol no tiene permiso para realizar esta acción\",\n  \"error\": {\n    \"code\": \"ROL_NO_PERMITIDO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 403",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "17 Iniciar sesión (cliente)",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "envio": "{\n  \"email\": \"cliente@vetsaas.test\",\n  \"password\": \"Demo1234\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"…\",\n    \"usuario\": {\n      \"id\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n      \"nombre\": \"María Quispe\",\n      \"email\": \"cliente@vetsaas.test\",\n      \"telefono\": \"+51 999 111 222\",\n      \"rol\": \"CLIENTE\",\n      \"clinicaId\": null,\n      \"activo\": true,\n      \"clinica\": null\n    }\n  },\n  \"message\": \"Inicio de sesión exitoso\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "18 Registrar una mascota",
+      "metodo": "POST",
+      "ruta": "/mascotas",
+      "envio": "{\n  \"nombre\": \"Michi\",\n  \"especie\": \"Gato\",\n  \"raza\": \"Siamés\"\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3449865a-05c8-4e52-b262-fdecc7d86a93\",\n    \"usuarioId\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n    \"nombre\": \"Michi\",\n    \"especie\": \"Gato\",\n    \"raza\": \"Siamés\",\n    \"fechaNacimiento\": null,\n    \"createdAt\": \"2026-12-03T16:39:15.602Z\",\n    \"updatedAt\": \"2026-12-03T16:39:15.602Z\"\n  },\n  \"message\": \"Mascota creada\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "19 Listar mis mascotas",
+      "metodo": "GET",
+      "ruta": "/mascotas",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"25caca66-b854-4ae3-8b1f-40b51850a21d\",\n      \"usuarioId\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n      \"nombre\": \"Firulais\",\n      \"especie\": \"Perro\",\n      \"raza\": \"Mestizo\",\n      \"fechaNacimiento\": \"2021-03-15\",\n      \"createdAt\": \"2026-12-03T16:39:01.199Z\",\n      \"updatedAt\": \"2026-12-03T16:39:01.199Z\"\n    },\n    {\n      \"id\": \"3449865a-05c8-4e52-b262-fdecc7d86a93\",\n      \"usuarioId\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n      \"nombre\": \"Michi\",\n      \"especie\": \"Gato\",\n      \"raza\": \"Siamés\",\n      \"fechaNacimiento\": null,\n      \"createdAt\": \"2026-12-03T16:39:15.602Z\",\n      \"updatedAt\": \"2026-12-03T16:39:15.602Z\"\n    }\n  ],\n  \"message\": \"Mascotas obtenidas\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "20 Consultar la mascota creada",
+      "metodo": "GET",
+      "ruta": "/mascotas/3449865a-05c8-4e52-b262-fdecc7d86a93",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3449865a-05c8-4e52-b262-fdecc7d86a93\",\n    \"usuarioId\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n    \"nombre\": \"Michi\",\n    \"especie\": \"Gato\",\n    \"raza\": \"Siamés\",\n    \"fechaNacimiento\": null,\n    \"createdAt\": \"2026-12-03T16:39:15.602Z\",\n    \"updatedAt\": \"2026-12-03T16:39:15.602Z\"\n  },\n  \"message\": \"Mascota obtenida\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "21 Actualizar la mascota",
+      "metodo": "PUT",
+      "ruta": "/mascotas/3449865a-05c8-4e52-b262-fdecc7d86a93",
+      "envio": "{\n  \"nombre\": \"Michi\",\n  \"especie\": \"Gato\",\n  \"raza\": \"Persa\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3449865a-05c8-4e52-b262-fdecc7d86a93\",\n    \"usuarioId\": \"a028c018-8709-42ef-b361-ffa15961f734\",\n    \"nombre\": \"Michi\",\n    \"especie\": \"Gato\",\n    \"raza\": \"Persa\",\n    \"fechaNacimiento\": null,\n    \"createdAt\": \"2026-12-03T16:39:15.602Z\",\n    \"updatedAt\": \"2026-12-03T16:39:15.885Z\"\n  },\n  \"message\": \"Mascota actualizada\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "22 Eliminar la mascota",
+      "metodo": "DELETE",
+      "ruta": "/mascotas/3449865a-05c8-4e52-b262-fdecc7d86a93",
+      "envio": null,
+      "estado": 204,
+      "textoEstado": "No Content",
+      "cuerpo": "",
+      "aserciones": [
+        {
+          "nombre": "Responde 204",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "etiqueta": "Sistema",
+      "metodo": "GET",
+      "ruta": "/api/health",
+      "resumen": "Comprobar que el servicio está en marcha",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Autenticación",
+      "metodo": "POST",
+      "ruta": "/api/auth/register",
+      "resumen": "Registrar una cuenta de cliente",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Autenticación",
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "resumen": "Iniciar sesión",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Autenticación",
+      "metodo": "GET",
+      "ruta": "/api/auth/me",
+      "resumen": "Obtener el perfil del usuario autenticado",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Autenticación",
+      "metodo": "PATCH",
+      "ruta": "/api/auth/password",
+      "resumen": "Cambiar mi contraseña",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "GET",
+      "ruta": "/api/clinicas/mia",
+      "resumen": "Obtener mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "PUT",
+      "ruta": "/api/clinicas/mia/marca",
+      "resumen": "Actualizar la marca de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "POST",
+      "ruta": "/api/clinicas/mia/logo",
+      "resumen": "Subir el logo de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "DELETE",
+      "ruta": "/api/clinicas/mia/logo",
+      "resumen": "Quitar el logo subido de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "PUT",
+      "ruta": "/api/clinicas/mia/especialidades",
+      "resumen": "Definir las especialidades de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "GET",
+      "ruta": "/api/clinicas",
+      "resumen": "Listar todas las clínicas",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "POST",
+      "ruta": "/api/clinicas",
+      "resumen": "Dar de alta una clínica con su administrador",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "etiqueta": "Clínicas",
+      "metodo": "PATCH",
+      "ruta": "/api/clinicas/{id}/estado",
+      "resumen": "Suspender o reactivar una clínica",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "etiqueta": "Veterinarios",
+      "metodo": "GET",
+      "ruta": "/api/veterinarios",
+      "resumen": "Listar los veterinarios de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Veterinarios",
+      "metodo": "POST",
+      "ruta": "/api/veterinarios",
+      "resumen": "Dar de alta un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Veterinarios",
+      "metodo": "GET",
+      "ruta": "/api/veterinarios/{id}",
+      "resumen": "Obtener un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Veterinarios",
+      "metodo": "PUT",
+      "ruta": "/api/veterinarios/{id}",
+      "resumen": "Reemplazar los datos de un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Veterinarios",
+      "metodo": "PATCH",
+      "ruta": "/api/veterinarios/{id}/estado",
+      "resumen": "Activar o desactivar un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "GET",
+      "ruta": "/api/servicios/iconos",
+      "resumen": "Listar los iconos disponibles para servicios",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "GET",
+      "ruta": "/api/servicios",
+      "resumen": "Listar los servicios de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "POST",
+      "ruta": "/api/servicios",
+      "resumen": "Crear un servicio",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "GET",
+      "ruta": "/api/servicios/{id}",
+      "resumen": "Obtener un servicio de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "PUT",
+      "ruta": "/api/servicios/{id}",
+      "resumen": "Reemplazar un servicio",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "DELETE",
+      "ruta": "/api/servicios/{id}",
+      "resumen": "Eliminar un servicio",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Servicios",
+      "metodo": "PATCH",
+      "ruta": "/api/servicios/{id}/estado",
+      "resumen": "Activar o desactivar un servicio",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/cercanas",
+      "resumen": "Buscar clínicas cercanas",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/buscar",
+      "resumen": "Buscar clínicas por necesidad",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/etiquetas",
+      "resumen": "Listar las etiquetas de especialidad",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{slug}",
+      "resumen": "Obtener una clínica por su slug",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/servicios",
+      "resumen": "Listar los servicios activos de una clínica",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/logo",
+      "resumen": "Descargar el logo subido de una clínica",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/veterinarios",
+      "resumen": "Listar los veterinarios activos de una clínica",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Mascotas",
+      "metodo": "GET",
+      "ruta": "/api/mascotas",
+      "resumen": "Listar mis mascotas",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Mascotas",
+      "metodo": "POST",
+      "ruta": "/api/mascotas",
+      "resumen": "Registrar una mascota",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Mascotas",
+      "metodo": "GET",
+      "ruta": "/api/mascotas/{id}",
+      "resumen": "Obtener una mascota",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Mascotas",
+      "metodo": "PUT",
+      "ruta": "/api/mascotas/{id}",
+      "resumen": "Reemplazar una mascota",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Mascotas",
+      "metodo": "DELETE",
+      "ruta": "/api/mascotas/{id}",
+      "resumen": "Eliminar una mascota",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "POST",
+      "ruta": "/api/citas",
+      "resumen": "Reservar una cita",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "GET",
+      "ruta": "/api/citas",
+      "resumen": "Listar citas",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "GET",
+      "ruta": "/api/citas/solicitudes",
+      "resumen": "Bandeja de solicitudes",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "GET",
+      "ruta": "/api/citas/solicitudes/resumen",
+      "resumen": "Resumen de solicitudes",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "GET",
+      "ruta": "/api/citas/{id}",
+      "resumen": "Obtener una cita",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "PATCH",
+      "ruta": "/api/citas/{id}/estado",
+      "resumen": "Cambiar el estado de una cita",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "PATCH",
+      "ruta": "/api/citas/{id}/leida",
+      "resumen": "Marcar una solicitud como leída",
+      "publico": false,
+      "roles": [
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Citas",
+      "metodo": "POST",
+      "ruta": "/api/citas/{id}/iniciar-virtual",
+      "resumen": "Iniciar la videollamada de una cita virtual",
+      "publico": false,
+      "roles": [
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Pacientes",
+      "metodo": "GET",
+      "ruta": "/api/pacientes",
+      "resumen": "Listar pacientes de la clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Pacientes",
+      "metodo": "GET",
+      "ruta": "/api/pacientes/buscar",
+      "resumen": "Buscar un paciente por correo exacto",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "GET",
+      "ruta": "/api/productos",
+      "resumen": "Listar los productos de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "POST",
+      "ruta": "/api/productos",
+      "resumen": "Crear un producto",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "PATCH",
+      "ruta": "/api/productos/{id}",
+      "resumen": "Modificar un producto (cambio parcial)",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "DELETE",
+      "ruta": "/api/productos/{id}",
+      "resumen": "Eliminar un producto",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "POST",
+      "ruta": "/api/productos/{id}/imagen",
+      "resumen": "Subir la imagen de un producto",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Productos",
+      "metodo": "DELETE",
+      "ruta": "/api/productos/{id}/imagen",
+      "resumen": "Quitar la imagen de un producto",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/productos",
+      "resumen": "Listar la tienda de una clínica",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/productos/{id}/imagen",
+      "resumen": "Descargar la imagen de un producto",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "POST",
+      "ruta": "/api/pedidos",
+      "resumen": "Hacer un pedido en la tienda",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "GET",
+      "ruta": "/api/pedidos",
+      "resumen": "Listar pedidos",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "GET",
+      "ruta": "/api/pedidos/resumen",
+      "resumen": "Contadores de pedidos pendientes",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "GET",
+      "ruta": "/api/pedidos/{id}",
+      "resumen": "Obtener un pedido",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "PATCH",
+      "ruta": "/api/pedidos/{id}/leido",
+      "resumen": "Marcar un pedido como leído",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Pedidos",
+      "metodo": "PATCH",
+      "ruta": "/api/pedidos/{id}/estado",
+      "resumen": "Cambiar el estado de un pedido",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "GET",
+      "ruta": "/api/adopciones",
+      "resumen": "Listar las mascotas en adopción de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "POST",
+      "ruta": "/api/adopciones",
+      "resumen": "Publicar una mascota en adopción",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "GET",
+      "ruta": "/api/adopciones/{id}",
+      "resumen": "Obtener una mascota en adopción de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "PATCH",
+      "ruta": "/api/adopciones/{id}",
+      "resumen": "Modificar una mascota en adopción (cambio parcial)",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "DELETE",
+      "ruta": "/api/adopciones/{id}",
+      "resumen": "Eliminar una mascota en adopción",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "POST",
+      "ruta": "/api/adopciones/{id}/fotos",
+      "resumen": "Subir una foto de la mascota",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "PUT",
+      "ruta": "/api/adopciones/{id}/fotos/orden",
+      "resumen": "Reordenar las fotos de la mascota (y elegir la portada)",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Adopciones",
+      "metodo": "DELETE",
+      "ruta": "/api/adopciones/{id}/fotos/{fotoId}",
+      "resumen": "Eliminar una foto de la mascota",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/adopciones",
+      "resumen": "Listar las mascotas en adopción",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/adopciones/{id}",
+      "resumen": "Ver una mascota en adopción",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Catálogo público",
+      "metodo": "GET",
+      "ruta": "/api/public/adopciones/{id}/fotos/{fotoId}",
+      "resumen": "Descargar una foto de una mascota",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Solicitudes de adopción",
+      "metodo": "POST",
+      "ruta": "/api/adopciones/{id}/solicitudes",
+      "resumen": "Solicitar la adopción de una mascota",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Solicitudes de adopción",
+      "metodo": "GET",
+      "ruta": "/api/solicitudes-adopcion",
+      "resumen": "Listar solicitudes de adopción",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Solicitudes de adopción",
+      "metodo": "GET",
+      "ruta": "/api/solicitudes-adopcion/resumen",
+      "resumen": "Contadores de solicitudes de adopción pendientes",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Solicitudes de adopción",
+      "metodo": "PATCH",
+      "ruta": "/api/solicitudes-adopcion/{id}/leida",
+      "resumen": "Marcar una solicitud de adopción como leída",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Solicitudes de adopción",
+      "metodo": "PATCH",
+      "ruta": "/api/solicitudes-adopcion/{id}/estado",
+      "resumen": "Aprobar, rechazar o cancelar una solicitud de adopción",
+      "publico": false,
+      "roles": [
+        "CLIENTE",
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Favoritos",
+      "metodo": "GET",
+      "ruta": "/api/favoritos",
+      "resumen": "Listar mis clínicas favoritas",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Favoritos",
+      "metodo": "POST",
+      "ruta": "/api/favoritos/{clinicaId}",
+      "resumen": "Marcar una clínica como favorita",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Favoritos",
+      "metodo": "DELETE",
+      "ruta": "/api/favoritos/{clinicaId}",
+      "resumen": "Quitar una clínica de mis favoritas",
+      "publico": false,
+      "roles": [
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Disponibilidad",
+      "metodo": "GET",
+      "ruta": "/api/disponibilidad/veterinarios/{id}",
+      "resumen": "Obtener el horario de un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Disponibilidad",
+      "metodo": "PUT",
+      "ruta": "/api/disponibilidad/veterinarios/{id}",
+      "resumen": "Guardar el horario de un veterinario",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Disponibilidad",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/veterinarios/{id}/disponibilidad",
+      "resumen": "Disponibilidad de un veterinario en una fecha",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Recomendaciones",
+      "metodo": "GET",
+      "ruta": "/api/recomendaciones",
+      "resumen": "Listar las recomendaciones de mi clínica",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Recomendaciones",
+      "metodo": "POST",
+      "ruta": "/api/recomendaciones",
+      "resumen": "Crear una recomendación",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Recomendaciones",
+      "metodo": "PATCH",
+      "ruta": "/api/recomendaciones/{id}",
+      "resumen": "Modificar una recomendación (cambio parcial)",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Recomendaciones",
+      "metodo": "DELETE",
+      "ruta": "/api/recomendaciones/{id}",
+      "resumen": "Eliminar una recomendación",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Recomendaciones",
+      "metodo": "GET",
+      "ruta": "/api/public/clinicas/{clinicaId}/recomendaciones",
+      "resumen": "Recomendaciones públicas de una clínica",
+      "publico": true,
+      "roles": null
+    },
+    {
+      "etiqueta": "Historia clínica",
+      "metodo": "GET",
+      "ruta": "/api/citas/{id}/historia",
+      "resumen": "Obtener la historia clínica de una cita",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Historia clínica",
+      "metodo": "POST",
+      "ruta": "/api/citas/{id}/historia",
+      "resumen": "Registrar la historia clínica de una cita",
+      "publico": false,
+      "roles": [
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Historia clínica",
+      "metodo": "PUT",
+      "ruta": "/api/citas/{id}/historia",
+      "resumen": "Reemplazar la historia clínica de una cita",
+      "publico": false,
+      "roles": [
+        "VETERINARIO"
+      ]
+    },
+    {
+      "etiqueta": "Historia clínica",
+      "metodo": "GET",
+      "ruta": "/api/mascotas/{id}/historial",
+      "resumen": "Obtener el historial clínico de una mascota",
+      "publico": false,
+      "roles": [
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Chatbot",
+      "metodo": "GET",
+      "ruta": "/api/chatbot/bienvenida",
+      "resumen": "Bienvenida del asistente",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    },
+    {
+      "etiqueta": "Chatbot",
+      "metodo": "POST",
+      "ruta": "/api/chatbot/mensajes",
+      "resumen": "Enviar un mensaje al asistente",
+      "publico": false,
+      "roles": [
+        "SUPER_ADMIN",
+        "ADMIN_CLINICA",
+        "VETERINARIO",
+        "CLIENTE"
+      ]
+    }
+  ],
+  "etiquetas": [
+    {
+      "nombre": "Sistema",
+      "descripcion": "Comprobaciones de estado del servicio."
+    },
+    {
+      "nombre": "Autenticación",
+      "descripcion": "Registro de clientes, inicio de sesión, perfil del usuario autenticado y cambio de su contraseña."
+    },
+    {
+      "nombre": "Clínicas",
+      "descripcion": "**Mi clínica y su marca blanca** (`/clinicas/mia`: la lee el personal y solo el ADMIN_CLINICA edita la marca) y **administración global de clínicas** por el SUPER_ADMIN (listar, dar de alta con su administrador inicial, suspender y reactivar). El ADMIN_CLINICA también sube y quita el **logo** (archivo multipart de hasta 1 MiB) y elige la **plantilla** de su ficha pública."
+    },
+    {
+      "nombre": "Veterinarios",
+      "descripcion": "Equipo de **la clínica del usuario**: el ADMIN_CLINICA da de alta, edita, activa y desactiva (baja lógica) a sus veterinarios. Un veterinario de otra clínica responde 404."
+    },
+    {
+      "nombre": "Servicios",
+      "descripcion": "Catálogo de servicios de **la clínica del usuario** (administración). El personal ADMIN_CLINICA gestiona el catálogo; el VETERINARIO solo lo consulta."
+    },
+    {
+      "nombre": "Catálogo público",
+      "descripcion": "Endpoints sin autenticación para elegir clínica y reservar: servicios de una clínica, clínica por slug, búsqueda por cercanía, búsqueda por necesidad (texto libre o etiquetas), catálogo de etiquetas, veterinarios activos y el **logo** subido de una clínica (imagen binaria). Solo muestran clínicas activas."
+    },
+    {
+      "nombre": "Mascotas",
+      "descripcion": "Mascotas del cliente: el CLIENTE las gestiona (solo las suyas). El personal de una clínica puede **leer** una mascota únicamente si tiene alguna cita en su clínica."
+    },
+    {
+      "nombre": "Citas",
+      "descripcion": "Solicitud, consulta y ciclo de vida de las citas (incluida la videollamada de las citas virtuales). El cliente **solicita** (cita `PENDIENTE`, que no ocupa horario) y la clínica la acepta o la rechaza con motivo desde su bandeja (`/citas/solicitudes`); el personal también puede programar citas ya confirmadas. Las citas son compartidas por varios roles y cada uno ve solo las suyas."
+    },
+    {
+      "nombre": "Pacientes",
+      "descripcion": "Clientes de **la clínica del usuario** para el personal (ADMIN_CLINICA y VETERINARIO): listado de los que ya tienen citas y búsqueda por correo exacto para programarles una cita. Solo nombre, mascotas y correo enmascarado: nunca teléfono ni correo completo."
+    },
+    {
+      "nombre": "Productos",
+      "descripcion": "Tienda de **la clínica del usuario**: el ADMIN_CLINICA gestiona su catálogo (alta, edición parcial, baja, imagen de hasta 1 MiB) y el VETERINARIO solo lo consulta. El catálogo que ve el público está en «Catálogo público». Un producto de otra clínica responde 404."
+    },
+    {
+      "nombre": "Pedidos",
+      "descripcion": "Pedidos de la tienda **para recoger y pagar en la clínica** (sin pasarela de pago). El CLIENTE pide, ve y cancela los suyos mientras están pendientes; la clínica los confirma (se descuenta el stock revalidándolo bajo candado), rechaza con motivo, deja listos, entrega o cancela. El servidor calcula el total; un pedido tiene productos de una sola clínica. El contacto del cliente solo lo ve el personal de esa clínica."
+    },
+    {
+      "nombre": "Adopciones",
+      "descripcion": "Mascotas que **la clínica del usuario** publica en adopción (ADMIN_CLINICA y VETERINARIO): ficha de datos y hasta 4 fotos (de una en una, de hasta 1 MiB; la primera es la portada y se pueden reordenar). Las ADOPTADAS se conservan en el panel y dejan de verse en el catálogo público. Una mascota de otra clínica responde 404."
+    },
+    {
+      "nombre": "Solicitudes de adopción",
+      "descripcion": "El CLIENTE solicita adoptar (sin duplicados pendientes) y cancela la suya; el personal de la clínica de la mascota atiende la **bandeja**: marca leída, aprueba (la mascota pasa a ADOPTADA bajo candado: solo una solicitud gana) o rechaza con motivo. Las demás solicitudes de una mascota adoptada quedan «en conflicto» y no se rechazan solas. El contacto del adoptante solo lo ve el personal de esa clínica."
+    },
+    {
+      "nombre": "Favoritos",
+      "descripcion": "Clínicas favoritas del CLIENTE (el corazón de las tarjetas y de la ficha): marcar y quitar son idempotentes y solo se pueden marcar clínicas activas. Cada cliente ve únicamente las suyas."
+    },
+    {
+      "nombre": "Disponibilidad",
+      "descripcion": "Horario de atención de cada veterinario: semana tipo (hasta 2 bloques por día) más excepciones por fecha (día libre o bloques distintos). El ADMIN_CLINICA gestiona el de cualquier veterinario de su clínica y el VETERINARIO el suyo. El CLIENTE solo puede pedir horas dentro del horario (un veterinario sin horario no tiene restricciones); el personal puede programar fuera de horario. La consulta de disponibilidad por fecha es pública."
+    },
+    {
+      "nombre": "Recomendaciones",
+      "descripcion": "Consejos generales de la clínica por especie (limpieza, cuidado, alimentación y comportamiento), escritos por su personal y visibles en la ficha pública si están activos. Todo el personal ve las de su clínica; solo el autor (VETERINARIO) y el ADMIN_CLINICA las modifican o borran. Texto plano, sin autor en la vista pública, y no reemplazan una consulta veterinaria."
+    },
+    {
+      "nombre": "Historia clínica",
+      "descripcion": "Diagnóstico, receta y observaciones de cada cita (una historia por cita) y el historial clínico de una mascota. Solo el veterinario asignado la escribe (con la cita EN_CURSO o COMPLETADA) y puede editarla durante 72 horas. El CLIENTE solo ve las de sus citas COMPLETADAS y el SUPER_ADMIN no tiene acceso."
+    },
+    {
+      "nombre": "Chatbot",
+      "descripcion": "Asistente virtual de preguntas frecuentes (motor de reglas, sin IA generativa): respuestas adaptadas al rol con datos reales de la cuenta. **No da consejos médicos.** Disponible para todos los roles; el límite de mensajes (20 por minuto) se comparte con el chat en tiempo real por Socket.io, descrito en la sección «Chat en tiempo real (Socket.io)» de la descripción general."
+    }
+  ],
+  "git": {
+    "remoto": "origin\thttps://github.com/DiegoCoaguilaArenas/veterinaria.git (fetch)",
+    "commits": [
+      "ccd0cf6 Documentacion: HANDOFF.md, CLAUDE.md ordenado y herramientas de captura",
+      "d3c5f2e Documento de la Sesion 3 y correccion de las frases sobre GitHub Actions",
+      "9537df7 Renombra la plataforma a Clinipet (antes VetSaaS)",
+      "b4b5750 VetSaaS: plataforma SaaS multi-clinica de gestion veterinaria (version inicial)"
+    ]
+  }
+}
