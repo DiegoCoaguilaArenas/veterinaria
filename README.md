@@ -127,7 +127,7 @@ vetsaas/
     ├── PLAN_TIENDA_ADOPCION.md  plan y registro de avance de la tienda, la adopción y los favoritos (fases 1 a 7)
     ├── PLAN_DESPLIEGUE_INFORME.md · PROPUESTA_REACT.md · PENDIENTES_FRONT.md
     ├── capturas-frontend/       capturas de todas las pantallas (escritorio y móvil) y herramientas para repetirlas
-    └── informe/                 generadores de los Word (informe técnico y Sesiones 02, 3 y 4) con docx-js
+    └── informe/                 generadores de los Word (informe técnico y Sesiones 02, 3, 4 y 5) con docx-js
 ```
 
 `docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` está escrito y revisado, pero **no se ha ejecutado** en Render (ver [Limitaciones](#limitaciones)); `.github/workflows/ci.yml` sí se ejecutó en GitHub Actions el 2026-12-01: dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
@@ -497,6 +497,7 @@ El listado completo de límites de cada parte está en `backend/README.md`, `bac
 | [`docs/informe/Informe_Tecnico_Clinipet.docx`](docs/informe/Informe_Tecnico_Clinipet.docx) | Informe técnico (Word, ≈50 páginas) |
 | [`docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx`](docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx) | Documento de la Sesión 3: configuración del backend, con evidencias reales |
 | [`docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx`](docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx) | Documento de la Sesión 4: diseño de la API REST, CRUD y pruebas con Postman |
+| [`docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx`](docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx) | Documento de la Sesión 5: base de datos, Prisma, relaciones y persistencia |
 
 ## Créditos
 

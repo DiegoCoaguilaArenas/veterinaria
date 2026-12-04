@@ -17,7 +17,7 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 
 - **Git:** rama `main`, subida a https://github.com/DiegoCoaguilaArenas/veterinaria (repositorio **público**). El último commit y si hay cambios pendientes se ven con `git log -1` y `git status` (aquí no se citan hashes para que este archivo no quede desfasado). La corrección del test del frontend se publicó el 2026-12-04.
 - **Pruebas (última corrida completa):** backend 68 suites / 8469 tests y lint 0; frontend 142 archivos / 2288 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27).
-- **CI de GitHub Actions:** en verde para `b4b5750`, `9537df7`, `d3c5f2e` y `ccd0cf6`; **la ejecución de `d9d10b5` falló** (trabajo del frontend, ver sección 5). Corregido y publicado (`931baca`): **el CI volvió a verde** con sus 5 trabajos.
+- **CI de GitHub Actions:** en verde para `b4b5750`, `9537df7`, `d3c5f2e` y `ccd0cf6`; **la ejecución de `d9d10b5` falló** (trabajo del frontend, ver sección 5). Corregido y publicado (`931baca`): **el CI volvió a verde** con sus 5 trabajos. También en verde para `c1d671a` (`GET` y `PUT` de productos y Sesión 5).
 - **Documentos:** informe técnico regenerado (50 páginas); documento de la Sesión 3 (14 páginas) y de la Sesión 4 (≈22 páginas, con las 15 capturas de Postman).
 - **Postman:** instalado en el equipo; el 2026-12-03 el Collection Runner de la Sesión 4 dio 44 aprobadas y 0 fallidas contra `npm run dev` con la base local.
 - **Sesión 4:** `docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx` y `docs/informe/sesion04/`.
@@ -35,6 +35,7 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 | `docs/informe/Informe_Tecnico_Clinipet.docx` | Informe técnico. Se mide con `docs/informe/medir-paginas.ps1`. |
 | `docs/informe/Sesion03_Configuracion_Backend_Clinipet.docx` y `docs/informe/sesion03/` | Documento de la Sesión 3 y sus scripts: `recoger-evidencias.js`, `capturar.js`, `generar-sesion03.js` (`npm run sesion03`). Necesitan `npm run dev` del backend en marcha. |
 | `docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx` y `docs/informe/sesion04/` | Documento de la Sesión 4, colección de Postman de la sesión (`postman/`), evidencias de Newman y `capturas/LEEME.md` (qué capturar). `npm run sesion04`. |
+| `docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx` y `docs/informe/sesion05/` | Documento de la Sesión 5, colección de Postman (`postman/`), evidencias de Newman y de la base, capturas y `capturas/LEEME.md`. `npm run sesion05`. |
 | `docs/capturas-frontend/` | Capturas de todas las pantallas (escritorio y móvil) y `LEEME.md` (ruta ↔ archivo de código). `herramientas/` repite las capturas. |
 | `backend/README.md` | API, variables, «Verificación rápida» y diferencias con la guía de la Sesión 3. |
 | `backend/tests/README.md` | Estrategia de pruebas y cobertura de `tests/db`. |
@@ -53,6 +54,7 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 - **Documentación:** se corrigió que el CI «nunca se había ejecutado» (sí corrió en verde), la cifra de tests (8396) y las cifras de `tests/db` (9 suites / 80 tests); `CLAUDE.md` reescrito y ordenado; este `HANDOFF.md`.
 - **Capturas del frontend** (92 imágenes) con sus herramientas de repetición.
 - **Sesión 4:** documento, colección corta de Postman (23 peticiones) y scripts en `docs/informe/sesion04/`; script `npm run sesion04`. No se tocó código de la aplicación.
+- **Sesión 5:** `GET /api/productos/:id` y `PUT /api/productos/:id` (código, OpenAPI, Postman y pruebas); documento, colección de 20 peticiones y scripts en `docs/informe/sesion05/`; capturas de Postman del usuario contra su base (persistencia tras reiniciar; Runner 39/0). Se mantuvo Prisma 6 (la guía usa 7). Informe técnico regenerado.
 
 ## 5. Qué falló y por qué
 
@@ -70,6 +72,8 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 | Cancelar o iniciar citas en la API simulada falla (`VALIDATION_ERROR`, `ROL_NO_PERMITIDO`) | **No se investigó.** No afecta a las capturas. | Pendiente, baja prioridad. |
 | Postman no estaba instalado en el equipo | La guía pide pruebas con Postman. | La colección se verificó con Newman; después el usuario instaló Postman y tomó las capturas. |
 | El CI falló al subir la Sesión 4 (`d9d10b5`, que no tocaba código) | `Marca.tema.test.jsx` comprobaba el color del tema apenas aparecía el formulario; ambos cargan por separado y en GitHub el color aún estaba vacío. Carrera del test, no de la aplicación. | Espera con `waitFor`. Suite local 2288/2288 y lint 0; confirmado en GitHub (`931baca`, en verde). |
+| La guía de la Sesión 5 pedía `GET /:id` y `PUT` en productos | El recurso solo tenía listar, crear, modificar y eliminar. | Se añadieron, con paridad entre código, OpenAPI y Postman. |
+| En la Sesión 5, «16 Eliminar un producto con pedidos» dio 404 `RUTA_NO_ENCONTRADA` | La variable `conPedidoId` estaba vacía: faltaba ejecutar antes las peticiones 13 a 15. | Se ejecutaron en orden y dio 409. |
 | La primera captura de «06 Eliminar» salió 404 | La petición se envió dos veces: la primera ya había borrado el servicio. | Se repitió la cadena 02→06 y dio 204. |
 | `docker rm -f vetsaas-pg-test` falló al principio | Docker Desktop estaba apagado; después el contenedor ya no existía. | Sin consecuencias. |
 
