@@ -297,6 +297,24 @@ test (ninguna sobrevivió). Qué se rompió y quién lo detecta:
 | `helmet`, `TRUST_PROXY` y cabeceras | Sin `helmet`; `helmet` pisa la CSP o la CORP del logo; la CSP de `/api/docs` deja de ser estricta; sin `trust proxy` o con `true` (se puede falsear la IP); un `X-Request-Id` entrante sin validar | `integration/seguridad.cabeceras.test.js`, `integration/auth.limite.test.js`, `unit/requestLogger.test.js` |
 | Registros | El logger serializa cabeceras, imprime todo o no censura contraseñas; el manejador de errores no registra los 5xx | `unit/logger.test.js`, `integration/logs.http.test.js`, `integration/app.test.js` |
 
+### Mutaciones aplicadas en los módulos nuevos (2026-12-04)
+
+25 mutaciones en el backend, sobre una copia temporal de `backend/`, corriendo las pruebas de cada módulo (antes de
+mutar estaban en verde). **Las 25 fueron detectadas.** No se mutaron el frontend ni los candados de concurrencia.
+
+| Área | Mutaciones (se rompe...) | Lo detectan |
+|---|---|---|
+| Pedidos (4) | El personal ve pedidos de otras clínicas; confirmar no descuenta stock; cancelar no lo devuelve; se admite un pendiente más que el tope | `integration/pedidos.test.js` |
+| Productos (4) | Se borra un producto con pedidos; el catálogo público muestra inactivos; `GET /productos/:id` da el de otra clínica; `PUT` admite un nombre repetido | `integration/productos.test.js` |
+| Adopciones (3) | El catálogo público muestra adoptadas; se admite una foto más que el tope; se borra una mascota con solicitudes | `integration/adopciones.test.js` |
+| Solicitudes de adopción (3) | Aprobar no crea la mascota del adoptante; se admiten duplicadas; se aprueba una mascota ya adoptada | `integration/solicitudesAdopcion.test.js` |
+| Favoritos (3) | Aparecen clínicas suspendidas; quitar afecta a todos los clientes; el listado no tiene tope | `integration/favoritos.test.js` |
+| Horarios (5) | Un veterinario edita el horario de otro; una cita se pasa 15 min del bloque; se guardan fechas pasadas; el cliente reserva fuera de horario; se publica la disponibilidad de un veterinario inactivo | `integration/disponibilidad.test.js` |
+| Recomendaciones (3) | Un veterinario edita las ajenas; la vista pública muestra las ocultas; el panel lista las de otras clínicas | `integration/recomendaciones.test.js` |
+
+En Windows, encadenar muchas veces la suite completa agota los puertos (`EADDRINUSE`) y hace que todo parezca
+detectado: corre solo las pruebas del módulo mutado y comprueba que los fallos sean de aserciones.
+
 ## 7. Pruebas de la documentación Swagger
 
 La API se documenta con un spec OpenAPI 3.0.3 escrito a mano (`src/docs/openapi`) y publicado en `/api/docs`

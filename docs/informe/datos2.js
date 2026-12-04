@@ -55,8 +55,9 @@ const mutaciones = {
   documentadas: 27,
   v2: { f2a: mv2.f2a, f2b: mv2.f2b, f2c: mv2.f2c, endurecimiento: mv2.endurecimiento },
   v2Total: mv2.total,
+  modulosNuevos: d.backend.mutacionesModulosNuevos,
 };
-mutaciones.total = mutaciones.documentadas + mutaciones.v2Total;
+mutaciones.total = mutaciones.documentadas + mutaciones.v2Total + mutaciones.modulosNuevos;
 
 const bd = { modelos: d.bd.modelos, enums: d.bd.enums };
 

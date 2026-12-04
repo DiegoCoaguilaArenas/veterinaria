@@ -28,7 +28,7 @@ const tablaCifras = tabla({
     ['Colección Postman', `${d.newman.requests} requests en ${d.newman.carpetas} carpetas, ${d.newman.fallos} fallos; prueba del chat ${d.newman.chatComprobaciones}`],
     [
       'Verificación manual',
-      `${d.backend.mutaciones.total} mutaciones introducidas a propósito en copias (en los módulos anteriores a la ampliación), todas detectadas; recorridos en navegador contra la API simulada (4 roles y chat) y sobre Docker en el puerto 8080 (incluida la tienda y la adopción); contenedores probados en local (migración sobre datos, el logo persiste y el 429 funciona a través de nginx)`,
+      `${d.backend.mutaciones.total} mutaciones introducidas a propósito en copias (en los módulos anteriores a la ampliación) y ${d.backend.mutacionesModulosNuevos} más en el backend de la tienda, la adopción, los favoritos, los horarios y las recomendaciones (4-12), todas detectadas; recorridos en navegador contra la API simulada (4 roles y chat) y sobre Docker en el puerto 8080 (incluida la tienda y la adopción); contenedores probados en local (migración sobre datos, el logo persiste y el 429 funciona a través de nginx)`,
     ],
   ],
 });
@@ -64,7 +64,7 @@ module.exports = [
     [
       `La suite automática del backend (\`npm test\`) no necesita base de datos: sustituye Prisma por un simulador en memoria. La suite \`tests/db\` **sí se ejecutó contra PostgreSQL 16 real** ` +
         `(${d.backend.testsDb.suites} suites y ${d.backend.testsDb.tests} pruebas en verde, con la concurrencia al aceptar solicitudes, confirmar pedidos y aprobar adopciones, las restricciones y los logos en BD), el stack de docker compose se recorrió completo con la colección de Newman (${d.newman.requestsContraCompose} requests, el 4-12) y las subidas de imágenes de productos y de mascotas se hicieron desde el navegador real, y las imágenes y el docker compose se construyeron y probaron en local. Los horarios y las recomendaciones (27 y 28-11) se probaron con el Prisma simulado, Newman y el navegador contra la API simulada; sus dos migraciones se aplicaron con \`migrate deploy\` en la PostgreSQL local, sus dos suites de \`tests/db\` pasaron en verde y el panel de horario, el de recomendaciones, la reserva del cliente y la pestaña «Consejos» se comprobaron a mano en el entorno local. El flujo de integración continua se ejecutó en GitHub el 1-12-2026 (dos ejecuciones, con los cinco trabajos en verde).`,
-      'Lo que **no se probó**: el despliegue en Render y Neon; la subida del **logo** desde el navegador (solo con curl y Newman; las de productos y mascotas sí); la maquetación a 375 px de todas las pantallas (se revisaron la tienda, la adopción, los favoritos y el menú); y las mutaciones manuales sobre los módulos nuevos.',
+      'Lo que **no se probó**: el despliegue en Render y Neon; la subida del **logo** desde el navegador (solo con curl y Newman; las de productos y mascotas sí); la maquetación a 375 px de todas las pantallas (se revisaron la tienda, la adopción, los favoritos y el menú); y las mutaciones manuales sobre el frontend de los módulos nuevos y sobre los candados de concurrencia.',
     ],
     'aviso'
   ),

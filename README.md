@@ -455,7 +455,7 @@ Honestas, para evitar presentar como verificado lo que no lo está.
 
 - **Despliegue en Render y en Neon** (`render.yaml`, incluido `TRUST_PROXY=1` detrás del balanceador de Render).
 - **Subida del logo desde un navegador real**: solo se ha probado con `curl`, Newman y Jest (las imágenes de productos y de mascotas sí se subieron desde el navegador).
-- **Mutaciones manuales** sobre los módulos de tienda, adopción, favoritos, horarios y recomendaciones (las 86 de las fases anteriores no se repitieron para ellos).
+- **Mutaciones manuales** sobre el **frontend** de los módulos de tienda, adopción, favoritos, horarios y recomendaciones, y sobre sus candados de concurrencia (en su backend se hicieron 25 el 2026-12-04, todas detectadas: ver [`backend/tests/README.md`](backend/tests/README.md)).
 - **Maquetación a 375 px** de todas las pantallas: se revisaron la bandeja de solicitudes, la tienda, la adopción, los favoritos y el menú.
 - **Flujo de reserva completo del cliente en el navegador** (los pasos del asistente de reserva se prueban con Vitest, no de punta a punta en un navegador real).
 

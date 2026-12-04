@@ -33,7 +33,7 @@ Backend 68 suites / 8469 tests (100 % líneas, 99,4 % ramas), lint 0, 96 operaci
 
 **Horas de las citas:** lista base cada 30 min de 07:00 a 20:30 (`PasoFechaHora.jsx`, común a cliente y personal); si el veterinario tiene horario, el cliente solo ve las horas que caben en él y libres (`useDisponibilidad`, `GET /public/clinicas/:clinicaId/veterinarios/:id/disponibilidad`), y el personal ve las de fuera con borde punteado y confirma una ventana «Fuera de horario». Horario editable en `/panel/horario`; recomendaciones en `/panel/recomendaciones`. Sin descansos recurrentes ni festivos automáticos, sin zona horaria por clínica y sin tope de recomendaciones por clínica.
 
-**NO probado:** despliegue en Render/Neon, subida del LOGO desde el navegador real, mutaciones manuales sobre los módulos nuevos.
+**NO probado:** despliegue en Render/Neon, subida del LOGO desde el navegador real, mutaciones manuales sobre el frontend de los módulos nuevos y sobre los candados de concurrencia (en su backend: 25 el 2026-12-04, todas detectadas).
 
 **Probado por el usuario en su máquina** (`npm run dev`): el 2026-11-27, con las migraciones aplicadas, horarios, recomendaciones, reserva del cliente y pestaña «Consejos» (resultado correcto, informado por el usuario, sin detalle por pantalla ni capturas); el 2026-11-26, panel del administrador (productos, mascotas en adopción), cliente (tienda, pedidos, favoritos, solicitudes de adopción, catálogo `/adopcion`) y la confirmación de un pedido. El catálogo público de adopción muestra mascotas DISPONIBLE y EN_PROCESO (las ADOPTADA salen).
 

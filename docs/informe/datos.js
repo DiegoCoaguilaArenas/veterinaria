@@ -33,6 +33,8 @@ const backend = {
   testsDb: { suites: 9, tests: 80, motor: 'PostgreSQL 16', resultado: 'todas en verde', escritasSinEjecutar: 0 },
   // Mutaciones manuales aplicadas en copias, por fase: cuántas se introdujeron y cuántas sobrevivieron.
   mutaciones: { f2a: 25, f2b: 24, f2c: 18, endurecimiento: 19, total: 86, sobrevivientes: 0 },
+  // Aparte (4-12-2026): mutaciones en el backend de la tienda, la adopción, los favoritos, los horarios y las recomendaciones.
+  mutacionesModulosNuevos: 25, // todas detectadas con las pruebas de cada módulo; sin mutar el frontend ni los candados
 };
 
 const frontend = {
@@ -239,7 +241,7 @@ const verificacion = {
   migracionSobreDatosReal: true, // la migración tienda_adopcion se aplicó con migrate deploy sobre una base con datos del compose (las de horarios y recomendaciones también se aplicaron con migrate deploy en la base local, 27-11-2026)
   migracionesNuevasEnPostgres: true, // horarios_veterinario y recomendaciones: SQL escrito a mano, aplicado con migrate deploy en PostgreSQL local y validado por tests/db (27-11-2026)
   e2eNavegadorContraApiSimulada: true, // 4 roles y chat
-  mutacionesAMano: true, // todas detectadas (86 en cuatro fases, ninguna sobrevivió; NO se repitieron para la tienda y la adopción)
+  mutacionesAMano: true, // todas detectadas (86 en cuatro fases y 25 en el backend de los módulos nuevos, ninguna sobrevivió)
   dockerProbadoLocal: true, // imágenes y compose construidos y probados en local (migración sobre datos, logo persiste, 429 vía nginx)
   navegadorSobreDocker: true, // buscador, bandeja, tres plantillas, y (26-11) subida de imágenes de producto y de mascota, pedidos vencidos y rechazo con motivo
   imagenesDesdeNavegadorReal: true, // productos y fotos de mascotas: subidas desde el navegador contra la API real (26-11-2026)
@@ -252,7 +254,7 @@ const verificacion = {
     'Despliegue en Render/Neon',
     'Subida del logo desde el navegador real (las imágenes de productos y mascotas sí se probaron)',
     'Maquetación a 375 px de todas las pantallas (se revisaron las de tienda, adopción, favoritas y el menú)',
-    'Mutaciones manuales sobre la tienda, la adopción y los favoritos',
+    'Mutaciones manuales sobre el frontend de los módulos nuevos y sobre los candados de concurrencia',
   ],
 };
 

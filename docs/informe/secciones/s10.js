@@ -82,7 +82,7 @@ module.exports = [
       ],
       [
         'Mutaciones manuales',
-        `Se rompió a propósito el código en puntos críticos (filtro de clínica, transiciones, historia, contraseñas, solapes, subida, límite de intentos…) y la suite falló en todos: ${m.documentadas} documentadas en \`backend/tests/README.md\` y ${m.v2Total} más en copias durante la segunda versión (${m.v2.f2a}, ${m.v2.f2b}, ${m.v2.f2c} y ${m.v2.endurecimiento} por fase).`,
+        `Se rompió a propósito el código en puntos críticos (filtro de clínica, transiciones, historia, contraseñas, solapes, subida, límite de intentos…) y la suite falló en todos: ${m.documentadas} documentadas en \`backend/tests/README.md\` y ${m.v2Total} más en copias durante la segunda versión (${m.v2.f2a}, ${m.v2.f2b}, ${m.v2.f2c} y ${m.v2.endurecimiento} por fase). El 4-12 se aplicaron otras ${m.modulosNuevos} al backend de la tienda, la adopción, los favoritos, los horarios y las recomendaciones, con las pruebas de cada módulo.`,
         'Todas detectadas',
         'Manual, sobre copias',
       ],
