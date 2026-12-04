@@ -639,7 +639,7 @@ Estado verificado el 2026-11-28:
 | Jest (`npm test`) | 68 suites, 8469 tests |
 | Cobertura (`npm run test:cov`) | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | `npm run lint` | 0 avisos |
-| Newman (`npm run postman:test`) | 628 requests, 0 fallos (contra la API simulada) |
+| Newman (`npm run postman:test`) | 628 requests, 0 fallos (contra la API simulada; el 2026-12-04, también contra el compose con PostgreSQL real) |
 | `npm run chat:test` | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; `horarios.restricciones.db.test.js` y `recomendaciones.restricciones.db.test.js`, el 2026-11-27) |
 

@@ -62,10 +62,10 @@ const frontend = {
 
 const newman = {
   requests: 628,
-  requestsContraCompose: 565, // las que pasaron contra el compose con PostgreSQL real el 26-11-2026 (antes de los horarios y las recomendaciones)
+  requestsContraCompose: 628, // las que pasaron contra el compose con PostgreSQL real el 4-12-2026 (la colección completa)
   carpetas: 23, // 00 a 22 (la 06 se divide en 06a y 06b), contadas en postman/generar-coleccion.js
   fallos: 0,
-  pasadas: 1, // 28-11-2026: contra la API simulada (las 565 requests anteriores también pasaron contra el compose con PostgreSQL real el 26-11; las 628 NO se repitieron allí)
+  pasadas: 1, // contra la API simulada y, el 4-12-2026, contra el compose con PostgreSQL real (3349 comprobaciones, 0 fallos)
   chatComprobaciones: '10/10', // npm run chat:test
 };
 
@@ -235,7 +235,7 @@ const reglas = {
 const verificacion = {
   postgresLocalRealEjecutada: true, // API con PostgreSQL local: login y listado de servicios con aislamiento (Swagger)
   suiteDbEjecutada: true, // tests/db: 9 suites / 80 tests EJECUTADOS contra PostgreSQL 16 real, todos en verde (7 suites / 59 tests el 26-11-2026; las 2 de horarios y recomendaciones, con sus migraciones, el 27-11-2026)
-  newmanContraDocker: false, // las 565 requests anteriores pasaron contra el compose (26-11); las 628 de ahora solo contra la API simulada
+  newmanContraDocker: true, // las 628 requests pasaron contra el compose con PostgreSQL real (4-12-2026)
   migracionSobreDatosReal: true, // la migración tienda_adopcion se aplicó con migrate deploy sobre una base con datos del compose (las de horarios y recomendaciones también se aplicaron con migrate deploy en la base local, 27-11-2026)
   migracionesNuevasEnPostgres: true, // horarios_veterinario y recomendaciones: SQL escrito a mano, aplicado con migrate deploy en PostgreSQL local y validado por tests/db (27-11-2026)
   e2eNavegadorContraApiSimulada: true, // 4 roles y chat
@@ -253,7 +253,6 @@ const verificacion = {
     'Subida del logo desde el navegador real (las imágenes de productos y mascotas sí se probaron)',
     'Maquetación a 375 px de todas las pantallas (se revisaron las de tienda, adopción, favoritas y el menú)',
     'Mutaciones manuales sobre la tienda, la adopción y los favoritos',
-    'Newman de las 628 requests contra el compose (las 565 anteriores sí pasaron contra el compose, 26-11)',
   ],
 };
 

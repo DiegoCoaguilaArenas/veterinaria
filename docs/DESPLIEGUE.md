@@ -2,7 +2,7 @@
 
 Esta guía explica cómo poner Clinipet en marcha con **Docker Compose** (local o en un servidor propio) y en **Render** (nube, sin Docker), con **Neon** como alternativa para la base de datos, y describe la integración continua (GitHub Actions). Es el complemento operativo del [`README.md`](../README.md) de la raíz.
 
-> **Estado en una línea:** las imágenes Docker y el Compose están **construidos y probados en local**; Render y Neon **no se han probado**; los workflows de GitHub Actions **no se han ejecutado aún**.
+> **Estado en una línea:** las imágenes Docker y el Compose están **construidos y probados en local**; Render y Neon **no se han probado**; el flujo de GitHub Actions **sí se ejecuta en GitHub** y ha salido en verde.
 
 ## Contenido
 
@@ -37,7 +37,8 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 | Aspecto | Estado |
 |---|---|
 | Aplicación: 68 suites de Jest (8469 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 142 archivos de Vitest (2288 tests), lint de ambos lados en 0 avisos, Newman 628 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
-| Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (solo en local; el job de CI que la repite no se ha ejecutado) |
+| Colección Postman completa (628 requests) contra el compose con PostgreSQL real | **Probado en local** (2026-12-04): 0 fallos, sobre una base vacía con el seed |
+| Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (en local; el job `backend-db` de CI la repite en GitHub, también en verde) |
 | **Construcción de las imágenes** (`backend/Dockerfile`, `frontend/Dockerfile`) y `docker compose up --build -d` | **Probado en local**: `db`, `api` y `web` quedan *healthy*; la imagen del frontend se compila en **Debian** (en Alpine fallaba el *parser* de Rollup con «Code is nested too deeply») |
 | nginx (`frontend/nginx.conf`) con *proxy* de `/api/` y `/socket.io/` y `client_max_body_size 2m` | **Probado en local** en el puerto 8080 (la web, la API y el chat por el mismo origen) |
 | `prisma migrate deploy` contra un PostgreSQL real | **Probado en local**: la migración `tienda_adopcion` (2026-11-26) sobre una base **con datos**, y `horarios_veterinario` y `recomendaciones` (escritas a mano) aplicadas con `migrate deploy` en la base local de desarrollo y validadas por `tests/db` el 2026-11-27. Ninguna se ha aplicado en un servicio gestionado (Neon): hazlo con `prisma migrate deploy` y ejecuta `tests/db` contra una base desechable antes de desplegar |
@@ -46,7 +47,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 | Compilación del frontend (`VITE_API_URL=/api npm run build`) sin referencias a `localhost:3000` en `dist/` | Verificable sin Docker |
 | Sintaxis de `docker-compose.yml` y `render.yaml` | Verificable con un analizador YAML (y `docker compose config` en tu máquina) |
 | **Despliegue en Render y en Neon** (incluido `TRUST_PROXY=1` detrás del balanceador de Render) | **NO probado** |
-| **Ejecución de GitHub Actions** (`.github/workflows/ci.yml`) | **NO ejecutado aún** |
+| **Ejecución de GitHub Actions** (`.github/workflows/ci.yml`) | **Ejecutado en GitHub** (desde el 2026-12-01), con los cinco trabajos en verde en la última ejecución con código |
 | Maquetación a 375 px de todas las pantallas, flujo de reserva completo del cliente y subida de logo en un navegador real | **NO probado** (en el navegador solo se revisaron el buscador, la bandeja de solicitudes, la nueva cita del personal, las 3 plantillas y la bandeja a 375 px) |
 | Cabecera CSP en el sitio web (SPA), copias de seguridad automáticas, varias instancias de la API | No implementado / no probado |
 

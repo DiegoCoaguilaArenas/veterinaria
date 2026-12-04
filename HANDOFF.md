@@ -23,7 +23,8 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 - **Sesión 4:** `docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx` y `docs/informe/sesion04/`.
 - **Sesión 5:** `GET` y `PUT /productos/:id` (96 operaciones; backend 68 suites / 8469 tests, lint 0, Newman 628/628), informe regenerado (50 páginas) y `docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx` (≈21 páginas).
 - **Docker:** Docker Desktop estaba apagado al cierre. El compose del proyecto (`vetsaas-web-1`, `-api-1`, `-db-1`, web en el puerto 8080) se levanta con `docker compose up --build -d`; sus contenedores arrancan las migraciones solos (`start:prod`). No hay contenedores de pruebas.
-- **Sin verificar:** Newman de 628 requests contra el compose, despliegue en Render y Neon, subida del logo desde un navegador real, mutaciones manuales sobre los módulos nuevos.
+- **Newman contra el compose (2026-12-04):** 628/628 requests, 3349 comprobaciones, 0 fallos y 0 saltados contra PostgreSQL 16 en Docker, con el código de `a429df1`. Se usó un compose aparte y desechable (`-p vetsaas-newman`, `WEB_PORT=8090`, `DOCS_ENABLED=true`, `LOGIN_MAX_INTENTOS=1000`, seed), ya eliminado; los datos del compose propio no se tocaron. El resultado está reflejado en los README, `docs/DESPLIEGUE.md` y el informe (regenerado); de paso se corrigieron las frases que decían que GitHub Actions no se había ejecutado.
+- **Sin verificar:** despliegue en Render y Neon, subida del logo desde un navegador real, mutaciones manuales sobre los módulos nuevos.
 
 ## 3. Archivos de uso
 
@@ -85,5 +86,5 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 2. **Completar los créditos del `README.md`** (integrantes, universidad, curso, docente, fecha, licencia: hoy son marcadores `[[...]]`). El repositorio es **público**: decidir con el equipo qué nombres se publican.
 3. **Decidir si el repositorio pasa a privado** (GitHub → Settings → Danger Zone) y dar acceso a compañeros y docente.
 4. **Entregar el frontend al tercero:** que clone el repositorio, use `docs/capturas-frontend/` y mantenga en verde `npm run test:run`, `npm run lint` y `npm run build`. Al recibir su trabajo: correr los tests de ambos lados en serie, repetir las capturas (`docs/capturas-frontend/herramientas/`) y regenerar el informe una sola vez si cambian cifras o figuras.
-5. **Pendientes de verificación, por orden de valor:** Newman de 628 requests contra el compose (`docker compose up --build -d`, con el seed aplicado), despliegue en Render y Neon (lo ejecuta el usuario; el agente no maneja credenciales), subida del logo desde el navegador.
+5. **Pendientes de verificación, por orden de valor:** despliegue en Render y Neon (lo ejecuta el usuario; el agente no maneja credenciales), subida del logo desde el navegador.
 6. **Al terminar cualquier tanda:** actualizar este archivo.

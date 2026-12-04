@@ -123,7 +123,7 @@ function figuraArquitectura() {
   s += caja({ x: 558, y: 50, w: 126, h: 100, titulo: 'Widget de chat', detalle: ['socket.io-client', 'Respaldo REST'], size: 11.5 });
 
   // Clientes de prueba (izquierda)
-  s += caja({ x: 20, y: 40, w: 170, h: 100, titulo: 'Swagger UI y Postman', detalle: ['Newman (colección de', '565 requests)', 'Clientes de la API'], fill: C.externo, stroke: C.externoBorde, size: 11.5 });
+  s += caja({ x: 20, y: 40, w: 170, h: 100, titulo: 'Swagger UI y Postman', detalle: ['Newman (colección de', '628 requests)', 'Clientes de la API'], fill: C.externo, stroke: C.externoBorde, size: 11.5 });
   // Jitsi (derecha)
   s += caja({ x: 745, y: 40, w: 175, h: 100, titulo: 'Jitsi Meet (externo)', detalle: ['Sala por enlace único', 'TELEMED_BASE_URL', 'La API solo genera el enlace'], fill: C.externo, stroke: C.externoBorde, size: 11.5 });
   s += flecha([[700, 90], [745, 90]], { dash: '5,4', etiqueta: { x: 722, y: 80, t: 'enlace', size: 9.5 } });

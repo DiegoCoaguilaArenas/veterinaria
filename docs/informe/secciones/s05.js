@@ -246,7 +246,7 @@ module.exports = [
       [
         `${d.ext.rf} (tienda, pedidos, adopción, favoritos y vencidos)`,
         'Implementados',
-        `Pruebas de integración y de reglas puras; \`tests/db\` contra PostgreSQL real (${d.backend.testsDb.tests} pruebas: stock de la última unidad, doble cancelación, tope de pedidos, doble aprobación de adopción, tope de fotos y \`CHECK\`); carpetas 18 a 20 de Newman (${d.newman.requestsContraCompose} requests contra el compose el 26-11, 0 fallos); en el navegador sobre Docker: subida de imágenes, pedidos vencidos y rechazo con motivo.`,
+        `Pruebas de integración y de reglas puras; \`tests/db\` contra PostgreSQL real (${d.backend.testsDb.tests} pruebas: stock de la última unidad, doble cancelación, tope de pedidos, doble aprobación de adopción, tope de fotos y \`CHECK\`); carpetas 18 a 20 de Newman (dentro de las ${d.newman.requestsContraCompose} requests contra el compose el 4-12, 0 fallos); en el navegador sobre Docker: subida de imágenes, pedidos vencidos y rechazo con motivo.`,
       ],
       [`${d.ext.rnf}`, 'Cumplidos', 'Pruebas de imágenes, candados, \`CHECK\`, paginación y privacidad del contacto (\`tests/db\` y de integración).'],
     ],
@@ -267,7 +267,7 @@ module.exports = [
       [
         `${d.ext2.rf} (horarios, aviso de fuera de horario, recomendaciones, pestaña «Consejos» y calendario compacto)`,
         'Implementados',
-        `Pruebas de integración, de reglas puras, de contrato OpenAPI y de componentes (backend ${d.backend.suites} suites y ${d.backend.tests} pruebas; frontend ${d.frontend.archivosTest} archivos y ${d.frontend.tests} pruebas); carpetas 21 y 22 de Newman (${d.newman.requests} requests contra la API simulada, 0 fallos); en el navegador sobre la API simulada: guardar un horario, ver solo las horas válidas como cliente, programar fuera de horario con el aviso emergente, la agenda sombreada, crear una recomendación (con rechazo de HTML) y la pestaña «Consejos» en la plantilla clásica y, a 375 px, en la editorial. Después, las dos migraciones y las dos suites \`tests/db\` se ejecutaron en PostgreSQL 16 real (${d.backend.testsDb.suites} suites y ${d.backend.testsDb.tests} pruebas en verde) y el uso manual en el entorno local, con la base migrada, resultó correcto.`,
+        `Pruebas de integración, de reglas puras, de contrato OpenAPI y de componentes (backend ${d.backend.suites} suites y ${d.backend.tests} pruebas; frontend ${d.frontend.archivosTest} archivos y ${d.frontend.tests} pruebas); carpetas 21 y 22 de Newman (${d.newman.requests} requests contra la API simulada y, el 4-12, contra el compose, 0 fallos); en el navegador sobre la API simulada: guardar un horario, ver solo las horas válidas como cliente, programar fuera de horario con el aviso emergente, la agenda sombreada, crear una recomendación (con rechazo de HTML) y la pestaña «Consejos» en la plantilla clásica y, a 375 px, en la editorial. Después, las dos migraciones y las dos suites \`tests/db\` se ejecutaron en PostgreSQL 16 real (${d.backend.testsDb.suites} suites y ${d.backend.testsDb.tests} pruebas en verde) y el uso manual en el entorno local, con la base migrada, resultó correcto.`,
       ],
       [`${d.ext2.rnf}`, 'Implementados', 'RNF-25: reglas y candado probados con el simulador y, en PostgreSQL 16 real, los `CHECK` y el candado por veterinario (`tests/db`). RNF-26 y RNF-27: pruebas de esquema, de permisos y de privacidad, y revisión a 375 px de la ficha editorial.'],
     ],

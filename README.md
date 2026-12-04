@@ -19,7 +19,7 @@ Capacidades principales:
 - Seguridad de la API: `helmet`, límite de intentos fallidos de login/registro (429 `DEMASIADOS_INTENTOS`), registros estructurados (`pino`) sin datos sensibles.
 - API REST de **96 operaciones** documentada con **Swagger UI (OpenAPI 3.0.3)**, colección **Postman** con tests automáticos y suites de pruebas de backend y frontend.
 
-> Este repositorio describe **lo que está implementado y verificado**. Lo que **no** se ha probado (despliegue en Render/Neon, ejecución real de GitHub Actions, subida de logo desde un navegador real, etc.) se declara de forma explícita en [Limitaciones](#limitaciones) y en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
+> Este repositorio describe **lo que está implementado y verificado**. Lo que **no** se ha probado (despliegue en Render/Neon, subida de logo desde un navegador real, etc.) se declara de forma explícita en [Limitaciones](#limitaciones) y en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
 ## Contenido
 
@@ -390,7 +390,7 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 | Backend (Jest) | 68 suites, 8469 tests |
 | Cobertura del backend | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | Lint del backend | 0 errores y 0 avisos |
-| Newman (`postman:test`) | 628 requests en 23 carpetas, 0 fallos (contra la API simulada; las 565 anteriores también contra el compose con PostgreSQL real) |
+| Newman (`postman:test`) | 628 requests en 23 carpetas, 0 fallos (contra la API simulada y, el 2026-12-04, también contra el compose con PostgreSQL real) |
 | Chat (`chat:test`) | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; las 2 de horarios y recomendaciones, el 2026-11-27) |
 | Frontend (Vitest) | 142 archivos, 2288 tests |
@@ -406,7 +406,7 @@ Hay dos caminos, descritos paso a paso en **[`docs/DESPLIEGUE.md`](docs/DESPLIEG
 1. **Docker Compose** (`docker-compose.yml`): `db` (PostgreSQL 16), `api` (Node 22 + Prisma, aplica las migraciones al arrancar) y `web` (nginx con la SPA y *proxy* a `/api` y `/socket.io`). Solo se publica el puerto de `web`.
 2. **Render** (`render.yaml`, un *Blueprint*): base de datos PostgreSQL, servicio web `vetsaas-api` (Node) y sitio estático `vetsaas-web`. Al estar en dominios distintos, `CORS_ORIGIN` debe ser exactamente la URL del sitio estático. Alternativa a la base gratuita de Render: Neon.
 
-> **Estado:** las imágenes y el Compose se **construyeron y probaron en local** (web en el 8080, nginx con *proxy* de `/api/` y `/socket.io/`, migración aplicada sobre una base con datos, el logo persiste tras reiniciar la API con `STORAGE_DRIVER=bd` y el 429 del login llega a través de nginx). **Render y Neon no se han probado** y los workflows de GitHub Actions (`.github/workflows/ci.yml`) **no se han ejecutado aún**. `docs/DESPLIEGUE.md` incluye el checklist para comprobar el despliegue real.
+> **Estado:** las imágenes y el Compose se **construyeron y probaron en local** (web en el 8080, nginx con *proxy* de `/api/` y `/socket.io/`, migración aplicada sobre una base con datos, el logo persiste tras reiniciar la API con `STORAGE_DRIVER=bd` y el 429 del login llega a través de nginx). **Render y Neon no se han probado**; el flujo de GitHub Actions (`.github/workflows/ci.yml`) sí se ejecuta en GitHub y ha salido en verde. `docs/DESPLIEGUE.md` incluye el checklist para comprobar el despliegue real.
 
 - URL pública de la API: `[[COMPLETAR: URL de la API desplegada]]`
 - URL pública de la aplicación: `[[COMPLETAR: URL de la aplicación desplegada]]`
@@ -454,10 +454,8 @@ Honestas, para evitar presentar como verificado lo que no lo está.
 **No probado** (escrito y revisado, pero sin evidencia de ejecución):
 
 - **Despliegue en Render y en Neon** (`render.yaml`, incluido `TRUST_PROXY=1` detrás del balanceador de Render).
-- **Ejecución real de GitHub Actions** (`.github/workflows/ci.yml`): las pruebas, el lint, Newman, la suite `tests/db` y la construcción de las imágenes se ejecutaron en local, pero el flujo en GitHub no.
 - **Subida del logo desde un navegador real**: solo se ha probado con `curl`, Newman y Jest (las imágenes de productos y de mascotas sí se subieron desde el navegador).
 - **Mutaciones manuales** sobre los módulos de tienda, adopción, favoritos, horarios y recomendaciones (las 86 de las fases anteriores no se repitieron para ellos).
-- **Newman de 628 requests contra el compose**: la colección completa solo se corrió contra la API simulada (las 565 anteriores sí contra el compose con PostgreSQL real).
 - **Maquetación a 375 px** de todas las pantallas: se revisaron la bandeja de solicitudes, la tienda, la adopción, los favoritos y el menú.
 - **Flujo de reserva completo del cliente en el navegador** (los pasos del asistente de reserva se prueban con Vitest, no de punta a punta en un navegador real).
 
