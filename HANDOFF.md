@@ -75,7 +75,7 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 
 ## 6. Siguiente paso
 
-0. **Sesión 5:** comprobar en *Actions* que el CI del commit con `GET` y `PUT /productos/:id` sale en verde, y revisar el Word antes de entregar.
+0. **Sesión 5:** el CI del commit `c1d671a` (con `GET` y `PUT /productos/:id`) salió en verde con sus 5 trabajos; queda revisar el Word antes de entregar.
 0b. **Sesión 4:** revisar el Word antes de entregar. Opcional: repetir `p14.png` (en la 18 se ve un rombo rojo en «Test Results» y la barra del asistente de Postman) y `p05.png` (es de una primera ejecución, con otro identificador).
 1. **Antes de cualquier commit:** `git status` y comprobar que no entra ningún `.env`. Commit y push solo si el usuario lo pide.
 2. **Completar los créditos del `README.md`** (integrantes, universidad, curso, docente, fecha, licencia: hoy son marcadores `[[...]]`). El repositorio es **público**: decidir con el equipo qué nombres se publican.
