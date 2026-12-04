@@ -1,0 +1,705 @@
+{
+  "fecha": "2026-12-04T17:20:58.331Z",
+  "base": "http://localhost:3100/api",
+  "node": "v24.21.0",
+  "totales": {
+    "peticiones": 20,
+    "aserciones": 39,
+    "fallidas": 0
+  },
+  "peticiones": [
+    {
+      "nombre": "00 Iniciar sesión (administrador)",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "envio": "{\n  \"email\": \"admin.patitas@vetsaas.test\",\n  \"password\": \"Demo1234\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"…\",\n    \"usuario\": {\n      \"id\": \"0e554686-1255-48b6-aa3c-c1778001299b\",\n      \"nombre\": \"Andrea Salazar\",\n      \"email\": \"admin.patitas@vetsaas.test\",\n      \"telefono\": null,\n      \"rol\": \"ADMIN_CLINICA\",\n      \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n      \"activo\": true,\n      \"clinica\": {\n        \"id\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n        \"nombre\": \"Veterinaria Patitas Felices\",\n        \"slug\": \"patitas-felices\",\n        \"logoUrl\": null,\n        \"colorPrimario\": \"#0F766E\",\n        \"colorSecundario\": \"#F59E0B\",\n        \"estado\": \"ACTIVA\"\n      }\n    }\n  },\n  \"message\": \"Inicio de sesión exitoso\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "01 Registrar un producto",
+      "metodo": "POST",
+      "ruta": "/productos",
+      "envio": "{\n  \"nombre\": \"Collar reflectante 1796404853\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 25.5,\n  \"stock\": 12,\n  \"categoria\": \"ACCESORIO\",\n  \"activo\": true\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Collar reflectante 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:52.810Z\",\n    \"updatedAt\": \"2026-12-04T17:20:52.810Z\"\n  },\n  \"message\": \"Producto creado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "02 Listar productos",
+      "metodo": "GET",
+      "ruta": "/productos?q=Collar",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"dce1bcf6-5d72-4187-b0db-34fa3af2d928\",\n      \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n      \"nombre\": \"Collar antipulgas\",\n      \"descripcion\": \"Protección contra pulgas y garrapatas hasta por 6 meses. Consulta la dosis con el veterinario.\",\n      \"precio\": 38,\n      \"stock\": 15,\n      \"stockBajo\": false,\n      \"categoria\": \"MEDICAMENTO_VENTA_LIBRE\",\n      \"categoriaNombre\": \"Medicamentos de venta libre\",\n      \"imagenUrl\": \"/public/clinicas/ab61d06e-297c-41ed-b0d3-03085344f506/productos/dce1bcf6-5d72-4187-b0db-34fa3af2d928/imagen?v=a47849c4\",\n      \"activo\": true,\n      \"createdAt\": \"2026-12-04T17:20:43.725Z\",\n      \"updatedAt\": \"2026-12-04T17:20:43.725Z\"\n    },\n    {\n      \"id\": \"0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c\",\n      \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n      \"nombre\": \"Collar reflectante 1796404853\",\n      \"descripcion\": \"Collar con banda reflectante.\",\n      \"precio\": 25.5,\n      \"stock\": 12,\n      \"stockBajo\": false,\n      \"categoria\": \"ACCESORIO\",\n      \"categoriaNombre\": \"Accesorios\",\n      \"imagenUrl\": null,\n      \"activo\": true,\n      \"createdAt\": \"2026-12-04T17:20:52.810Z\",\n      \"updatedAt\": \"2026-12-04T17:20:52.810Z\"\n    }\n  ],\n  \"message\": \"Productos obtenidos\",\n  \"meta\": {\n    \"total\": 2,\n    \"pagina\": 1,\n    \"limite\": 12,\n    \"paginas\": 1\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "03 Consultar un producto",
+      "metodo": "GET",
+      "ruta": "/productos/0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Collar reflectante 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:52.810Z\",\n    \"updatedAt\": \"2026-12-04T17:20:52.810Z\"\n  },\n  \"message\": \"Producto obtenido\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "04 Actualizar completamente (PUT)",
+      "metodo": "PUT",
+      "ruta": "/productos/0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c",
+      "envio": "{\n  \"nombre\": \"Collar reflectante premium 1796404853\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 32,\n  \"stock\": 20,\n  \"categoria\": \"ACCESORIO\",\n  \"activo\": true\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Collar reflectante premium 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 32,\n    \"stock\": 20,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:52.810Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.074Z\"\n  },\n  \"message\": \"Producto actualizado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "05 Actualizar parcialmente (PATCH)",
+      "metodo": "PATCH",
+      "ruta": "/productos/0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c",
+      "envio": "{\n  \"stock\": 18\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Collar reflectante premium 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 32,\n    \"stock\": 18,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:52.810Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.170Z\"\n  },\n  \"message\": \"Producto actualizado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "06 Eliminar el producto",
+      "metodo": "DELETE",
+      "ruta": "/productos/0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c",
+      "envio": null,
+      "estado": 204,
+      "textoEstado": "No Content",
+      "cuerpo": "",
+      "aserciones": [
+        {
+          "nombre": "Responde 204",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "07 Consultar el producto eliminado",
+      "metodo": "GET",
+      "ruta": "/productos/0eb5e64b-2045-47ce-b82b-bf1fb9e39d9c",
+      "envio": null,
+      "estado": 404,
+      "textoEstado": "Not Found",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El producto no existe en tu clínica\",\n  \"error\": {\n    \"code\": \"PRODUCTO_NO_ENCONTRADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 404",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "08 Registrar el producto que debe persistir",
+      "metodo": "POST",
+      "ruta": "/productos",
+      "envio": "{\n  \"nombre\": \"Producto persistente 1796404853\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 25.5,\n  \"stock\": 12,\n  \"categoria\": \"ACCESORIO\",\n  \"activo\": true\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3da867bc-1fcd-4f85-a5c8-6e7575c86b2f\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Producto persistente 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:53.433Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.433Z\"\n  },\n  \"message\": \"Producto creado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "09 Consultarlo ANTES de reiniciar",
+      "metodo": "GET",
+      "ruta": "/productos/3da867bc-1fcd-4f85-a5c8-6e7575c86b2f",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3da867bc-1fcd-4f85-a5c8-6e7575c86b2f\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Producto persistente 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:53.433Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.433Z\"\n  },\n  \"message\": \"Producto obtenido\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "10 Consultarlo DESPUÉS de reiniciar",
+      "metodo": "GET",
+      "ruta": "/productos/3da867bc-1fcd-4f85-a5c8-6e7575c86b2f",
+      "envio": null,
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"3da867bc-1fcd-4f85-a5c8-6e7575c86b2f\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Producto persistente 1796404853\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:53.433Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.433Z\"\n  },\n  \"message\": \"Producto obtenido\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        },
+        {
+          "nombre": "Es el mismo producto",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "11 Categoría inexistente",
+      "metodo": "POST",
+      "ruta": "/productos",
+      "envio": "{\n  \"nombre\": \"Producto sin categoría válida\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 25.5,\n  \"stock\": 12,\n  \"categoria\": \"NO_EXISTE\",\n  \"activo\": true\n}",
+      "estado": 400,
+      "textoEstado": "Bad Request",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Los datos enviados no son válidos\",\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"details\": [\n      {\n        \"campo\": \"categoria\",\n        \"mensaje\": \"Valor no permitido. Opciones válidas: ALIMENTO, ACCESORIO, HIGIENE, MEDICAMENTO_VENTA_LIBRE, OTRO\"\n      }\n    ]\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 400",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "12 Nombre repetido",
+      "metodo": "POST",
+      "ruta": "/productos",
+      "envio": "{\n  \"nombre\": \"Producto persistente 1796404853\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 25.5,\n  \"stock\": 12,\n  \"categoria\": \"ACCESORIO\",\n  \"activo\": true\n}",
+      "estado": 409,
+      "textoEstado": "Conflict",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"Ya existe un producto con ese nombre en tu clínica\",\n  \"error\": {\n    \"code\": \"PRODUCTO_DUPLICADO\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 409",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "13 Iniciar sesión (cliente)",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "envio": "{\n  \"email\": \"cliente@vetsaas.test\",\n  \"password\": \"Demo1234\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"…\",\n    \"usuario\": {\n      \"id\": \"b4f83ebf-9eaa-4038-9f70-f731d4db384a\",\n      \"nombre\": \"María Quispe\",\n      \"email\": \"cliente@vetsaas.test\",\n      \"telefono\": \"+51 999 111 222\",\n      \"rol\": \"CLIENTE\",\n      \"clinicaId\": null,\n      \"activo\": true,\n      \"clinica\": null\n    }\n  },\n  \"message\": \"Inicio de sesión exitoso\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "14 Registrar un producto para pedirlo",
+      "metodo": "POST",
+      "ruta": "/productos",
+      "envio": "{\n  \"nombre\": \"Producto con pedido 1796404854\",\n  \"descripcion\": \"Collar con banda reflectante.\",\n  \"precio\": 25.5,\n  \"stock\": 12,\n  \"categoria\": \"ACCESORIO\",\n  \"activo\": true\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"dcea1b47-6802-4925-846d-035aeea232db\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Producto con pedido 1796404854\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": true,\n    \"createdAt\": \"2026-12-04T17:20:53.977Z\",\n    \"updatedAt\": \"2026-12-04T17:20:53.977Z\"\n  },\n  \"message\": \"Producto creado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "15 El cliente lo pide",
+      "metodo": "POST",
+      "ruta": "/pedidos",
+      "envio": "{\n  \"items\": [\n    {\n      \"productoId\": \"dcea1b47-6802-4925-846d-035aeea232db\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+      "estado": 201,
+      "textoEstado": "Created",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"1434a063-1a14-4d3e-b464-5616b582beb1\",\n    \"codigo\": \"1434A063\",\n    \"estado\": \"PENDIENTE\",\n    \"total\": 25.5,\n    \"metodoPago\": null,\n    \"notaCliente\": null,\n    \"motivoRechazo\": null,\n    \"motivoCancelacion\": null,\n    \"respondidoEn\": null,\n    \"createdAt\": \"2026-12-04T17:20:54.073Z\",\n    \"updatedAt\": \"2026-12-04T17:20:54.073Z\",\n    \"clinica\": {\n      \"id\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n      \"nombre\": \"Veterinaria Patitas Felices\",\n      \"slug\": \"patitas-felices\"\n    },\n    \"items\": [\n      {\n        \"id\": \"a89ec56c-2dc0-4043-b096-18aad0d33d39\",\n        \"productoId\": \"dcea1b47-6802-4925-846d-035aeea232db\",\n        \"nombre\": \"Producto con pedido 1796404854\",\n        \"cantidad\": 1,\n        \"precioUnitario\": 25.5,\n        \"subtotal\": 25.5\n      }\n    ]\n  },\n  \"message\": \"Pedido enviado: la clínica lo confirmará\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 201",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "16 Eliminar un producto con pedidos",
+      "metodo": "DELETE",
+      "ruta": "/productos/dcea1b47-6802-4925-846d-035aeea232db",
+      "envio": null,
+      "estado": 409,
+      "textoEstado": "Conflict",
+      "cuerpo": "{\n  \"success\": false,\n  \"message\": \"El producto tiene pedidos: desactívalo en lugar de eliminarlo\",\n  \"error\": {\n    \"code\": \"PRODUCTO_CON_PEDIDOS\"\n  }\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 409",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "17 El cliente cancela el pedido",
+      "metodo": "PATCH",
+      "ruta": "/pedidos/1434a063-1a14-4d3e-b464-5616b582beb1/estado",
+      "envio": "{\n  \"estado\": \"CANCELADO\"\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"1434a063-1a14-4d3e-b464-5616b582beb1\",\n    \"codigo\": \"1434A063\",\n    \"estado\": \"CANCELADO\",\n    \"total\": 25.5,\n    \"metodoPago\": null,\n    \"notaCliente\": null,\n    \"motivoRechazo\": null,\n    \"motivoCancelacion\": null,\n    \"respondidoEn\": null,\n    \"createdAt\": \"2026-12-04T17:20:54.073Z\",\n    \"updatedAt\": \"2026-12-04T17:20:54.262Z\",\n    \"clinica\": {\n      \"id\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n      \"nombre\": \"Veterinaria Patitas Felices\",\n      \"slug\": \"patitas-felices\"\n    },\n    \"items\": [\n      {\n        \"id\": \"a89ec56c-2dc0-4043-b096-18aad0d33d39\",\n        \"productoId\": \"dcea1b47-6802-4925-846d-035aeea232db\",\n        \"nombre\": \"Producto con pedido 1796404854\",\n        \"cantidad\": 1,\n        \"precioUnitario\": 25.5,\n        \"subtotal\": 25.5\n      }\n    ]\n  },\n  \"message\": \"Estado del pedido actualizado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "18 Desactivar el producto con historial",
+      "metodo": "PATCH",
+      "ruta": "/productos/dcea1b47-6802-4925-846d-035aeea232db",
+      "envio": "{\n  \"activo\": false\n}",
+      "estado": 200,
+      "textoEstado": "OK",
+      "cuerpo": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"dcea1b47-6802-4925-846d-035aeea232db\",\n    \"clinicaId\": \"ab61d06e-297c-41ed-b0d3-03085344f506\",\n    \"nombre\": \"Producto con pedido 1796404854\",\n    \"descripcion\": \"Collar con banda reflectante.\",\n    \"precio\": 25.5,\n    \"stock\": 12,\n    \"stockBajo\": false,\n    \"categoria\": \"ACCESORIO\",\n    \"categoriaNombre\": \"Accesorios\",\n    \"imagenUrl\": null,\n    \"activo\": false,\n    \"createdAt\": \"2026-12-04T17:20:53.977Z\",\n    \"updatedAt\": \"2026-12-04T17:20:54.341Z\"\n  },\n  \"message\": \"Producto actualizado\"\n}",
+      "aserciones": [
+        {
+          "nombre": "Responde 200",
+          "ok": true
+        },
+        {
+          "nombre": "Devuelve JSON",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "19 Limpiar: eliminar el producto persistente",
+      "metodo": "DELETE",
+      "ruta": "/productos/3da867bc-1fcd-4f85-a5c8-6e7575c86b2f",
+      "envio": null,
+      "estado": 204,
+      "textoEstado": "No Content",
+      "cuerpo": "",
+      "aserciones": [
+        {
+          "nombre": "Responde 204",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "bd": {
+    "motor": "PostgreSQL 18.7 on x86_64-windows",
+    "tablas": [
+      {
+        "tabla": "_prisma_migrations",
+        "columnas": 8
+      },
+      {
+        "tabla": "archivos",
+        "columnas": 6
+      },
+      {
+        "tabla": "citas",
+        "columnas": 19
+      },
+      {
+        "tabla": "clinica_especialidades",
+        "columnas": 4
+      },
+      {
+        "tabla": "clinicas",
+        "columnas": 15
+      },
+      {
+        "tabla": "favoritos_clinicas",
+        "columnas": 4
+      },
+      {
+        "tabla": "fotos_adopcion",
+        "columnas": 5
+      },
+      {
+        "tabla": "historias_clinicas",
+        "columnas": 7
+      },
+      {
+        "tabla": "horarios_veterinario",
+        "columnas": 9
+      },
+      {
+        "tabla": "mascotas",
+        "columnas": 8
+      },
+      {
+        "tabla": "mascotas_adopcion",
+        "columnas": 17
+      },
+      {
+        "tabla": "pedido_items",
+        "columnas": 7
+      },
+      {
+        "tabla": "pedidos",
+        "columnas": 13
+      },
+      {
+        "tabla": "productos",
+        "columnas": 11
+      },
+      {
+        "tabla": "recomendaciones",
+        "columnas": 10
+      },
+      {
+        "tabla": "servicios",
+        "columnas": 11
+      },
+      {
+        "tabla": "solicitudes_adopcion",
+        "columnas": 11
+      },
+      {
+        "tabla": "usuarios",
+        "columnas": 10
+      }
+    ],
+    "foraneas": [
+      {
+        "tabla": "citas",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "citas",
+        "columna": "mascota_id",
+        "referencia": "mascotas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "citas",
+        "columna": "servicio_id",
+        "referencia": "servicios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "citas",
+        "columna": "veterinario_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "clinica_especialidades",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "favoritos_clinicas",
+        "columna": "cliente_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "favoritos_clinicas",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "fotos_adopcion",
+        "columna": "mascota_adopcion_id",
+        "referencia": "mascotas_adopcion",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "historias_clinicas",
+        "columna": "cita_id",
+        "referencia": "citas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "horarios_veterinario",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "horarios_veterinario",
+        "columna": "veterinario_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "mascotas",
+        "columna": "usuario_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "mascotas_adopcion",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "pedido_items",
+        "columna": "pedido_id",
+        "referencia": "pedidos",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "pedido_items",
+        "columna": "producto_id",
+        "referencia": "productos",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "cliente_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "productos",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "recomendaciones",
+        "columna": "autor_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "recomendaciones",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "servicios",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "solicitudes_adopcion",
+        "columna": "cliente_id",
+        "referencia": "usuarios",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "solicitudes_adopcion",
+        "columna": "mascota_adopcion_id",
+        "referencia": "mascotas_adopcion",
+        "borrado": "RESTRICT"
+      },
+      {
+        "tabla": "usuarios",
+        "columna": "clinica_id",
+        "referencia": "clinicas",
+        "borrado": "RESTRICT"
+      }
+    ],
+    "columnasProductos": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nulo": "NO"
+      },
+      {
+        "columna": "clinica_id",
+        "tipo": "uuid",
+        "nulo": "NO"
+      },
+      {
+        "columna": "nombre",
+        "tipo": "varchar",
+        "nulo": "NO"
+      },
+      {
+        "columna": "descripcion",
+        "tipo": "varchar",
+        "nulo": "YES"
+      },
+      {
+        "columna": "precio",
+        "tipo": "numeric",
+        "nulo": "NO"
+      },
+      {
+        "columna": "stock",
+        "tipo": "int4",
+        "nulo": "NO"
+      },
+      {
+        "columna": "categoria",
+        "tipo": "categoria_producto",
+        "nulo": "NO"
+      },
+      {
+        "columna": "imagen_clave",
+        "tipo": "varchar",
+        "nulo": "YES"
+      },
+      {
+        "columna": "activo",
+        "tipo": "bool",
+        "nulo": "NO"
+      },
+      {
+        "columna": "created_at",
+        "tipo": "timestamptz",
+        "nulo": "NO"
+      },
+      {
+        "columna": "updated_at",
+        "tipo": "timestamptz",
+        "nulo": "NO"
+      }
+    ],
+    "migraciones": [
+      {
+        "nombre": "20261118041316_init",
+        "aplicada": "2026-11-18T04:13:16.668Z"
+      },
+      {
+        "nombre": "20261120150000_solicitudes_busqueda_logo",
+        "aplicada": "2026-11-20T21:24:21.090Z"
+      },
+      {
+        "nombre": "20261124120000_tienda_adopcion",
+        "aplicada": "2026-11-26T22:24:12.939Z"
+      },
+      {
+        "nombre": "20261127120000_horarios_veterinario",
+        "aplicada": "2026-11-27T23:24:59.982Z"
+      },
+      {
+        "nombre": "20261128120000_recomendaciones",
+        "aplicada": "2026-11-27T23:25:00.040Z"
+      }
+    ]
+  },
+  "estadoMigraciones": [
+    "Prisma schema loaded from prisma\\schema.prisma",
+    "Datasource \"db\": PostgreSQL database \"vetsaas\", schema \"public\" at \"localhost:5432\"",
+    "5 migrations found in prisma/migrations",
+    "Database schema is up to date!"
+  ],
+  "git": {
+    "commits": [
+      "bb64b26 CLAUDE.md y HANDOFF.md: el CI vuelve a estar en verde",
+      "931baca Corrige una carrera en el test del tema de la marca y actualiza los .md",
+      "d9d10b5 Documento de la Sesion 4: diseno de API REST, CRUD y pruebas con Postman",
+      "ccd0cf6 Documentacion: HANDOFF.md, CLAUDE.md ordenado y herramientas de captura",
+      "d3c5f2e Documento de la Sesion 3 y correccion de las frases sobre GitHub Actions"
+    ]
+  }
+}

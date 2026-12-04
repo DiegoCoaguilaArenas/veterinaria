@@ -133,6 +133,23 @@ const schemas = {
     },
   },
 
+  ProductoReemplazar: {
+    type: 'object',
+    description:
+      'Reemplazo completo de un producto (PUT). Se envían todos los campos; solo `descripcion` es opcional (ausente o vacía queda en null). ' +
+      'La imagen no cambia aquí: va por `POST /productos/{id}/imagen`.',
+    additionalProperties: false,
+    required: ['nombre', 'precio', 'stock', 'categoria', 'activo'],
+    properties: {
+      nombre: { type: 'string', minLength: 2, maxLength: 100 },
+      descripcion: { type: 'string', maxLength: 1000, nullable: true },
+      precio: { type: 'number', minimum: 0, maximum: 99999999.99, multipleOf: 0.01 },
+      stock: { type: 'integer', minimum: 0, maximum: 1000000 },
+      categoria: categoriaEnum(),
+      activo: { type: 'boolean' },
+    },
+  },
+
   ProductoActualizar: {
     type: 'object',
     description:

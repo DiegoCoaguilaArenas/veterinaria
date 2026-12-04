@@ -9,6 +9,7 @@
     "sesion02": "node sesion02/generar-sesion02.js",
     "sesion03": "node sesion03/generar-sesion03.js",
     "sesion04": "node sesion04/generar-sesion04.js",
+    "sesion05": "node sesion05/generar-sesion05.js",
     "hito1": "node hito1/generar-hito1.js"
   },
   "dependencies": {

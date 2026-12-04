@@ -12,7 +12,7 @@ const d = require('./datos');
 
 const FECHA = d.FECHA_MEDICION;
 
-// Backend (npx jest, 28-11-2026): 68 suites / 8396 pruebas; cobertura 100 / 99,4 / 100 / 100.
+// Backend (npx jest, 28-11-2026): 68 suites / 8469 pruebas; cobertura 100 / 99,4 / 100 / 100.
 const backend = {
   suites: d.backend.suites,
   tests: d.backend.tests,
@@ -60,7 +60,7 @@ mutaciones.total = mutaciones.documentadas + mutaciones.v2Total;
 
 const bd = { modelos: d.bd.modelos, enums: d.bd.enums };
 
-// Spec OpenAPI real (script contra crearEspecificacion): 94 operaciones, 70 rutas, 17 públicas, 18 módulos, 74 códigos de error.
+// Spec OpenAPI real (script contra crearEspecificacion): 96 operaciones, 70 rutas, 17 públicas, 18 módulos, 74 códigos de error.
 const openapi = {
   version: d.openapi.version,
   operaciones: d.openapi.operaciones,

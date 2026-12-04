@@ -11,17 +11,19 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 3. **Renombre a Clinipet** (solo la marca visible). **Hecho.**
 4. El **frontend lo rediseñará un tercero**: se le entregan capturas de todas las pantallas. **Capturas hechas; el rediseño no ha empezado.**
 5. Entregable de la **Sesión 4** (diseño de API REST, endpoints y CRUD, pruebas con Postman). **Hecho, con las capturas de Postman.**
+6. Entregable de la **Sesión 5** (base de datos, Prisma, relaciones y persistencia). **Hecho, con las capturas de Postman y de la consola.**
 
 ## 2. Dónde me quedé
 
 - **Git:** rama `main`, subida a https://github.com/DiegoCoaguilaArenas/veterinaria (repositorio **público**). El último commit y si hay cambios pendientes se ven con `git log -1` y `git status` (aquí no se citan hashes para que este archivo no quede desfasado). La corrección del test del frontend se publicó el 2026-12-04.
-- **Pruebas (última corrida completa):** backend 68 suites / 8396 tests y lint 0; frontend 142 archivos / 2288 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27).
+- **Pruebas (última corrida completa):** backend 68 suites / 8469 tests y lint 0; frontend 142 archivos / 2288 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27).
 - **CI de GitHub Actions:** en verde para `b4b5750`, `9537df7`, `d3c5f2e` y `ccd0cf6`; **la ejecución de `d9d10b5` falló** (trabajo del frontend, ver sección 5). Corregido y publicado (`931baca`): **el CI volvió a verde** con sus 5 trabajos.
 - **Documentos:** informe técnico regenerado (50 páginas); documento de la Sesión 3 (14 páginas) y de la Sesión 4 (≈22 páginas, con las 15 capturas de Postman).
 - **Postman:** instalado en el equipo; el 2026-12-03 el Collection Runner de la Sesión 4 dio 44 aprobadas y 0 fallidas contra `npm run dev` con la base local.
 - **Sesión 4:** `docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx` y `docs/informe/sesion04/`.
+- **Sesión 5:** `GET` y `PUT /productos/:id` (96 operaciones; backend 68 suites / 8469 tests, lint 0, Newman 628/628), informe regenerado (50 páginas) y `docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx` (≈21 páginas).
 - **Docker:** Docker Desktop estaba apagado al cierre. El compose del proyecto (`vetsaas-web-1`, `-api-1`, `-db-1`, web en el puerto 8080) se levanta con `docker compose up --build -d`; sus contenedores arrancan las migraciones solos (`start:prod`). No hay contenedores de pruebas.
-- **Sin verificar:** Newman de 623 requests contra el compose, despliegue en Render y Neon, subida del logo desde un navegador real, mutaciones manuales sobre los módulos nuevos.
+- **Sin verificar:** Newman de 628 requests contra el compose, despliegue en Render y Neon, subida del logo desde un navegador real, mutaciones manuales sobre los módulos nuevos.
 
 ## 3. Archivos de uso
 
@@ -73,10 +75,11 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 
 ## 6. Siguiente paso
 
-0. **Sesión 4:** revisar el Word antes de entregar. Opcional: repetir `p14.png` (en la 18 se ve un rombo rojo en «Test Results» y la barra del asistente de Postman) y `p05.png` (es de una primera ejecución, con otro identificador).
+0. **Sesión 5:** comprobar en *Actions* que el CI del commit con `GET` y `PUT /productos/:id` sale en verde, y revisar el Word antes de entregar.
+0b. **Sesión 4:** revisar el Word antes de entregar. Opcional: repetir `p14.png` (en la 18 se ve un rombo rojo en «Test Results» y la barra del asistente de Postman) y `p05.png` (es de una primera ejecución, con otro identificador).
 1. **Antes de cualquier commit:** `git status` y comprobar que no entra ningún `.env`. Commit y push solo si el usuario lo pide.
 2. **Completar los créditos del `README.md`** (integrantes, universidad, curso, docente, fecha, licencia: hoy son marcadores `[[...]]`). El repositorio es **público**: decidir con el equipo qué nombres se publican.
 3. **Decidir si el repositorio pasa a privado** (GitHub → Settings → Danger Zone) y dar acceso a compañeros y docente.
 4. **Entregar el frontend al tercero:** que clone el repositorio, use `docs/capturas-frontend/` y mantenga en verde `npm run test:run`, `npm run lint` y `npm run build`. Al recibir su trabajo: correr los tests de ambos lados en serie, repetir las capturas (`docs/capturas-frontend/herramientas/`) y regenerar el informe una sola vez si cambian cifras o figuras.
-5. **Pendientes de verificación, por orden de valor:** Newman de 623 requests contra el compose (`docker compose up --build -d`, con el seed aplicado), despliegue en Render y Neon (lo ejecuta el usuario; el agente no maneja credenciales), subida del logo desde el navegador.
+5. **Pendientes de verificación, por orden de valor:** Newman de 628 requests contra el compose (`docker compose up --build -d`, con el seed aplicado), despliegue en Render y Neon (lo ejecuta el usuario; el agente no maneja credenciales), subida del logo desde el navegador.
 6. **Al terminar cualquier tanda:** actualizar este archivo.

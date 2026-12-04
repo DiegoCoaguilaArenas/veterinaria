@@ -1,6 +1,6 @@
 # Clinipet — Backend (API REST)
 
-API REST de una plataforma SaaS **multi-clínica veterinaria**: cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas, y los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica. Incluye autenticación con JWT, control de acceso por rol, **mascotas** de los clientes, **clínicas** (marca blanca con **logo subido** y **3 plantillas de ficha**, **especialidades**, alta y suspensión por el superadministrador, búsqueda pública de clínicas **cercanas** y **por necesidad**), **equipo de veterinarios** gestionado por el administrador de cada clínica, **cambio de contraseña**, catálogo público de servicios y de veterinarios, reserva y gestión de citas (presenciales y virtuales con enlace de videollamada) con **solicitudes de reserva** (bandeja del veterinario) y **citas programadas por el personal** para sus **pacientes**, **historia clínica** de cada cita y historial de cada mascota, **asistente virtual (chatbot) de preguntas frecuentes** por REST y en tiempo real con Socket.io, endurecimiento de seguridad (`helmet`, límite de intentos fallidos, registros `pino`) horario de atención por veterinario (semana tipo y fechas especiales, con aviso de fuera de horario para el personal), **recomendaciones por especie** y documentación interactiva con Swagger UI (**94 operaciones**).
+API REST de una plataforma SaaS **multi-clínica veterinaria**: cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas, y los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica. Incluye autenticación con JWT, control de acceso por rol, **mascotas** de los clientes, **clínicas** (marca blanca con **logo subido** y **3 plantillas de ficha**, **especialidades**, alta y suspensión por el superadministrador, búsqueda pública de clínicas **cercanas** y **por necesidad**), **equipo de veterinarios** gestionado por el administrador de cada clínica, **cambio de contraseña**, catálogo público de servicios y de veterinarios, reserva y gestión de citas (presenciales y virtuales con enlace de videollamada) con **solicitudes de reserva** (bandeja del veterinario) y **citas programadas por el personal** para sus **pacientes**, **historia clínica** de cada cita y historial de cada mascota, **asistente virtual (chatbot) de preguntas frecuentes** por REST y en tiempo real con Socket.io, endurecimiento de seguridad (`helmet`, límite de intentos fallidos, registros `pino`) horario de atención por veterinario (semana tipo y fechas especiales, con aviso de fuera de horario para el personal), **recomendaciones por especie** y documentación interactiva con Swagger UI (**96 operaciones**).
 
 > Este README describe **lo que está implementado hoy**. Lo que falta está en [Alcance y límites actuales](#alcance-y-límites-actuales).
 
@@ -169,7 +169,7 @@ Cada clínica tiene además su propio catálogo de servicios (6 y 7 servicios, c
 
 ## Documentación de la API (Swagger UI)
 
-Con el servidor en marcha, abre **<http://localhost:3000/api/docs>**. Ahí están las 94 operaciones (70 rutas) agrupadas en 18 temas (Sistema, Autenticación, Clínicas, Veterinarios, Servicios, Catálogo público, Mascotas, Citas, Pacientes, Productos, Pedidos, Adopciones, Solicitudes de adopción, Favoritos, Disponibilidad, Recomendaciones, Historia clínica, Chatbot), con el rol que exige cada una, ejemplos de petición y **un ejemplo de respuesta por cada código de error** posible. El documento crudo (OpenAPI 3.0.3, sin el envoltorio `{ success, data }`) está en <http://localhost:3000/api/docs.json>.
+Con el servidor en marcha, abre **<http://localhost:3000/api/docs>**. Ahí están las 96 operaciones (70 rutas) agrupadas en 18 temas (Sistema, Autenticación, Clínicas, Veterinarios, Servicios, Catálogo público, Mascotas, Citas, Pacientes, Productos, Pedidos, Adopciones, Solicitudes de adopción, Favoritos, Disponibilidad, Recomendaciones, Historia clínica, Chatbot), con el rol que exige cada una, ejemplos de petición y **un ejemplo de respuesta por cada código de error** posible. El documento crudo (OpenAPI 3.0.3, sin el envoltorio `{ success, data }`) está en <http://localhost:3000/api/docs.json>.
 
 ### Probar un endpoint protegido paso a paso
 
@@ -197,7 +197,7 @@ No hace falta Prisma Studio para ningún identificador. Los UUID de los ejemplos
 
 ## Probar con Postman
 
-El repositorio incluye una **colección de Postman con tests automáticos** (623 requests en 23 carpetas) que recorre la API completa (las 94 operaciones) con los usuarios del seed. Está en `backend/postman/` y se genera con un script (no se edita a mano):
+El repositorio incluye una **colección de Postman con tests automáticos** (628 requests en 23 carpetas) que recorre la API completa (las 96 operaciones) con los usuarios del seed. Está en `backend/postman/` y se genera con un script (no se edita a mano):
 
 | Archivo | Para qué sirve |
 |---|---|
@@ -235,7 +235,7 @@ No hay que copiar ningún identificador: el **`mascotaId`** (la mascota *Firulai
 
 | Carpeta | Requests | Contenido |
 |---|---|---|
-| `00 Sistema` | 2 | `/health` (inicializa la pasada) y `/docs.json` (70 rutas, 94 operaciones) |
+| `00 Sistema` | 2 | `/health` (inicializa la pasada) y `/docs.json` (70 rutas, 96 operaciones) |
 | `01 Autenticación` | 16 | Registro (éxito, duplicado, inválido, rol no permitido), login de los 7 usuarios que usa la colección, credenciales erróneas (mismo mensaje exista o no el correo), `/auth/me` y, al final, `GET /mascotas` del cliente (`01.16`), que guarda `mascotaId` |
 | `02 Servicios (CRUD)` | 22 | Ciclo completo como administrador: crear, validaciones, filtros, `PUT`, activar/desactivar, `DELETE` y reserva con servicio inactivo |
 | `03 Aislamiento entre clínicas` | 6 | El administrador de otra clínica recibe 404 al leer, modificar, desactivar o borrar |
@@ -254,7 +254,7 @@ No hay que copiar ningún identificador: el **`mascotaId`** (la mascota *Firulai
 | `15 Solicitudes y pacientes` | 41 | Solicitudes de reserva de dos clientes sobre huecos solapados (la repetida de la misma mascota: 409 `SOLICITUD_DUPLICADA`); bandeja y resumen por rol (la veterinaria solo ve las suyas, el administrador las de su clínica, otra clínica no ve ninguna, cliente y superadministrador 403); marcar como leída (solo la veterinaria asignada, idempotente); rechazar sin motivo (400); **aceptar revalida el horario** (la segunda solapada: 409 `HORARIO_NO_DISPONIBLE`) y rechazar con motivo, que el cliente ve; pacientes (listar, filtrar, buscar por correo exacto, 404/400/403); y **citas programadas por el personal** (201 `CONFIRMADA`, 403 al asignarla a otro veterinario, 409 sobre un hueco ocupado) que el cliente ve |
 | `16 Búsqueda por necesidad y especialidades` | 37 | Catálogo de etiquetas; leer y definir las especialidades de cada clínica (veterinaria y cliente 403, sin token 401, más de 5, repetidas o inexistentes 400, aislamiento entre clínicas); búsqueda por texto natural, por chip, con ubicación y con chip más texto; parámetros inválidos (400); texto sin necesidad reconocible (200 vacío con `sinInterpretacion`); servicios con etiqueta; y **restauración de las especialidades originales** |
 | `17 Logo y plantilla` | 37 | Subir un PNG y reemplazarlo por un JPEG; descargar el binario sin token con sus cabeceras de seguridad; rechazos (más de 1 MiB: 413; SVG y texto renombrado: 415; sin archivo o campo distinto: 400); roles (veterinaria, cliente y sin token); aislamiento entre clínicas; borrado idempotente; `logoUrl` y logo subido excluyentes; y elegir la plantilla de la ficha (`MOSAICO`, valor inexistente 400) con su restauración |
-| `18 Tienda: productos y pedidos` | 72 | Inventario del administrador (crear, filtros, parcial, imagen, eliminar), tienda pública, pedido del cliente (total del servidor, tope, multiclínica), bandeja del personal, confirmar con descuento de stock, rechazar, cancelar con devolución y aislamiento entre clínicas |
+| `18 Tienda: productos y pedidos` | 77 | Inventario del administrador (crear, filtros, parcial, imagen, eliminar), tienda pública, pedido del cliente (total del servidor, tope, multiclínica), bandeja del personal, confirmar con descuento de stock, rechazar, cancelar con devolución y aislamiento entre clínicas |
 | `19 Adopción: mascotas, fotos y solicitudes` | 84 | Publicar y editar mascotas, subir, ordenar y borrar fotos (tope 4), catálogo público con filtros y paginación, solicitud del cliente (duplicada y tope), bandeja, aprobar (crea la mascota del adoptante) y rechazar con motivo |
 | `21 Horarios de veterinarios` | 28 | Sin horario la disponibilidad pública no restringe; guardar semana tipo y fechas especiales (año 2099), leerlas como administrador y como la propia veterinaria, la disponibilidad pública de un domingo, de un día libre y de una fecha con bloques propios; solapes, más de dos bloques, fecha pasada, campo `clinicaId` y fecha inexistente (400); una compañera (403 `HORARIO_AJENO`), otra clínica (404) y el cliente (403); y el cliente que pide una cita fuera de horario (422 `FUERA_DE_HORARIO`). Empieza y termina sin horario |
 | `22 Recomendaciones por especie` | 30 | Dos veterinarias escriben una cada una; HTML, `autorId` y especie desconocida (400); listado del personal con `esMia` / `puedeModificar` y filtros; vista pública sin token (solo activas, sin autor, filtro por especie, límite 51 → 400); ocultar, editar como administrador, 403 `RECOMENDACION_AJENA` entre compañeras, 404 de otra clínica, cliente 403; y borra lo que crea |
@@ -286,11 +286,11 @@ npx -p newman -p newman-reporter-htmlextra newman run postman/Clinipet.postman_c
 
 ### Validación sin base de datos (`npm run postman:test`)
 
-Ejecuta la colección con Newman contra un servidor que usa **la API real sobre el Prisma falso en memoria** de las pruebas. Escucha en el puerto **3100** (nunca en el 3000), así que no interfiere con tu API de desarrollo ni toca tu base de datos. Hace **una pasada completa** que debe terminar con 0 fallos, con los 623 requests ejecutados y ninguno saltado. Ese servidor reutiliza el entorno de `tests/setup/env.js`: límite de intentos fallidos muy alto (`LOGIN_MAX_INTENTOS=100000`) y logos en memoria (`STORAGE_DRIVER=memoria`). Antes de Newman ejecuta `postman/probar-chat.js` (el chat por Socket.io, 5 mensajes del cupo del cliente del seed) sobre el mismo servidor; si el chat falla, el resultado global también es de fallo.
+Ejecuta la colección con Newman contra un servidor que usa **la API real sobre el Prisma falso en memoria** de las pruebas. Escucha en el puerto **3100** (nunca en el 3000), así que no interfiere con tu API de desarrollo ni toca tu base de datos. Hace **una pasada completa** que debe terminar con 0 fallos, con los 628 requests ejecutados y ninguno saltado. Ese servidor reutiliza el entorno de `tests/setup/env.js`: límite de intentos fallidos muy alto (`LOGIN_MAX_INTENTOS=100000`) y logos en memoria (`STORAGE_DRIVER=memoria`). Antes de Newman ejecuta `postman/probar-chat.js` (el chat por Socket.io, 5 mensajes del cupo del cliente del seed) sobre el mismo servidor; si el chat falla, el resultado global también es de fallo.
 
 Opciones: `npm run postman:test -- --repetir=3` repite la pasada sobre el mismo servidor (comprueba la idempotencia: la segunda pasada convive con las mascotas, las clínicas suspendidas y las citas que dejó la primera), `--pausa=65` espera entre pasadas `--puerto=3200` cambia el puerto. La repetición también prueba las carpetas `12` y `13`: cada pasada da de alta **otro** veterinario (correo con el identificador de la pasada), así que el de la pasada anterior —inactivo— no estorba, y la cita de la historia queda `COMPLETADA`, con lo que no bloquea el horario de la veterinaria 1. `npm run postman:fake` arranca solo el servidor de prueba (imprime su URL): sirve para probar la colección desde la interfaz de Postman sin PostgreSQL (en el entorno, `baseUrl = http://localhost:3100/api`; no hay que rellenar nada más).
 
-Para cambiar la colección se edita `postman/generar-coleccion.js` (nunca el JSON) y se regeneran los archivos con `npm run postman:build`. La prueba `tests/unit/postman.coleccion.test.js` (parte de `npm test`) falla si el JSON versionado no coincide con el generador, si alguna de las 94 operaciones de la API se queda sin request o si los usuarios del entorno dejan de coincidir con el seed.
+Para cambiar la colección se edita `postman/generar-coleccion.js` (nunca el JSON) y se regeneran los archivos con `npm run postman:build`. La prueba `tests/unit/postman.coleccion.test.js` (parte de `npm test`) falla si el JSON versionado no coincide con el generador, si alguna de las 96 operaciones de la API se queda sin request o si los usuarios del entorno dejan de coincidir con el seed.
 
 ### Límites
 
@@ -336,7 +336,7 @@ Si prefieres una colección mínima, sin escenarios, Postman puede generarla des
 
 Prefijo común: `/api`. Las rutas con `:id` (y `:clinicaId`) esperan un UUID; `:slug` es el identificador legible de una clínica (`patitas-felices`). Todas las respuestas son JSON con el formato `{ "success": true, "data": ..., "message": "...", "meta": ... }` (`meta` solo en algunos listados: citas, solicitudes, clínicas, veterinarios, historial clínico y búsquedas públicas; el borrado devuelve 204 sin cuerpo; el logo se devuelve como imagen) o, si hay error, `{ "success": false, "message": "...", "error": { "code": "...", "details": ... } }`: decide siempre por `error.code`.
 
-La API tiene **94 operaciones en 70 rutas**: **17 públicas**, **77 protegidas** (de ellas **70 restringidas a uno o varios roles** y 7 abiertas a cualquier usuario autenticado). La lista sale del spec OpenAPI (`src/docs/openapi`), que las pruebas de paridad mantienen sincronizado con las rutas reales de Express.
+La API tiene **96 operaciones en 70 rutas**: **17 públicas**, **79 protegidas** (de ellas **72 restringidas a uno o varios roles** y 7 abiertas a cualquier usuario autenticado). La lista sale del spec OpenAPI (`src/docs/openapi`), que las pruebas de paridad mantienen sincronizado con las rutas reales de Express.
 
 | # | Método y ruta | Quién puede | Qué hace |
 |---|---|---|---|
@@ -389,51 +389,53 @@ La API tiene **94 operaciones en 70 rutas**: **17 públicas**, **77 protegidas**
 | 47 | `GET /pacientes/buscar` | `ADMIN_CLINICA`, `VETERINARIO` | Busca un cliente activo por su **correo exacto** (`?email`); devuelve nombre y mascotas o 404 `PACIENTE_NO_ENCONTRADO` |
 | 48 | `GET /productos` | `ADMIN_CLINICA`, `VETERINARIO` | Listar los productos de mi clínica. |
 | 49 | `POST /productos` | `ADMIN_CLINICA` | Crear un producto. |
-| 50 | `PATCH /productos/:id` | `ADMIN_CLINICA` | Modificar un producto (cambio parcial). |
-| 51 | `DELETE /productos/:id` | `ADMIN_CLINICA` | Eliminar un producto. |
-| 52 | `POST /productos/:id/imagen` | `ADMIN_CLINICA` | Subir la imagen de un producto. |
-| 53 | `DELETE /productos/:id/imagen` | `ADMIN_CLINICA` | Quitar la imagen de un producto. |
-| 54 | `GET /public/clinicas/:clinicaId/productos` | Público | Listar la tienda de una clínica. |
-| 55 | `GET /public/clinicas/:clinicaId/productos/:id/imagen` | Público | Descargar la imagen de un producto. |
-| 56 | `POST /pedidos` | `CLIENTE` | Hacer un pedido en la tienda. |
-| 57 | `GET /pedidos` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Listar pedidos. |
-| 58 | `GET /pedidos/resumen` | `ADMIN_CLINICA` | Contadores de pedidos pendientes. |
-| 59 | `GET /pedidos/:id` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Obtener un pedido. |
-| 60 | `PATCH /pedidos/:id/leido` | `ADMIN_CLINICA` | Marcar un pedido como leído. |
-| 61 | `PATCH /pedidos/:id/estado` | `CLIENTE`, `ADMIN_CLINICA` | Cambiar el estado de un pedido. |
-| 62 | `GET /adopciones` | `ADMIN_CLINICA`, `VETERINARIO` | Listar las mascotas en adopción de mi clínica. |
-| 63 | `POST /adopciones` | `ADMIN_CLINICA`, `VETERINARIO` | Publicar una mascota en adopción. |
-| 64 | `GET /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Obtener una mascota en adopción de mi clínica. |
-| 65 | `PATCH /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Modificar una mascota en adopción (cambio parcial). |
-| 66 | `DELETE /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Eliminar una mascota en adopción. |
-| 67 | `POST /adopciones/:id/fotos` | `ADMIN_CLINICA`, `VETERINARIO` | Subir una foto de la mascota. |
-| 68 | `PUT /adopciones/:id/fotos/orden` | `ADMIN_CLINICA`, `VETERINARIO` | Reordenar las fotos de la mascota (y elegir la portada). |
-| 69 | `DELETE /adopciones/:id/fotos/:fotoId` | `ADMIN_CLINICA`, `VETERINARIO` | Eliminar una foto de la mascota. |
-| 70 | `GET /public/adopciones` | Público | Listar las mascotas en adopción. |
-| 71 | `GET /public/adopciones/:id` | Público | Ver una mascota en adopción. |
-| 72 | `GET /public/adopciones/:id/fotos/:fotoId` | Público | Descargar una foto de una mascota. |
-| 73 | `POST /adopciones/:id/solicitudes` | `CLIENTE` | Solicitar la adopción de una mascota. |
-| 74 | `GET /solicitudes-adopcion` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Listar solicitudes de adopción. |
-| 75 | `GET /solicitudes-adopcion/resumen` | `ADMIN_CLINICA`, `VETERINARIO` | Contadores de solicitudes de adopción pendientes. |
-| 76 | `PATCH /solicitudes-adopcion/:id/leida` | `ADMIN_CLINICA`, `VETERINARIO` | Marcar una solicitud de adopción como leída. |
-| 77 | `PATCH /solicitudes-adopcion/:id/estado` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Aprobar, rechazar o cancelar una solicitud de adopción. |
-| 78 | `GET /favoritos` | `CLIENTE` | Listar mis clínicas favoritas. |
-| 79 | `POST /favoritos/:clinicaId` | `CLIENTE` | Marcar una clínica como favorita. |
-| 80 | `DELETE /favoritos/:clinicaId` | `CLIENTE` | Quitar una clínica de mis favoritas. |
-| 81 | `GET /disponibilidad/veterinarios/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Horario guardado de un veterinario: semana tipo y fechas especiales desde hoy (el veterinario solo el suyo: 403 `HORARIO_AJENO`). |
-| 82 | `PUT /disponibilidad/veterinarios/:id` | `ADMIN_CLINICA`, `VETERINARIO` | **Reemplaza** el horario completo bajo candado: hasta 2 bloques por día sin solapes, horas múltiplos de 15 min, hasta 60 fechas especiales no pasadas (400 `VALIDATION_ERROR`). Las citas existentes no se tocan. |
-| 83 | `GET /public/clinicas/:clinicaId/veterinarios/:id/disponibilidad` | Público | Bloques de atención y tramos ocupados (citas `CONFIRMADA` y `EN_CURSO`) de un veterinario en `?fecha=YYYY-MM-DD`; `restringido: false` si no definió horario. |
-| 84 | `GET /recomendaciones` | `ADMIN_CLINICA`, `VETERINARIO` | Recomendaciones de la clínica (activas y ocultas) con `autor`, `esMia` y `puedeModificar`; filtros `especie`, `categoria`, `activa`, `mias` y paginación. |
-| 85 | `POST /recomendaciones` | `ADMIN_CLINICA`, `VETERINARIO` | Crea una recomendación (201); el autor es quien la crea; texto plano (se rechaza el HTML). |
-| 86 | `PATCH /recomendaciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Cambio parcial: el veterinario solo las suyas (403 `RECOMENDACION_AJENA`), el administrador todas. |
-| 87 | `DELETE /recomendaciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Elimina una recomendación (204); mismos permisos que el `PATCH`. |
-| 88 | `GET /public/clinicas/:clinicaId/recomendaciones` | Público | Recomendaciones **activas** de una clínica activa, sin autor, con `?especie`, `?categoria` y paginación. |
-| 89 | `GET /citas/:id/historia` | `ADMIN_CLINICA`, `VETERINARIO`, `CLIENTE` | La historia clínica de una cita (`diagnostico`, `receta`, `observaciones`, `editableHasta`). Cada rol la ve con el alcance de sus citas; el **cliente solo con la cita `COMPLETADA`** (antes: 404 `HISTORIA_NO_ENCONTRADA`). Sin historia: 404 `HISTORIA_NO_ENCONTRADA` |
-| 90 | `POST /citas/:id/historia` | `VETERINARIO` | Registra la historia de la cita (201). Solo el **veterinario asignado**, con la cita `EN_CURSO` o `COMPLETADA` (422 `HISTORIA_NO_PERMITIDA`); una cita admite una sola (409 `HISTORIA_YA_EXISTE`) |
-| 91 | `PUT /citas/:id/historia` | `VETERINARIO` | Reemplaza la historia (lo omitido o vacío queda en `null`). Mismo veterinario y estados; solo durante **72 horas** desde que se registró (422 `HISTORIA_NO_EDITABLE`) |
-| 92 | `GET /mascotas/:id/historial` | `ADMIN_CLINICA`, `VETERINARIO`, `CLIENTE` | Las historias de una mascota con un resumen de su cita, de la más reciente a la más antigua, con `meta.total`. El cliente: solo su mascota y las citas `COMPLETADA`; el personal: las de **su clínica** y solo si la mascota tiene alguna cita en ella |
-| 93 | `GET /chatbot/bienvenida` | Los 4 roles | Respuesta de bienvenida del asistente con las sugerencias iniciales del rol (`?clinicaSlug` opcional: clínica **activa**; inexistente o suspendida: 404 `CLINICA_NO_ENCONTRADA`; el personal usa siempre su clínica). **No consume** cupo de mensajes |
-| 94 | `POST /chatbot/mensajes` | Los 4 roles | Envía un mensaje (`texto` de 1 a 500 caracteres, `clinicaSlug?`) y devuelve la respuesta del asistente con **200**. Máximo **20 mensajes por usuario y minuto** (429 `DEMASIADOS_MENSAJES`), compartidos con el chat en tiempo real. Es el respaldo REST del socket |
+| 50 | `GET /productos/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Obtener un producto de la clínica. |
+| 51 | `PUT /productos/:id` | `ADMIN_CLINICA` | Reemplazar un producto. |
+| 52 | `PATCH /productos/:id` | `ADMIN_CLINICA` | Modificar un producto (cambio parcial). |
+| 53 | `DELETE /productos/:id` | `ADMIN_CLINICA` | Eliminar un producto. |
+| 54 | `POST /productos/:id/imagen` | `ADMIN_CLINICA` | Subir la imagen de un producto. |
+| 55 | `DELETE /productos/:id/imagen` | `ADMIN_CLINICA` | Quitar la imagen de un producto. |
+| 56 | `GET /public/clinicas/:clinicaId/productos` | Público | Listar la tienda de una clínica. |
+| 57 | `GET /public/clinicas/:clinicaId/productos/:id/imagen` | Público | Descargar la imagen de un producto. |
+| 58 | `POST /pedidos` | `CLIENTE` | Hacer un pedido en la tienda. |
+| 59 | `GET /pedidos` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Listar pedidos. |
+| 60 | `GET /pedidos/resumen` | `ADMIN_CLINICA` | Contadores de pedidos pendientes. |
+| 61 | `GET /pedidos/:id` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Obtener un pedido. |
+| 62 | `PATCH /pedidos/:id/leido` | `ADMIN_CLINICA` | Marcar un pedido como leído. |
+| 63 | `PATCH /pedidos/:id/estado` | `CLIENTE`, `ADMIN_CLINICA` | Cambiar el estado de un pedido. |
+| 64 | `GET /adopciones` | `ADMIN_CLINICA`, `VETERINARIO` | Listar las mascotas en adopción de mi clínica. |
+| 65 | `POST /adopciones` | `ADMIN_CLINICA`, `VETERINARIO` | Publicar una mascota en adopción. |
+| 66 | `GET /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Obtener una mascota en adopción de mi clínica. |
+| 67 | `PATCH /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Modificar una mascota en adopción (cambio parcial). |
+| 68 | `DELETE /adopciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Eliminar una mascota en adopción. |
+| 69 | `POST /adopciones/:id/fotos` | `ADMIN_CLINICA`, `VETERINARIO` | Subir una foto de la mascota. |
+| 70 | `PUT /adopciones/:id/fotos/orden` | `ADMIN_CLINICA`, `VETERINARIO` | Reordenar las fotos de la mascota (y elegir la portada). |
+| 71 | `DELETE /adopciones/:id/fotos/:fotoId` | `ADMIN_CLINICA`, `VETERINARIO` | Eliminar una foto de la mascota. |
+| 72 | `GET /public/adopciones` | Público | Listar las mascotas en adopción. |
+| 73 | `GET /public/adopciones/:id` | Público | Ver una mascota en adopción. |
+| 74 | `GET /public/adopciones/:id/fotos/:fotoId` | Público | Descargar una foto de una mascota. |
+| 75 | `POST /adopciones/:id/solicitudes` | `CLIENTE` | Solicitar la adopción de una mascota. |
+| 76 | `GET /solicitudes-adopcion` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Listar solicitudes de adopción. |
+| 77 | `GET /solicitudes-adopcion/resumen` | `ADMIN_CLINICA`, `VETERINARIO` | Contadores de solicitudes de adopción pendientes. |
+| 78 | `PATCH /solicitudes-adopcion/:id/leida` | `ADMIN_CLINICA`, `VETERINARIO` | Marcar una solicitud de adopción como leída. |
+| 79 | `PATCH /solicitudes-adopcion/:id/estado` | `CLIENTE`, `ADMIN_CLINICA`, `VETERINARIO` | Aprobar, rechazar o cancelar una solicitud de adopción. |
+| 80 | `GET /favoritos` | `CLIENTE` | Listar mis clínicas favoritas. |
+| 81 | `POST /favoritos/:clinicaId` | `CLIENTE` | Marcar una clínica como favorita. |
+| 82 | `DELETE /favoritos/:clinicaId` | `CLIENTE` | Quitar una clínica de mis favoritas. |
+| 83 | `GET /disponibilidad/veterinarios/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Horario guardado de un veterinario: semana tipo y fechas especiales desde hoy (el veterinario solo el suyo: 403 `HORARIO_AJENO`). |
+| 84 | `PUT /disponibilidad/veterinarios/:id` | `ADMIN_CLINICA`, `VETERINARIO` | **Reemplaza** el horario completo bajo candado: hasta 2 bloques por día sin solapes, horas múltiplos de 15 min, hasta 60 fechas especiales no pasadas (400 `VALIDATION_ERROR`). Las citas existentes no se tocan. |
+| 85 | `GET /public/clinicas/:clinicaId/veterinarios/:id/disponibilidad` | Público | Bloques de atención y tramos ocupados (citas `CONFIRMADA` y `EN_CURSO`) de un veterinario en `?fecha=YYYY-MM-DD`; `restringido: false` si no definió horario. |
+| 86 | `GET /recomendaciones` | `ADMIN_CLINICA`, `VETERINARIO` | Recomendaciones de la clínica (activas y ocultas) con `autor`, `esMia` y `puedeModificar`; filtros `especie`, `categoria`, `activa`, `mias` y paginación. |
+| 87 | `POST /recomendaciones` | `ADMIN_CLINICA`, `VETERINARIO` | Crea una recomendación (201); el autor es quien la crea; texto plano (se rechaza el HTML). |
+| 88 | `PATCH /recomendaciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Cambio parcial: el veterinario solo las suyas (403 `RECOMENDACION_AJENA`), el administrador todas. |
+| 89 | `DELETE /recomendaciones/:id` | `ADMIN_CLINICA`, `VETERINARIO` | Elimina una recomendación (204); mismos permisos que el `PATCH`. |
+| 90 | `GET /public/clinicas/:clinicaId/recomendaciones` | Público | Recomendaciones **activas** de una clínica activa, sin autor, con `?especie`, `?categoria` y paginación. |
+| 91 | `GET /citas/:id/historia` | `ADMIN_CLINICA`, `VETERINARIO`, `CLIENTE` | La historia clínica de una cita (`diagnostico`, `receta`, `observaciones`, `editableHasta`). Cada rol la ve con el alcance de sus citas; el **cliente solo con la cita `COMPLETADA`** (antes: 404 `HISTORIA_NO_ENCONTRADA`). Sin historia: 404 `HISTORIA_NO_ENCONTRADA` |
+| 92 | `POST /citas/:id/historia` | `VETERINARIO` | Registra la historia de la cita (201). Solo el **veterinario asignado**, con la cita `EN_CURSO` o `COMPLETADA` (422 `HISTORIA_NO_PERMITIDA`); una cita admite una sola (409 `HISTORIA_YA_EXISTE`) |
+| 93 | `PUT /citas/:id/historia` | `VETERINARIO` | Reemplaza la historia (lo omitido o vacío queda en `null`). Mismo veterinario y estados; solo durante **72 horas** desde que se registró (422 `HISTORIA_NO_EDITABLE`) |
+| 94 | `GET /mascotas/:id/historial` | `ADMIN_CLINICA`, `VETERINARIO`, `CLIENTE` | Las historias de una mascota con un resumen de su cita, de la más reciente a la más antigua, con `meta.total`. El cliente: solo su mascota y las citas `COMPLETADA`; el personal: las de **su clínica** y solo si la mascota tiene alguna cita en ella |
+| 95 | `GET /chatbot/bienvenida` | Los 4 roles | Respuesta de bienvenida del asistente con las sugerencias iniciales del rol (`?clinicaSlug` opcional: clínica **activa**; inexistente o suspendida: 404 `CLINICA_NO_ENCONTRADA`; el personal usa siempre su clínica). **No consume** cupo de mensajes |
+| 96 | `POST /chatbot/mensajes` | Los 4 roles | Envía un mensaje (`texto` de 1 a 500 caracteres, `clinicaSlug?`) y devuelve la respuesta del asistente con **200**. Máximo **20 mensajes por usuario y minuto** (429 `DEMASIADOS_MENSAJES`), compartidos con el chat en tiempo real. Es el respaldo REST del socket |
 
 Reglas transversales: `Authorization: Bearer <token>`; el **tenant** (clínica) sale siempre del usuario autenticado, nunca del cuerpo ni de la URL; un recurso de otra clínica responde 404 (no se revela que existe); lo mismo ocurre con una mascota de otro dueño; el `linkReunion` lo ve siempre el personal, pero el CLIENTE solo cuando la cita está `EN_CURSO`. El `SUPER_ADMIN` opera de forma global sobre las clínicas (listar, crear, suspender) y no puede gestionar servicios, veterinarios ni mascotas, ni usar `/clinicas/mia`, ni leer historias clínicas (son datos sensibles: 403). Lo que un usuario no puede ver responde 404 y no 403 (un veterinario de otra clínica, una historia ajena). El detalle completo (campos, límites, códigos de error por operación) está en Swagger UI.
 
@@ -634,14 +636,14 @@ Estado verificado el 2026-11-28:
 
 | Qué | Resultado |
 |---|---|
-| Jest (`npm test`) | 68 suites, 8396 tests |
+| Jest (`npm test`) | 68 suites, 8469 tests |
 | Cobertura (`npm run test:cov`) | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | `npm run lint` | 0 avisos |
-| Newman (`npm run postman:test`) | 623 requests, 0 fallos (contra la API simulada) |
+| Newman (`npm run postman:test`) | 628 requests, 0 fallos (contra la API simulada) |
 | `npm run chat:test` | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; `horarios.restricciones.db.test.js` y `recomendaciones.restricciones.db.test.js`, el 2026-11-27) |
 
-`npm test` no necesita base de datos ni red. Además de la lógica de negocio (incluidos las solicitudes, los pacientes, la búsqueda, el logo, los veterinarios, el cambio de contraseña, la historia clínica y el chatbot, con su capa Socket.io contra un servidor efímero real en `127.0.0.1`), comprueba que **la documentación Swagger no se desincroniza del código**: el spec es válido, cada ruta de Express está documentada (y al revés, 94 operaciones en 70 rutas), los límites del spec coinciden con los esquemas Zod, el catálogo de errores coincide con el código fuente y las respuestas reales cumplen el contrato documentado (incluidas las imágenes y el multipart del logo).
+`npm test` no necesita base de datos ni red. Además de la lógica de negocio (incluidos las solicitudes, los pacientes, la búsqueda, el logo, los veterinarios, el cambio de contraseña, la historia clínica y el chatbot, con su capa Socket.io contra un servidor efímero real en `127.0.0.1`), comprueba que **la documentación Swagger no se desincroniza del código**: el spec es válido, cada ruta de Express está documentada (y al revés, 96 operaciones en 70 rutas), los límites del spec coinciden con los esquemas Zod, el catálogo de errores coincide con el código fuente y las respuestas reales cumplen el contrato documentado (incluidas las imágenes y el multipart del logo).
 
 La colección Postman (`backend/postman/`) tiene su propia validación sin base de datos (`npm run postman:test`, que incluye la prueba del chat) y el chat en tiempo real una prueba de humo propia (`npm run chat:test`) y una prueba en `npm test` que la mantiene al día respecto al código y al seed. La suite opcional `tests/db` ejecuta la concurrencia de reservas y de aceptación de solicitudes, las restricciones y el driver `bd` contra una PostgreSQL real: **borra todos los datos de la base que use** (solo acepta bases con `test` en el nombre y Prisma exige consentimiento explícito si la lanza un agente de IA). Cómo leer los resultados, qué garantiza cada archivo, la cobertura, `tests/db` y las mutaciones manuales de verificación están en **[`tests/README.md`](tests/README.md)**.
 
@@ -731,7 +733,7 @@ Cada módulo sigue el mismo patrón: `routes` (middlewares y validación) → `c
 
 ## Alcance y límites actuales
 
-Esta entrega cubre autenticación (con cambio de contraseña y límite de intentos fallidos), mascotas, clínicas (marca con logo subido y plantilla, especialidades, alta y suspensión, búsqueda de cercanas y por necesidad), gestión del equipo de veterinarios, servicios, catálogo público, citas (solicitudes con bandeja, citas programadas por el personal y videollamada de las citas virtuales), pacientes, historia clínica, la tienda con pedidos, la adopción con fotos y solicitudes, los favoritos, el horario por veterinario, las recomendaciones por especie y el asistente virtual (REST y Socket.io): 94 operaciones REST. **Todavía no están implementados:**
+Esta entrega cubre autenticación (con cambio de contraseña y límite de intentos fallidos), mascotas, clínicas (marca con logo subido y plantilla, especialidades, alta y suspensión, búsqueda de cercanas y por necesidad), gestión del equipo de veterinarios, servicios, catálogo público, citas (solicitudes con bandeja, citas programadas por el personal y videollamada de las citas virtuales), pacientes, historia clínica, la tienda con pedidos, la adopción con fotos y solicitudes, los favoritos, el horario por veterinario, las recomendaciones por especie y el asistente virtual (REST y Socket.io): 96 operaciones REST. **Todavía no están implementados:**
 
 - **Del chatbot:** no guarda las conversaciones (el historial vive solo en el navegador); es un **motor de reglas por palabras clave**, sin IA generativa ni consejo médico; solo en **español**; **sin chat con una persona** (no hay soporte humano) y sin horario general de la clínica (la base de datos no lo guarda; sí el de cada veterinario, y el asistente indica que las horas libres se ven al reservar). Con **varias instancias** del backend el límite de mensajes y el conteo de conexiones son por proceso (sin adaptador de Redis); el límite por IP antes de autenticar queda para el proxy, que además debe reenviar `Upgrade` en `/socket.io` (ver [Despliegue](#despliegue)).
 - **De la búsqueda por necesidad:** es un diccionario fijo de 18 etiquetas (sin modelo de lenguaje, sin corrección ortográfica ni búsqueda difusa) y una sugerencia de especialidad, no un diagnóstico.

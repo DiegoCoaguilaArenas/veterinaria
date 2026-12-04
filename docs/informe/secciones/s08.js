@@ -70,6 +70,8 @@ const OPERACIONES = [
   ['GET /pacientes/buscar', `${AC}, ${VET}`, 'Busca un cliente activo por correo exacto.'],
   ['GET /productos', `${AC}, ${VET}`, 'Inventario de la clínica (`?q`, `?categoria`, `?activo`, `?bajoStock`, `?pagina`).'],
   ['POST /productos', AC, 'Crea un producto (nombre único en la clínica).'],
+  ['GET /productos/:id', `${AC}, ${VET}`, 'Un producto de la clínica (404 si es de otra).'],
+  ['PUT /productos/:id', AC, 'Reemplaza el producto completo (la imagen se conserva).'],
   ['PATCH /productos/:id', AC, 'Cambio parcial: precio, stock, estado, etc.'],
   ['DELETE /productos/:id', AC, 'Elimina un producto que nunca se pidió (204).'],
   ['POST /productos/:id/imagen', AC, 'Sube la imagen (multipart, campo `imagen`, hasta 1 MiB).'],
@@ -132,12 +134,12 @@ const NUEVAS = new Set([
   'GET /pacientes/buscar',
 ]);
 
-// Las 33 operaciones de la ampliación (tienda, adopción y favoritos): van entre los pacientes y la historia clínica.
-const AMPLIACION = new Set(OPERACIONES.slice(47, 80).map(([ruta]) => ruta));
+// Las 35 operaciones de la ampliación (tienda, adopción y favoritos): van entre los pacientes y la historia clínica.
+const AMPLIACION = new Set(OPERACIONES.slice(47, 82).map(([ruta]) => ruta));
 if (AMPLIACION.size !== d.ext.operacionesNuevas) throw new Error('s08: la ampliación debe tener ' + d.ext.operacionesNuevas + ' operaciones');
 
 // Las 8 operaciones de los horarios y las recomendaciones: van entre los favoritos y la historia clínica.
-const HORARIOS = new Set(OPERACIONES.slice(80, 80 + d.ext2.operacionesNuevas).map(([ruta]) => ruta));
+const HORARIOS = new Set(OPERACIONES.slice(82, 82 + d.ext2.operacionesNuevas).map(([ruta]) => ruta));
 if (HORARIOS.size !== d.ext2.operacionesNuevas || !HORARIOS.has('PUT /disponibilidad/veterinarios/:id')) throw new Error('s08: los horarios y las recomendaciones deben tener ' + d.ext2.operacionesNuevas + ' operaciones');
 
 module.exports = [

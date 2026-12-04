@@ -94,7 +94,7 @@ const RF = [
   ['RF-63', 'Pedir confirmación previa en acciones con datos personales o irreversibles (aceptar, rechazar, crear cita, logotipo, buscar paciente).', TODOS, '—'],
   // Tienda, adopción y favoritos (docs/PLAN_TIENDA_ADOPCION.md)
   ['RF-64', 'Consultar la tienda de una clínica activa (búsqueda por texto, categoría y paginación).', PUB, e('GET /public/clinicas/:clinicaId/productos')],
-  ['RF-65', 'Registrar, editar, activar o desactivar y eliminar productos (solo si nunca se pidieron).', AC, `${e('POST /productos')}, ${e('PATCH /productos/:id')}, ${e('DELETE /productos/:id')}`],
+  ['RF-65', 'Registrar, consultar, editar (reemplazo o cambio parcial), activar o desactivar y eliminar productos (solo si nunca se pidieron).', AC, `${e('POST /productos')}, ${e('GET /productos/:id')}, ${e('PUT /productos/:id')}, ${e('PATCH /productos/:id')}, ${e('DELETE /productos/:id')}`],
   ['RF-66', 'Subir, reemplazar y quitar la imagen de un producto (PNG, JPG o WebP de hasta 1 MiB); se sirve sin autenticación.', AC, `${e('POST /productos/:id/imagen')}, ${e('DELETE /productos/:id/imagen')}`],
   ['RF-67', 'Consultar el inventario con filtros por texto, categoría, estado y bajo stock (el veterinario solo consulta).', `${AC}, ${VET}`, e('GET /productos')],
   ['RF-68', 'Armar un carrito por clínica en el navegador y enviar un pedido para recoger y pagar en la clínica.', CLI, e('POST /pedidos')],

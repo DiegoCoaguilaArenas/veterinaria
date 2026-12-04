@@ -133,8 +133,8 @@ function appAislada(entorno) {
 // ---------------------------------------------------------------------------------------------
 
 describe('paridad entre las rutas de Express y el spec', () => {
-  it('guardián: Express registra exactamente 94 rutas (sin contar /api/docs*)', () => {
-    expect(rutasExpress).toHaveLength(94);
+  it('guardián: Express registra exactamente 96 rutas (sin contar /api/docs*)', () => {
+    expect(rutasExpress).toHaveLength(96);
     // Si el helper dejara de ver los routers anidados (cambio de internos de Express) esto avisa.
     expect(clavesExpress).toEqual(
       expect.arrayContaining([
@@ -208,8 +208,8 @@ describe('paridad entre las rutas de Express y el spec', () => {
     }
   });
 
-  it('el spec documenta exactamente 94 operaciones', () => {
-    expect(operaciones).toHaveLength(94);
+  it('el spec documenta exactamente 96 operaciones', () => {
+    expect(operaciones).toHaveLength(96);
   });
 
   it('listarRutas no devuelve rutas duplicadas ni las de la propia documentación', () => {
@@ -239,8 +239,8 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
   const conXRoles = operaciones.filter((o) => Array.isArray(o.op['x-roles']));
   const restringidas = conXRoles.filter((o) => o.op['x-roles'].length < TODOS_LOS_ROLES.length);
 
-  it('guardián: 70 operaciones tienen x-roles restringido y todas usan roles con usuario en el escenario', () => {
-    expect(restringidas).toHaveLength(70);
+  it('guardián: 72 operaciones tienen x-roles restringido y todas usan roles con usuario en el escenario', () => {
+    expect(restringidas).toHaveLength(72);
     for (const { op } of conXRoles) for (const rol of op['x-roles']) expect(USUARIO_DE_ROL[rol]).toBeDefined();
   });
 
@@ -252,7 +252,7 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
   );
 
   it('cada operación restringida deja fuera al menos un rol', () => {
-    expect(new Set(noPermitidos.map(([, o]) => o.clave)).size).toBe(70);
+    expect(new Set(noPermitidos.map(([, o]) => o.clave)).size).toBe(72);
   });
 
   it('las 13 restringidas de mascotas y clínicas (FASE 2, especialidades y logo) están entre las restringidas', () => {
@@ -299,10 +299,12 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
     for (const { op } of nuevasRestringidas) expect(op['x-roles']).not.toContain(ROLES.SUPER_ADMIN);
   });
 
-  it('las 12 restringidas de la tienda tienen sus roles exactos (el VETERINARIO solo consulta)', () => {
+  it('las 14 restringidas de la tienda tienen sus roles exactos (el VETERINARIO solo consulta)', () => {
     const ROLES_TIENDA = {
       'GET /productos': [ROLES.ADMIN_CLINICA, ROLES.VETERINARIO],
       'POST /productos': [ROLES.ADMIN_CLINICA],
+      'GET /productos/{id}': [ROLES.ADMIN_CLINICA, ROLES.VETERINARIO],
+      'PUT /productos/{id}': [ROLES.ADMIN_CLINICA],
       'PATCH /productos/{id}': [ROLES.ADMIN_CLINICA],
       'DELETE /productos/{id}': [ROLES.ADMIN_CLINICA],
       'POST /productos/{id}/imagen': [ROLES.ADMIN_CLINICA],
@@ -320,7 +322,7 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
     // El SUPER_ADMIN no accede a la tienda (datos de clientes y de la clínica).
     for (const { op } of tienda) expect(op['x-roles']).not.toContain(ROLES.SUPER_ADMIN);
     // Ninguna operación que cambie la tienda es del VETERINARIO.
-    for (const { clave, op } of tienda) if (clave !== 'GET /productos' && clave !== 'GET /pedidos' && clave !== 'GET /pedidos/{id}') expect(op['x-roles']).not.toContain(ROLES.VETERINARIO);
+    for (const { clave, op } of tienda) if (clave !== 'GET /productos' && clave !== 'GET /productos/{id}' && clave !== 'GET /pedidos' && clave !== 'GET /pedidos/{id}') expect(op['x-roles']).not.toContain(ROLES.VETERINARIO);
   });
 
   it('las 13 restringidas de la adopción tienen sus roles exactos (el personal publica; solo el cliente solicita)', () => {
@@ -451,8 +453,8 @@ describe('operaciones públicas y protegidas (sin token)', () => {
 
   const protegidas = operaciones.filter((o) => !OPERACIONES_PUBLICAS.includes(o.clave));
 
-  it('guardián: 77 operaciones son protegidas (94 menos las 17 públicas)', () => {
-    expect(protegidas).toHaveLength(77);
+  it('guardián: 79 operaciones son protegidas (96 menos las 17 públicas)', () => {
+    expect(protegidas).toHaveLength(79);
   });
 
   it('las 10 operaciones nuevas (veterinarios, historia clínica y cambio de contraseña) son todas protegidas', () => {
@@ -603,8 +605,8 @@ describe('documentación desactivada (DOCS_ENABLED)', () => {
       esperarError(await request(sinDocs).post('/api/auth/login').send({}), 400, 'VALIDATION_ERROR');
     });
 
-    it('listarRutas ve las mismas 94 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
-      expect(listarRutas(sinDocs)).toHaveLength(94);
+    it('listarRutas ve las mismas 96 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
+      expect(listarRutas(sinDocs)).toHaveLength(96);
     });
 
     it('las rutas nuevas (veterinarios, historia clínica y cambio de contraseña) siguen montadas sin documentación', async () => {

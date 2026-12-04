@@ -562,7 +562,7 @@ describe('Colección Postman (backend/postman)', () => {
     for (const [ruta, metodos] of Object.entries(spec.paths)) {
       for (const metodo of Object.keys(metodos)) operaciones.push(`${metodo.toUpperCase()} ${normalizar(ruta)}`);
     }
-    expect(operaciones).toHaveLength(94);
+    expect(operaciones).toHaveLength(96);
     const sinRequest = operaciones.filter((op) => !cubiertas.has(op));
     // Si falla, el diff muestra las operaciones del spec que ningún request de la colección ejercita.
     expect(sinRequest).toEqual([]);

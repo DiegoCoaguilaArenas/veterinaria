@@ -66,6 +66,7 @@ const { listarPacientesQuerySchema, buscarPacienteQuerySchema } = require('../..
 const {
   crearProductoSchema,
   actualizarProductoSchema,
+  reemplazarProductoSchema,
   listarProductosQuerySchema,
   listarProductosPublicosQuerySchema,
   idParamsSchema: idProductoSchema,
@@ -148,6 +149,8 @@ const porClave = Object.fromEntries(operaciones.map((o) => [o.clave, o]));
 const OPERACIONES_TIENDA = [
   'GET /productos',
   'POST /productos',
+  'GET /productos/{id}',
+  'PUT /productos/{id}',
   'PATCH /productos/{id}',
   'DELETE /productos/{id}',
   'POST /productos/{id}/imagen',
@@ -471,12 +474,12 @@ describe('cabecera del documento', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('inventario de operaciones', () => {
-  it('documenta exactamente 70 paths y 94 operaciones', () => {
+  it('documenta exactamente 70 paths y 96 operaciones', () => {
     expect(Object.keys(spec.paths)).toHaveLength(70);
-    expect(operaciones).toHaveLength(94);
+    expect(operaciones).toHaveLength(96);
   });
 
-  it('las 94 operaciones son exactamente las implementadas en el backend', () => {
+  it('las 96 operaciones son exactamente las implementadas en el backend', () => {
     expect(ordenar(operaciones.map((o) => o.clave))).toEqual(ordenar(OPERACIONES_ESPERADAS));
   });
 
@@ -910,6 +913,7 @@ describe('paridad con los esquemas Zod', () => {
     ['PUT /citas/{id}/historia', historiaSchema],
     ['POST /chatbot/mensajes', mensajeChatbotSchema],
     ['POST /productos', crearProductoSchema],
+    ['PUT /productos/{id}', reemplazarProductoSchema],
     ['PATCH /productos/{id}', actualizarProductoSchema],
     ['POST /pedidos', crearPedidoSchema],
     ['PATCH /pedidos/{id}/estado', cambiarEstadoPedidoSchema],
@@ -976,6 +980,8 @@ describe('paridad con los esquemas Zod', () => {
     ['PATCH /recomendaciones/{id}', idRecomendacionSchema],
     ['DELETE /recomendaciones/{id}', idRecomendacionSchema],
     ['GET /public/clinicas/{clinicaId}/recomendaciones', clinicaIdRecomendacionesSchema],
+    ['GET /productos/{id}', idProductoSchema],
+    ['PUT /productos/{id}', idProductoSchema],
     ['PATCH /productos/{id}', idProductoSchema],
     ['DELETE /productos/{id}', idProductoSchema],
     ['POST /productos/{id}/imagen', idProductoSchema],
@@ -1246,6 +1252,8 @@ describe('enums y reglas de negocio importados del código', () => {
         'GET /mascotas/{id}/historial',
         'GET /productos',
         'POST /productos',
+        'GET /productos/{id}',
+        'PUT /productos/{id}',
         'PATCH /productos/{id}',
         'DELETE /productos/{id}',
         'POST /productos/{id}/imagen',
@@ -1280,7 +1288,7 @@ describe('enums y reglas de negocio importados del código', () => {
         'DELETE /recomendaciones/{id}',
       ])
     );
-    expect(restringidas).toHaveLength(70);
+    expect(restringidas).toHaveLength(72);
     for (const clave of OPERACIONES_FAVORITOS) expect(porClave[clave].op['x-roles']).toEqual([ROLES.CLIENTE]);
     expect(porClave['PUT /clinicas/mia/especialidades'].op['x-roles']).toEqual([ROLES.ADMIN_CLINICA]);
     for (const clave of ['POST /clinicas/mia/logo', 'DELETE /clinicas/mia/logo']) {
@@ -2461,8 +2469,8 @@ describe('logo de la clínica y plantilla de la ficha', () => {
     });
   });
 
-  it('con la tienda, la adopción y los favoritos hay 94 operaciones en total y 17 públicas', () => {
-    expect(operaciones).toHaveLength(94);
+  it('con la tienda, la adopción y los favoritos hay 96 operaciones en total y 17 públicas', () => {
+    expect(operaciones).toHaveLength(96);
     expect(OPERACIONES_PUBLICAS).toHaveLength(17);
     expect(Object.keys(spec.paths)).toEqual(expect.arrayContaining(['/clinicas/mia/logo', '/public/clinicas/{clinicaId}/logo']));
   });

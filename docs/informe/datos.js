@@ -18,13 +18,13 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 
 // --- Fecha de las mediciones (EDITABLE) -----------------------------------------------------------
 
-const FECHA_MEDICION = '28-11-2026';
+const FECHA_MEDICION = '04-12-2026';
 
 // --- Pruebas y calidad (todas medidas el FECHA_MEDICION) ------------------------------------------
 
 const backend = {
   suites: 68, // EDITABLE: medido el 28-11-2026 (tras los horarios por veterinario y las recomendaciones por especie)
-  tests: 8396, // EDITABLE: ídem
+  tests: 8469, // EDITABLE: medido el 04-12-2026 (tras GET y PUT /productos/:id)
   cobertura: { lineas: '100', funciones: '100', sentencias: '100', ramas: '99,4' }, // porcentajes
   umbralGlobal: { sentencias: 85, ramas: 75, funciones: 85, lineas: 85 }, // jest.config.js
   lintAvisos: 0, // npm run lint del backend (ESLint, --max-warnings 0)
@@ -61,26 +61,26 @@ const frontend = {
 };
 
 const newman = {
-  requests: 623,
+  requests: 628,
   requestsContraCompose: 565, // las que pasaron contra el compose con PostgreSQL real el 26-11-2026 (antes de los horarios y las recomendaciones)
   carpetas: 23, // 00 a 22 (la 06 se divide en 06a y 06b), contadas en postman/generar-coleccion.js
   fallos: 0,
-  pasadas: 1, // 28-11-2026: contra la API simulada (las 565 requests anteriores también pasaron contra el compose con PostgreSQL real el 26-11; las 623 NO se repitieron allí)
+  pasadas: 1, // 28-11-2026: contra la API simulada (las 565 requests anteriores también pasaron contra el compose con PostgreSQL real el 26-11; las 628 NO se repitieron allí)
   chatComprobaciones: '10/10', // npm run chat:test
 };
 
 const openapi = {
   version: '3.0.3',
-  operaciones: 94,
+  operaciones: 96,
   paths: 70,
   publicas: 17,
-  restringidasPorRol: 70,
-  cualquierAutenticado: 7, // 94 − 17 − 70 (me, password, iconos, GET citas, GET cita, bienvenida, mensajes)
-  protegidas: 77, // 94 − 17 (exigen JWT)
+  restringidasPorRol: 72,
+  cualquierAutenticado: 7, // 96 − 17 − 72 (me, password, iconos, GET citas, GET cita, bienvenida, mensajes)
+  protegidas: 79, // 96 − 17 (exigen JWT)
   tags: 18,
 };
 
-// Operaciones por módulo (tags del spec OpenAPI real; suman 94)
+// Operaciones por módulo (tags del spec OpenAPI real; suman 96)
 const operacionesPorTag = {
   Sistema: 1,
   Autenticación: 4,
@@ -91,7 +91,7 @@ const operacionesPorTag = {
   Mascotas: 5,
   Citas: 8,
   Pacientes: 2,
-  Productos: 6,
+  Productos: 8,
   Pedidos: 6,
   Adopciones: 8,
   'Solicitudes de adopción': 5,
@@ -185,7 +185,7 @@ const ext = {
   sondeoSegundos: 60,
   paginaPorDefecto: 12,
   codigosErrorNuevos: 17, // 9 de la tienda y 8 de la adopción (los favoritos reutilizan CLINICA_NO_ENCONTRADA)
-  operacionesNuevas: 33, // 6 productos + 2 catálogo público de tienda + 6 pedidos + 8 adopciones + 3 catálogo público de adopción + 5 solicitudes + 3 favoritos
+  operacionesNuevas: 35, // 8 productos + 2 catálogo público de tienda + 6 pedidos + 8 adopciones + 3 catálogo público de adopción + 5 solicitudes + 3 favoritos
   rf: 'RF-64 a RF-85',
   rnf: 'RNF-21 a RNF-24',
 };
@@ -235,7 +235,7 @@ const reglas = {
 const verificacion = {
   postgresLocalRealEjecutada: true, // API con PostgreSQL local: login y listado de servicios con aislamiento (Swagger)
   suiteDbEjecutada: true, // tests/db: 9 suites / 80 tests EJECUTADOS contra PostgreSQL 16 real, todos en verde (7 suites / 59 tests el 26-11-2026; las 2 de horarios y recomendaciones, con sus migraciones, el 27-11-2026)
-  newmanContraDocker: false, // las 565 requests anteriores pasaron contra el compose (26-11); las 623 de ahora solo contra la API simulada
+  newmanContraDocker: false, // las 565 requests anteriores pasaron contra el compose (26-11); las 628 de ahora solo contra la API simulada
   migracionSobreDatosReal: true, // la migración tienda_adopcion se aplicó con migrate deploy sobre una base con datos del compose (las de horarios y recomendaciones también se aplicaron con migrate deploy en la base local, 27-11-2026)
   migracionesNuevasEnPostgres: true, // horarios_veterinario y recomendaciones: SQL escrito a mano, aplicado con migrate deploy en PostgreSQL local y validado por tests/db (27-11-2026)
   e2eNavegadorContraApiSimulada: true, // 4 roles y chat
@@ -253,7 +253,7 @@ const verificacion = {
     'Subida del logo desde el navegador real (las imágenes de productos y mascotas sí se probaron)',
     'Maquetación a 375 px de todas las pantallas (se revisaron las de tienda, adopción, favoritas y el menú)',
     'Mutaciones manuales sobre la tienda, la adopción y los favoritos',
-    'Newman de las 623 requests contra el compose (las 565 anteriores sí pasaron contra el compose, 26-11)',
+    'Newman de las 628 requests contra el compose (las 565 anteriores sí pasaron contra el compose, 26-11)',
   ],
 };
 

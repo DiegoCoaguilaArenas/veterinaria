@@ -11,6 +11,7 @@ const controller = require('./producto.controller');
 const {
   crearProductoSchema,
   actualizarProductoSchema,
+  reemplazarProductoSchema,
   listarProductosQuerySchema,
   listarProductosPublicosQuerySchema,
   idParamsSchema,
@@ -35,8 +36,18 @@ router.get(
   controller.listar
 );
 
+router.get('/:id', authorize(ADMIN_CLINICA, VETERINARIO), tenantScope, validate({ params: idParamsSchema }), controller.obtener);
+
 // Escritura: solo ADMIN_CLINICA, siempre sobre su propia clínica.
 router.post('/', authorize(ADMIN_CLINICA), tenantScope, validate({ body: crearProductoSchema }), controller.crear);
+
+router.put(
+  '/:id',
+  authorize(ADMIN_CLINICA),
+  tenantScope,
+  validate({ params: idParamsSchema, body: reemplazarProductoSchema }),
+  controller.reemplazar
+);
 
 router.patch(
   '/:id',

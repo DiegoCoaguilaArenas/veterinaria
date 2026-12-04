@@ -8,10 +8,10 @@ Hay dos suites con propósitos distintos:
 
 | Suite | Comando | Base de datos | ¿Obligatoria? | Tamaño (2026-11-21) |
 |---|---|---|---|---|
-| **Principal** (`tests/unit` + `tests/integration`) | `npm test` | Ninguna: Prisma se sustituye por un **fake en memoria** (`tests/helpers/fakePrisma.js`) | Sí: es la que valida el proyecto | 68 suites, 8396 tests |
+| **Principal** (`tests/unit` + `tests/integration`) | `npm test` | Ninguna: Prisma se sustituye por un **fake en memoria** (`tests/helpers/fakePrisma.js`) | Sí: es la que valida el proyecto | 68 suites, 8469 tests |
 | **PostgreSQL real** (`tests/db`) | `npm run test:integration` | PostgreSQL real, base desechable cuyo nombre contenga `test` (**la vacía**) | No: opcional; sin `DATABASE_URL_TEST` se omite (código 0) | 9 suites, 80 tests |
 
-Además hay tres comprobaciones que no son Jest: `npm run lint` (ESLint, 0 avisos), `npm run postman:test` (Newman, 623 requests, 0 fallos) y `npm run chat:test` (chat en tiempo real, 10 de 10 comprobaciones).
+Además hay tres comprobaciones que no son Jest: `npm run lint` (ESLint, 0 avisos), `npm run postman:test` (Newman, 628 requests, 0 fallos) y `npm run chat:test` (chat en tiempo real, 10 de 10 comprobaciones).
 
 ## 1. Comandos
 
@@ -466,7 +466,7 @@ real con el fake de Prisma; los de `unit/` prueban funciones puras.
 - **Postman** (colección en `backend/postman/`, con sus propios tests automáticos; ver la sección *Probar con
   Postman* del [README del backend](../README.md)) reutiliza los **mismos escenarios y códigos** que estos tests:
   las cuentas del seed (`npm run prisma:seed`, contraseña `Demo1234`, dos clínicas), y sirve para recorrer el flujo
-  contra una API y una base reales. Cubre las 94 operaciones (623 requests en 23 carpetas), incluidas las carpetas de mascotas (`08`), clínicas
+  contra una API y una base reales. Cubre las 96 operaciones (628 requests en 23 carpetas), incluidas las carpetas de mascotas (`08`), clínicas
   públicas (`09`), mi clínica y marca (`10`), super admin (`11`), veterinarios y cambio de contraseña (`12`),
   historia clínica (`13`), solicitudes y pacientes (`15`), búsqueda por necesidad y especialidades (`16`), logo y
   plantilla (`17`) y chatbot (`14`, solo el respaldo REST: Socket.io se prueba con `npm run chat:test`); no hay ningún id que rellenar a mano (la colección

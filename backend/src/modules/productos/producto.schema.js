@@ -35,6 +35,11 @@ const crearProductoSchema = z
   })
   .strict();
 
+// PUT = reemplazo: se envía el producto completo. Solo `descripcion` es opcional (ausente o vacía -> null); `stock`,
+// `categoria` y `activo` son obligatorios para que un cuerpo incompleto no ponga el stock a 0 sin querer.
+// La imagen no cambia aquí (va por /productos/:id/imagen).
+const reemplazarProductoSchema = z.object({ nombre, descripcion, precio, stock, categoria, activo: z.boolean() }).strict();
+
 // PATCH = cambio parcial: solo se modifica lo enviado (al menos un campo). La imagen va por /productos/:id/imagen.
 const actualizarProductoSchema = z
   .object({
@@ -80,6 +85,7 @@ const imagenPublicaParamsSchema = z.object({ clinicaId: z.string().uuid(), id: z
 
 module.exports = {
   crearProductoSchema,
+  reemplazarProductoSchema,
   actualizarProductoSchema,
   listarProductosQuerySchema,
   listarProductosPublicosQuerySchema,

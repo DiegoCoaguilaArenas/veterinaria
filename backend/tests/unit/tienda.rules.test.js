@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const rules = require('../../src/modules/pedidos/pedido.rules');
 const productoRules = require('../../src/modules/productos/producto.rules');
 const { paginar, metaPaginacion, camposPaginacion, LIMITE_POR_DEFECTO, LIMITE_MAXIMO, PAGINA_MAXIMA } = require('../../src/utils/paginacion');
-const { crearProductoSchema, actualizarProductoSchema, listarProductosQuerySchema } = require('../../src/modules/productos/producto.schema');
+const { crearProductoSchema, reemplazarProductoSchema, actualizarProductoSchema, listarProductosQuerySchema } = require('../../src/modules/productos/producto.schema');
 const { crearPedidoSchema, cambiarEstadoPedidoSchema, listarPedidosQuerySchema } = require('../../src/modules/pedidos/pedido.schema');
 const { ESTADO_PEDIDO } = require('../../src/constants/tienda');
 const { ROLES } = require('../../src/constants/roles');
@@ -314,6 +314,17 @@ describe('esquemas Zod de productos y pedidos', () => {
     expect(issues(crearProductoSchema, { nombre: 'Collar', precio: 10.005 })).toEqual(['precio']);
     expect(issues(crearProductoSchema, { nombre: 'Collar', precio: 100000000 })).toEqual(['precio']);
     expect(issues(crearProductoSchema, { nombre: 'Collar', precio: 1, stock: 1000001 })).toEqual(['stock']);
+  });
+
+  it('reemplazarProducto: exige el producto completo (solo la descripción es opcional) y no admite campos extra', () => {
+    const completo = { nombre: 'Collar', precio: 10, stock: 0, categoria: 'ACCESORIO', activo: false };
+    expect(reemplazarProductoSchema.parse(completo)).toEqual(completo);
+    expect(reemplazarProductoSchema.parse({ ...completo, descripcion: null })).toEqual({ ...completo, descripcion: null });
+    for (const campo of Object.keys(completo)) {
+      const { [campo]: _omitido, ...resto } = completo;
+      expect(issues(reemplazarProductoSchema, resto)).toEqual([campo]);
+    }
+    expect(reemplazarProductoSchema.safeParse({ ...completo, clinicaId: 'x' }).success).toBe(false);
   });
 
   it('actualizarProducto: parcial, al menos un campo, descripcion null permitida', () => {

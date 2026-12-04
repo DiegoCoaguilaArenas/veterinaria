@@ -1,0 +1,126 @@
+newman
+
+Clinipet - Sesión 5 (persistencia)
+
+Folder 0. Sesión
+Sub-folder 00 Iniciar sesión (administrador)
+  POST http://localhost:3100/api/auth/login [200 OK, 1.61kB, 34ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Folder 1. CRUD persistente de productos
+Sub-folder 01 Registrar un producto
+  POST http://localhost:3100/api/productos [201 Created, 1.27kB, 6ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 02 Listar productos
+  GET http://localhost:3100/api/productos?q=Collar [200 OK, 2.31kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 03 Consultar un producto
+  GET http://localhost:3100/api/productos/c7622d26-c4bb-4750-8321-d68b4683060a [200 OK, 1.27kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 04 Actualizar completamente (PUT)
+  PUT http://localhost:3100/api/productos/c7622d26-c4bb-4750-8321-d68b4683060a [200 OK, 1.28kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 05 Actualizar parcialmente (PATCH)
+  PATCH http://localhost:3100/api/productos/c7622d26-c4bb-4750-8321-d68b4683060a [200 OK, 1.28kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 06 Eliminar el producto
+  DELETE http://localhost:3100/api/productos/c7622d26-c4bb-4750-8321-d68b4683060a [204 No Content, 722B, 3ms]
+  Pass  Responde 204
+
+Sub-folder 07 Consultar el producto eliminado
+  GET http://localhost:3100/api/productos/c7622d26-c4bb-4750-8321-d68b4683060a [404 Not Found, 939B, 3ms]
+  Pass  Responde 404
+  Pass  Devuelve JSON
+
+Folder 2. Persistencia tras reiniciar
+Sub-folder 08 Registrar el producto que debe persistir
+  POST http://localhost:3100/api/productos [201 Created, 1.27kB, 4ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 09 Consultarlo ANTES de reiniciar
+  GET http://localhost:3100/api/productos/0cf64766-f3dc-48c0-9b1c-46ea924fe2e0 [200 OK, 1.27kB, 4ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 10 Consultarlo DESPUÉS de reiniciar
+  GET http://localhost:3100/api/productos/0cf64766-f3dc-48c0-9b1c-46ea924fe2e0 [200 OK, 1.27kB, 3ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+  Pass  Es el mismo producto
+
+Folder 3. Integridad referencial
+Sub-folder 11 Categoría inexistente
+  POST http://localhost:3100/api/productos [400 Bad Request, 1.08kB, 4ms]
+  Pass  Responde 400
+  Pass  Devuelve JSON
+
+Sub-folder 12 Nombre repetido
+  POST http://localhost:3100/api/productos [409 Conflict, 949B, 4ms]
+  Pass  Responde 409
+  Pass  Devuelve JSON
+
+Sub-folder 13 Iniciar sesión (cliente)
+  POST http://localhost:3100/api/auth/login [200 OK, 1.33kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 14 Registrar un producto para pedirlo
+  POST http://localhost:3100/api/productos [201 Created, 1.27kB, 5ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 15 El cliente lo pide
+  POST http://localhost:3100/api/pedidos [201 Created, 1.51kB, 4ms]
+  Pass  Responde 201
+  Pass  Devuelve JSON
+
+Sub-folder 16 Eliminar un producto con pedidos
+  DELETE http://localhost:3100/api/productos/9f8e87e7-76f1-4228-99f3-e5c92b18a23c [409 Conflict, 962B, 3ms]
+  Pass  Responde 409
+  Pass  Devuelve JSON
+
+Sub-folder 17 El cliente cancela el pedido
+  PATCH http://localhost:3100/api/pedidos/779adab8-920f-4da1-9fbf-eeb90da55e62/estado [200 OK, 1.49kB, 5ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 18 Desactivar el producto con historial
+  PATCH http://localhost:3100/api/productos/9f8e87e7-76f1-4228-99f3-e5c92b18a23c [200 OK, 1.27kB, 3ms]
+  Pass  Responde 200
+  Pass  Devuelve JSON
+
+Sub-folder 19 Limpiar: eliminar el producto persistente
+  DELETE http://localhost:3100/api/productos/0cf64766-f3dc-48c0-9b1c-46ea924fe2e0 [204 No Content, 722B, 4ms]
+  Pass  Responde 204
+
+---------------------------------------------------------------
+|                         |        executed |          failed |
+--------------------------+-----------------+------------------
+|              iterations |               1 |               0 |
+--------------------------+-----------------+------------------
+|                requests |              20 |               0 |
+--------------------------+-----------------+------------------
+|            test-scripts |              20 |               0 |
+--------------------------+-----------------+------------------
+|      prerequest-scripts |               0 |               0 |
+--------------------------+-----------------+------------------
+|              assertions |              39 |               0 |
+---------------------------------------------------------------
+| total run duration: 1810ms                                  |
+---------------------------------------------------------------
+| total data received: 8.75kB (approx)                        |
+---------------------------------------------------------------
+| average response time: 5ms [min: 3ms, max: 34ms, s.d.: 6ms] |
+---------------------------------------------------------------

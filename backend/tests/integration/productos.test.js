@@ -168,6 +168,70 @@ describe('POST /api/productos', () => {
   });
 });
 
+describe('GET /api/productos/:id', () => {
+  it('ADMIN_CLINICA y VETERINARIO obtienen un producto de su clínica, también si está inactivo', async () => {
+    const p = crearProducto(db, esc.clinicas.A.id, { nombre: 'Collar', precio: 12.5, activo: false });
+    for (const quien of [esc.usuarios.adminA, esc.usuarios.vetA1]) {
+      const res = await pedir('GET', `${RUTA}/${p.id}`, quien);
+      expect(esperarExito(res)).toMatchObject({ id: p.id, nombre: 'Collar', precio: 12.5, activo: false });
+      expect(res.body.message).toBe('Producto obtenido');
+    }
+  });
+
+  it('el de otra clínica o inexistente -> 404; id no UUID -> 400; CLIENTE -> 403; sin sesión -> 401', async () => {
+    const ajeno = crearProducto(db, esc.clinicas.B.id);
+    esperarError(await pedir('GET', `${RUTA}/${ajeno.id}`, esc.usuarios.adminA), 404, 'PRODUCTO_NO_ENCONTRADO');
+    esperarError(await pedir('GET', `${RUTA}/${idInexistente()}`, esc.usuarios.adminA), 404, 'PRODUCTO_NO_ENCONTRADO');
+    esperarError(await pedir('GET', `${RUTA}/abc`, esc.usuarios.adminA), 400, 'VALIDATION_ERROR');
+    esperarError(await pedir('GET', `${RUTA}/${ajeno.id}`, esc.usuarios.cliente1), 403, 'ROL_NO_PERMITIDO');
+    esperarError(await pedir('GET', `${RUTA}/${ajeno.id}`), 401, 'TOKEN_INVALIDO');
+  });
+});
+
+describe('PUT /api/productos/:id', () => {
+  const COMPLETO = Object.freeze({ nombre: 'Collar nuevo', precio: 30, stock: 4, categoria: 'HIGIENE', activo: false });
+
+  it('reemplaza el producto: la descripción ausente queda en null y la imagen se conserva', async () => {
+    const p = crearProducto(db, esc.clinicas.A.id, { descripcion: 'Anterior', stock: 9 });
+    await db.producto.updateMany({ where: { id: p.id }, data: { imagenClave: 'productos/abcdef12.png' } });
+
+    const res = await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, COMPLETO);
+    expect(esperarExito(res)).toMatchObject({ ...COMPLETO, descripcion: null });
+    expect(filaDe(p.id)).toMatchObject({ nombre: 'Collar nuevo', stock: 4, descripcion: null, imagenClave: 'productos/abcdef12.png' });
+  });
+
+  it('conservar el propio nombre está bien; usar el de otro producto -> 409', async () => {
+    const p = crearProducto(db, esc.clinicas.A.id, { nombre: 'Mío' });
+    crearProducto(db, esc.clinicas.A.id, { nombre: 'Ocupado' });
+    esperarExito(await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, { ...COMPLETO, nombre: 'MÍO' }));
+    esperarError(await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, { ...COMPLETO, nombre: 'ocupado' }), 409, 'PRODUCTO_DUPLICADO');
+  });
+
+  it('cuerpo incompleto o con campos extra -> 400 y no cambia nada (el stock no se pone a 0)', async () => {
+    const p = crearProducto(db, esc.clinicas.A.id, { stock: 9 });
+    const { stock, ...sinStock } = COMPLETO;
+    const incompleto = await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, sinStock);
+    expect(campos(esperarError(incompleto, 400, 'VALIDATION_ERROR'))).toEqual(['stock']);
+    esperarError(await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, { ...COMPLETO, clinicaId: esc.clinicas.B.id }), 400, 'VALIDATION_ERROR');
+    expect(filaDe(p.id).stock).toBe(9);
+  });
+
+  it('otra clínica o inexistente -> 404 sin tocarlo; VETERINARIO y CLIENTE -> 403', async () => {
+    const ajeno = crearProducto(db, esc.clinicas.B.id, { nombre: 'Ajeno' });
+    esperarError(await pedir('PUT', `${RUTA}/${ajeno.id}`, esc.usuarios.adminA, COMPLETO), 404, 'PRODUCTO_NO_ENCONTRADO');
+    esperarError(await pedir('PUT', `${RUTA}/${idInexistente()}`, esc.usuarios.adminA, COMPLETO), 404, 'PRODUCTO_NO_ENCONTRADO');
+    expect(filaDe(ajeno.id).nombre).toBe('Ajeno');
+    esperarError(await pedir('PUT', `${RUTA}/${ajeno.id}`, esc.usuarios.vetA1, COMPLETO), 403, 'ROL_NO_PERMITIDO');
+    esperarError(await pedir('PUT', `${RUTA}/${ajeno.id}`, esc.usuarios.cliente1, COMPLETO), 403, 'ROL_NO_PERMITIDO');
+  });
+
+  it('PUT con updateMany count 0 (el producto desaparece entre medias) -> 404', async () => {
+    const p = crearProducto(db, esc.clinicas.A.id);
+    jest.spyOn(db.producto, 'updateMany').mockImplementationOnce(async () => ({ count: 0 }));
+    esperarError(await pedir('PUT', `${RUTA}/${p.id}`, esc.usuarios.adminA, COMPLETO), 404, 'PRODUCTO_NO_ENCONTRADO');
+  });
+});
+
 describe('PATCH /api/productos/:id', () => {
   it('cambia solo los campos enviados y deja el resto intacto', async () => {
     const p = crearProducto(db, esc.clinicas.A.id, { nombre: 'Viejo', precio: 10, stock: 5, categoria: 'OTRO', descripcion: 'x' });

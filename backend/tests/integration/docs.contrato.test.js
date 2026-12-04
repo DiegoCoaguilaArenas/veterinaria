@@ -3318,6 +3318,39 @@ describe('contrato: Tienda', () => {
     });
   });
 
+  describe('GET /productos/{id}', () => {
+    it('200: Producto de la clínica (también el VETERINARIO); 404 de otra clínica; 400 id inválido; 403 CLIENTE', async () => {
+      const p = producto();
+      const ajeno = producto(esc.clinicas.B);
+      const { data } = conforme('GET', '/productos/{id}', await pedir('get', `/api/productos/${p.id}`, esc.usuarios.adminA), 200);
+      expect(data.id).toBe(p.id);
+      sinCamposSinDocumentar('Producto', data);
+      conforme('GET', '/productos/{id}', await pedir('get', `/api/productos/${p.id}`, esc.usuarios.vetA1), 200);
+      expect(conforme('GET', '/productos/{id}', await pedir('get', `/api/productos/${ajeno.id}`, esc.usuarios.adminA), 404).error.code).toBe('PRODUCTO_NO_ENCONTRADO');
+      validarContraComponente('ErrorValidacion', conforme('GET', '/productos/{id}', await pedir('get', '/api/productos/no-es-uuid', esc.usuarios.adminA), 400));
+      conforme('GET', '/productos/{id}', await pedir('get', `/api/productos/${p.id}`, esc.usuarios.cliente1), 403);
+    });
+  });
+
+  describe('PUT /productos/{id}', () => {
+    const completo = (over = {}) => ({ nombre: 'Producto reemplazado', precio: 30, stock: 4, categoria: 'ACCESORIO', activo: true, ...over });
+
+    it('200: reemplaza; 400 si falta un campo obligatorio; 404 de otra clínica; 409 al duplicar; 403 VETERINARIO', async () => {
+      const p = producto(esc.clinicas.A, { descripcion: 'Descripción que se borrará' });
+      const otro = producto(esc.clinicas.A, { nombre: 'Otro producto' });
+      const ajeno = producto(esc.clinicas.B);
+      const url = `/api/productos/${p.id}`;
+      const { data } = conforme('PUT', '/productos/{id}', await pedir('put', url, esc.usuarios.adminA, completo()), 200);
+      expect(data).toMatchObject({ nombre: 'Producto reemplazado', precio: 30, stock: 4, categoria: 'ACCESORIO', activo: true, descripcion: null });
+      sinCamposSinDocumentar('Producto', data);
+      const { stock, ...sinStock } = completo();
+      validarContraComponente('ErrorValidacion', conforme('PUT', '/productos/{id}', await pedir('put', url, esc.usuarios.adminA, sinStock), 400));
+      expect(conforme('PUT', '/productos/{id}', await pedir('put', `/api/productos/${ajeno.id}`, esc.usuarios.adminA, completo()), 404).error.code).toBe('PRODUCTO_NO_ENCONTRADO');
+      expect(conforme('PUT', '/productos/{id}', await pedir('put', url, esc.usuarios.adminA, completo({ nombre: otro.nombre.toUpperCase() })), 409).error.code).toBe('PRODUCTO_DUPLICADO');
+      conforme('PUT', '/productos/{id}', await pedir('put', url, esc.usuarios.vetA1, completo()), 403);
+    });
+  });
+
   describe('PATCH /productos/{id}', () => {
     it('200: Producto con los cambios; 404 PRODUCTO_NO_ENCONTRADO de otra clínica; 400 con cuerpo vacío; 409 al duplicar el nombre', async () => {
       const p = producto();

@@ -255,14 +255,14 @@ function carpetaSistema() {
       status: 200,
       nota: 'Requiere DOCS_ENABLED=true (por defecto activo fuera de producción).',
       tests: S.prueba(
-        'Es un OpenAPI 3.0.3 con 70 rutas y las 94 operaciones documentadas',
+        'Es un OpenAPI 3.0.3 con 70 rutas y las 96 operaciones documentadas',
         'pm.expect(json.openapi).to.equal("3.0.3");',
         'pm.expect(Object.keys(json.paths)).to.have.lengthOf(70);',
         'const metodos = ["get", "post", "put", "patch", "delete"];',
         'const operaciones = Object.keys(json.paths).reduce(function (n, ruta) {',
         '  return n + metodos.filter(function (m) { return json.paths[ruta][m]; }).length;',
         '}, 0);',
-        'pm.expect(operaciones).to.equal(94);'
+        'pm.expect(operaciones).to.equal(96);'
       ),
     }),
   ];
@@ -4889,6 +4889,45 @@ function carpetaTienda() {
     }),
     req({ desc: 'El cliente intenta listar los productos del panel', metodo: 'GET', ruta: PROD, rol: 'cliente', ...ROL_403 }),
     req({
+      desc: 'Consultar un producto por su id (el veterinario también puede)',
+      metodo: 'GET',
+      ruta: `${PROD}/{{${PA}}}`,
+      rol: 'vet1Patitas',
+      status: 200,
+      requiere: [PA],
+      tests: S.prueba('Devuelve el producto pedido', `pm.expect(json.data.id).to.equal(${V(PA)});`),
+    }),
+    req({
+      desc: 'Otra clínica intenta consultar el producto A',
+      metodo: 'GET',
+      ruta: `${PROD}/{{${PA}}}`,
+      rol: 'adminWasi',
+      status: 404,
+      code: 'PRODUCTO_NO_ENCONTRADO',
+      requiere: [PA],
+    }),
+    req({
+      desc: 'Reemplazar un producto sin enviar el stock (el PUT exige el producto completo)',
+      metodo: 'PUT',
+      ruta: `${PROD}/{{${PA}}}`,
+      rol: 'adminPatitas',
+      body: { nombre: 'Producto incompleto', precio: 10, categoria: 'OTRO', activo: true },
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      requiere: [PA],
+      tests: S.detallesIncluyen(['stock']),
+    }),
+    req({
+      desc: 'Otra clínica intenta reemplazar el producto A',
+      metodo: 'PUT',
+      ruta: `${PROD}/{{${PA}}}`,
+      rol: 'adminWasi',
+      body: { nombre: 'Ajeno', precio: 1, stock: 1, categoria: 'OTRO', activo: true },
+      status: 404,
+      code: 'PRODUCTO_NO_ENCONTRADO',
+      requiere: [PA],
+    }),
+    req({
       desc: 'Otra clínica intenta modificar el producto A',
       metodo: 'PATCH',
       ruta: `${PROD}/{{${PA}}}`,
@@ -5231,6 +5270,23 @@ function carpetaTienda() {
       status: 200,
       requiere: ['pedidoDId'],
       tests: S.prueba('Estado RECHAZADO con motivo y sin contacto', 'pm.expect(json.data.estado).to.equal("RECHAZADO");', 'pm.expect(json.data.motivoRechazo).to.be.a("string");', 'pm.expect(json.data).to.not.have.property("cliente");'),
+    }),
+
+    // --- Reemplazo completo (PUT): al final, para no alterar los precios y stocks que comprueban los pedidos ---
+    req({
+      desc: 'Reemplazar el producto A completo (PUT)',
+      metodo: 'PUT',
+      ruta: `${PROD}/{{${PA}}}`,
+      rol: 'adminPatitas',
+      body: { nombre: 'Producto reemplazado {{runId}}', precio: 15.5, stock: 7, categoria: 'ACCESORIO', activo: true },
+      status: 200,
+      requiere: [PA, 'runId'],
+      tests: S.prueba(
+        'Quedan los datos enviados y la descripción omitida en null',
+        'pm.expect(json.data.precio).to.equal(15.5);',
+        'pm.expect(json.data.stock).to.equal(7);',
+        'pm.expect(json.data.descripcion).to.equal(null);'
+      ),
     }),
 
     // --- Limpieza: sin imagen, productos inactivos y el de Wasi borrado ---------------------------------

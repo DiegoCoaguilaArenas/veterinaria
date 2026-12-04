@@ -70,6 +70,14 @@ async function listar(tenantId, { q, categoria, activo, bajoStock, pagina, limit
   return { productos: productos.map(rules.serializarProducto), meta: metaPaginacion(total, { pagina, limite }) };
 }
 
+/** GET /productos/:id — un producto de la clínica (404 si no existe o es de otra). */
+async function obtener(tenantId, id) {
+  assertTenant(tenantId);
+  const producto = await prisma.producto.findFirst({ where: { id, clinicaId: tenantId } });
+  if (!producto) throw noEncontrado();
+  return rules.serializarProducto(producto);
+}
+
 async function crear(tenantId, datos) {
   assertTenant(tenantId);
   if (await existeNombre(tenantId, datos.nombre)) throw duplicado();
@@ -85,6 +93,28 @@ async function crear(tenantId, datos) {
     },
   });
   return rules.serializarProducto(producto);
+}
+
+/** PUT /productos/:id — reemplaza el producto (la descripción ausente queda en null). La imagen no se toca. */
+async function reemplazar(tenantId, id, datos) {
+  assertTenant(tenantId);
+  const actual = await prisma.producto.findFirst({ where: { id, clinicaId: tenantId }, select: { id: true } });
+  if (!actual) throw noEncontrado();
+  if (await existeNombre(tenantId, datos.nombre, id)) throw duplicado();
+
+  const { count } = await prisma.producto.updateMany({
+    where: { id, clinicaId: tenantId },
+    data: {
+      nombre: datos.nombre,
+      descripcion: textoONull(datos.descripcion),
+      precio: datos.precio,
+      stock: datos.stock,
+      categoria: datos.categoria,
+      activo: datos.activo,
+    },
+  });
+  if (count === 0) throw noEncontrado();
+  return obtener(tenantId, id);
 }
 
 /** PATCH /productos/:id — cambia solo los campos enviados. */
@@ -222,7 +252,9 @@ async function obtenerImagenPublica(clinicaId, id) {
 
 module.exports = {
   listar,
+  obtener,
   crear,
+  reemplazar,
   actualizar,
   eliminar,
   subirImagen,

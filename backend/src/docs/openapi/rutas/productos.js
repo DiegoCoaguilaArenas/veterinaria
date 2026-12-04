@@ -153,6 +153,68 @@ const paths = {
   },
 
   '/productos/{id}': {
+    get: {
+      tags: ['Productos'],
+      summary: 'Obtener un producto de mi clínica',
+      description: descripcionProtegida(
+        ROLES_LECTURA,
+        'Devuelve un producto de la clínica del usuario. Un producto de otra clínica o inexistente responde 404 (no se distingue).'
+      ),
+      operationId: 'obtenerProducto',
+      'x-roles': ROLES_LECTURA,
+      parameters: parametroId,
+      responses: {
+        200: respuestaExito('Producto de la clínica', ref('Producto'), { data: PRODUCTO, message: 'Producto obtenido' }),
+        400: idInvalido(),
+        401: refRespuesta('Unauthorized'),
+        403: prohibido(),
+        404: noEncontrado(),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+
+    put: {
+      tags: ['Productos'],
+      summary: 'Reemplazar un producto',
+      description: descripcionProtegida(
+        ROLES_ESCRITURA,
+        'Reemplaza el producto completo: `nombre`, `precio`, `stock`, `categoria` y `activo` son obligatorios; `descripcion` ausente o vacía ' +
+          'queda en null. La imagen se conserva. Para cambiar solo algunos campos usa PATCH. El nombre sigue siendo único por clínica ' +
+          '(409 `PRODUCTO_DUPLICADO`) y cambiar el precio no altera los pedidos ya hechos.'
+      ),
+      operationId: 'reemplazarProducto',
+      'x-roles': ROLES_ESCRITURA,
+      parameters: parametroId,
+      requestBody: cuerpoJson(ref('ProductoReemplazar'), {
+        completo: {
+          summary: 'Producto completo',
+          value: {
+            nombre: 'Collar antipulgas',
+            descripcion: 'Protección contra pulgas y garrapatas hasta por 8 meses.',
+            precio: 42.5,
+            stock: 20,
+            categoria: 'MEDICAMENTO_VENTA_LIBRE',
+            activo: true,
+          },
+        },
+      }),
+      responses: {
+        200: respuestaExito('Producto actualizado', ref('Producto'), {
+          data: { ...PRODUCTO, precio: 42.5, stock: 20 },
+          message: 'Producto actualizado',
+        }),
+        400: datosInvalidos([{ campo: 'stock', mensaje: 'Este campo es obligatorio' }]),
+        401: refRespuesta('Unauthorized'),
+        403: prohibido(),
+        404: noEncontrado(),
+        409: respuestaError(409, ['PRODUCTO_DUPLICADO'], 'Otro producto de la clínica ya usa ese nombre'),
+        413: refRespuesta('PayloadTooLarge'),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+
     patch: {
       tags: ['Productos'],
       summary: 'Modificar un producto (cambio parcial)',

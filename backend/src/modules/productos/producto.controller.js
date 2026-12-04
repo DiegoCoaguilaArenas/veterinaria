@@ -12,9 +12,19 @@ const listar = asyncHandler(async (req, res) => {
   return ok(res, productos, 'Productos obtenidos', meta);
 });
 
+const obtener = asyncHandler(async (req, res) => {
+  const data = await productoService.obtener(req.tenantId, req.validated.params.id);
+  return ok(res, data, 'Producto obtenido');
+});
+
 const crear = asyncHandler(async (req, res) => {
   const data = await productoService.crear(req.tenantId, req.validated.body);
   return created(res, data, 'Producto creado');
+});
+
+const reemplazar = asyncHandler(async (req, res) => {
+  const data = await productoService.reemplazar(req.tenantId, req.validated.params.id, req.validated.body);
+  return ok(res, data, 'Producto actualizado');
 });
 
 const actualizar = asyncHandler(async (req, res) => {
@@ -50,4 +60,4 @@ const obtenerImagenPublica = asyncHandler(async (req, res) => {
   return enviarImagen(res, archivo, 'producto');
 });
 
-module.exports = { listar, crear, actualizar, eliminar, subirImagen, eliminarImagen, listarPublicos, obtenerImagenPublica };
+module.exports = { listar, obtener, crear, reemplazar, actualizar, eliminar, subirImagen, eliminarImagen, listarPublicos, obtenerImagenPublica };
