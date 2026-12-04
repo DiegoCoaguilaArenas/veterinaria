@@ -1,5 +1,7 @@
 # Capturas de Postman — Sesión 5
 
+> **Estado:** las 13 capturas (`p01.png` a `p13.png`) ya están (2026-12-04). Lo de abajo sirve para repetirlas.
+
 El documento `docs/informe/Sesion05_Base_de_Datos_Prisma_Clinipet.docx` tiene un recuadro por cada captura que falta. Se guardan en esta carpeta como `p01.png` … `p13.png` (o se pegan en el chat y las guarda el asistente). Las de Prisma Studio (`studio-*.png`) ya están.
 
 ## Preparar

@@ -48,7 +48,8 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 | Sintaxis de `docker-compose.yml` y `render.yaml` | Verificable con un analizador YAML (y `docker compose config` en tu máquina) |
 | **Despliegue en Render y en Neon** (incluido `TRUST_PROXY=1` detrás del balanceador de Render) | **NO probado** |
 | **Ejecución de GitHub Actions** (`.github/workflows/ci.yml`) | **Ejecutado en GitHub** (desde el 2026-12-01), con los cinco trabajos en verde en la última ejecución con código |
-| Maquetación a 375 px de todas las pantallas, flujo de reserva completo del cliente y subida de logo en un navegador real | **NO probado** (en el navegador solo se revisaron el buscador, la bandeja de solicitudes, la nueva cita del personal, las 3 plantillas y la bandeja a 375 px) |
+| Horarios, recomendaciones, reserva del cliente y pestaña «Consejos» en el navegador | **Probado a mano en local** (`npm run dev`, 2026-11-27) |
+| Maquetación a 375 px de todas las pantallas y subida de logo en un navegador real | **NO probado** (a 375 px solo se revisaron algunas pantallas) |
 | Cabecera CSP en el sitio web (SPA), copias de seguridad automáticas, varias instancias de la API | No implementado / no probado |
 
 Si algo falla en tu primera ejecución, la sección [Solución de problemas](#6-solución-de-problemas) cubre los casos más probables.
@@ -558,19 +559,19 @@ Si todos los puntos pasan, el despliegue está verificado **por ti**: anota la f
 - **Carrera de migraciones.** `prisma migrate deploy` se ejecuta en el arranque de cada instancia: con varias réplicas arrancando a la vez podrían competir. Con una instancia (lo previsto) es aceptable; para escalar, mueve las migraciones a un paso previo (*pre-deploy command* en un plan de pago de Render, o un servicio de migración aparte en Compose).
 - **Plan gratuito de Render:** arranque en frío (~50 s), sueño a los ~15 min, WebSocket cortados al dormirse y base de datos gratuita que caduca (30 días): adecuado para demostrar, no para operar.
 - **Logos en la base de datos:** cada logo (hasta 1 MiB) ocupa espacio en PostgreSQL y viaja en el `pg_dump`. Es aceptable para un logo por clínica; si hiciera falta almacenar muchos archivos, habría que añadir un driver de almacenamiento de objetos (el contrato de `backend/src/storage` lo permite sin tocar los servicios).
-- **Lo no probado:** el despliegue en Render y Neon (incluido `TRUST_PROXY=1` detrás del balanceador de Render), la subida de un logo desde un navegador real, la maquetación a 375 px de todas las pantallas y el flujo de reserva completo del cliente en el navegador. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
+- **Lo no probado:** el despliegue en Render y Neon (incluido `TRUST_PROXY=1` detrás del balanceador de Render), la subida de un logo desde un navegador real y la maquetación a 375 px de todas las pantallas. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
 - **Sin CSP en la SPA, sin copias automáticas, sin recuperación de contraseña por correo.**
 
 ---
 
 ## 10. Integración continua (GitHub Actions)
 
-El flujo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull request` (una ejecución nueva de la misma rama cancela la anterior) con Node 22. **No usa secretos reales**: las claves que aparecen en el archivo son valores de prueba que solo existen durante la ejecución. **Este flujo ya se ejecutó en GitHub** (2026-12-01): dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker), a la primera. El badge de CI del README muestra el resultado de la última ejecución.
+El flujo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull request` (una ejecución nueva de la misma rama cancela la anterior) con Node 22. **No usa secretos reales**: las claves que aparecen en el archivo son valores de prueba que solo existen durante la ejecución. **Este flujo ya se ejecutó en GitHub** (2026-12-01): dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker), a la primera. Más adelante una ejecución falló por una carrera en un test del frontend (corregida el 2026-12-04) y las siguientes volvieron a salir en verde. El badge de CI del README muestra el resultado de la última ejecución.
 
 | Job | Qué hace |
 |---|---|
 | `backend` | `npm ci`, `prisma generate`, `prisma validate`, `npm run lint` y `npm run test:cov` (los umbrales de cobertura hacen fallar el job si bajan). Sin base de datos |
-| `backend-db` | Levanta un servicio `postgres:16` con la base `vetsaas_test` y ejecuta `npm run test:integration` con `DATABASE_URL_TEST` (la suite `tests/db`: 4 suites, 31 tests). **La suite vacía esa base**: aquí es la desechable del servicio de CI; nunca apuntes `DATABASE_URL_TEST` a una base con datos reales |
+| `backend-db` | Levanta un servicio `postgres:16` con la base `vetsaas_test` y ejecuta `npm run test:integration` con `DATABASE_URL_TEST` (la suite `tests/db`: 9 suites, 80 tests). **La suite vacía esa base**: aquí es la desechable del servicio de CI; nunca apuntes `DATABASE_URL_TEST` a una base con datos reales |
 | `backend-newman` | `npm run postman:build` y `npm run postman:test` (la colección de 628 requests con Newman sobre el servidor de prueba, más el chat) |
 | `frontend` | `npm ci`, `npm run lint`, `npm run test:run` y `npm run build` |
 | `docker-build` | `docker compose build` (solo **compila** las imágenes `api` y `web`, sin publicarlas ni ejecutarlas), con `JWT_SECRET` y `POSTGRES_*` de prueba |

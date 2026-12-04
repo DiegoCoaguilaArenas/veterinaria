@@ -167,3 +167,8 @@ Lo que los registros de las fases B y C dejaban como NO verificado o pendiente q
 - **Navegador:** el usuario probó a mano horarios, recomendaciones, reserva del cliente y la pestaña «Consejos» en su entorno local; resultado correcto.
 - **Documentación:** informe, READMEs y `CLAUDE.md` regenerados con las cifras finales (backend 68 suites / 8396 tests; el 8392 de los registros anteriores es previo a los 4 tests de `GET /`, la bienvenida de la API).
 - **Sigue sin verificarse:** Newman de 623 requests contra el compose y el despliegue en Render y Neon.
+
+### Actualización (2026-12-04)
+- La colección completa (hoy 628 requests) pasó contra el compose con PostgreSQL real: 3349 comprobaciones, 0 fallos.
+- Se hicieron 25 mutaciones en el backend de los módulos nuevos, todas detectadas (tabla en `backend/tests/README.md`, sección 6).
+- Sigue sin verificarse el despliegue en Render y Neon.

@@ -1,5 +1,7 @@
 # Capturas de Postman — Sesión 4
 
+> **Estado:** las 15 capturas (`p01.png` a `p15.png`) ya están (2026-12-03). Lo de abajo sirve para repetirlas.
+
 El documento `docs/informe/Sesion04_Diseno_API_REST_Clinipet.docx` tiene un recuadro por cada captura que falta. Guarda cada imagen en **esta carpeta** con el nombre indicado, en formato **PNG**, y regenera el documento: la imagen sustituye al recuadro.
 
 ## 1. Preparar

@@ -457,9 +457,8 @@ Honestas, para evitar presentar como verificado lo que no lo está.
 - **Subida del logo desde un navegador real**: solo se ha probado con `curl`, Newman y Jest (las imágenes de productos y de mascotas sí se subieron desde el navegador).
 - **Mutaciones manuales** sobre el **frontend** de los módulos de tienda, adopción, favoritos, horarios y recomendaciones, y sobre sus candados de concurrencia (en su backend se hicieron 25 el 2026-12-04, todas detectadas: ver [`backend/tests/README.md`](backend/tests/README.md)).
 - **Maquetación a 375 px** de todas las pantallas: se revisaron la bandeja de solicitudes, la tienda, la adopción, los favoritos y el menú.
-- **Flujo de reserva completo del cliente en el navegador** (los pasos del asistente de reserva se prueban con Vitest, no de punta a punta en un navegador real).
 
-**Verificado en el navegador (Docker, puerto 8080, y `npm run dev`):** buscador por necesidad, bandeja de solicitudes (aceptar), nueva cita del personal (paso 1), las 3 plantillas de ficha y la bandeja a 375 px; además, la tienda (pedido del cliente y confirmación del administrador), los favoritos, la adopción pública y la subida de imágenes de productos y de mascotas.
+**Verificado en el navegador (Docker, puerto 8080, y `npm run dev`):** buscador por necesidad, bandeja de solicitudes (aceptar), nueva cita del personal (paso 1), las 3 plantillas de ficha y la bandeja a 375 px; además, la tienda (pedido del cliente y confirmación del administrador), los favoritos, la adopción pública y la subida de imágenes de productos y de mascotas. El 2026-11-27, a mano en local (`npm run dev`): horarios, recomendaciones, reserva del cliente y pestaña «Consejos».
 
 **Límites conocidos del producto:**
 

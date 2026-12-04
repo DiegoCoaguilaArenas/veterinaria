@@ -2,6 +2,8 @@
 
 Este archivo es el canal de coordinación de las fases 1-A, 1-B y 1-C del frontend (ver `docs/PLAN_FRONTEND.md`, sección 6).
 
+> **Registro histórico (revisado el 2026-12-04).** Las notas de abajo son de la fase de construcción. Ya no aplican los fallos de `AppRouter.test.jsx` (la suite pasa), la tarjeta «Próximamente: el chat» (ya no existe) ni el mapa local de etiquetas de iconos. Siguen abiertas, como mejoras opcionales: umbrales de cobertura en `vite.config.js` y los avisos de sesión repetidos entre `AuthContext.jsx` y `utils/chat.js`. Las verificaciones en navegador marcadas abajo no se repasaron una por una.
+
 **Regla.** Cada agente es dueño solo de los archivos que le asigna el plan. Si necesita un cambio en un archivo compartido que NO es suyo (por ejemplo `router/AppRouter.jsx`, `components/ui/*`, `services/*`, `hooks/*`, `utils/*`, `context/*`, `layouts/*`, `tailwind.config.js`, `package.json`), **no lo edita**: lo anota aquí, bajo su sección, y la Fase 2 (integración) lo aplica.
 
 **Formato de cada nota.** Una viñeta por pedido, con: archivo afectado, cambio que se necesita, motivo y, si ayuda, el fragmento exacto. Cuando la Fase 2 lo resuelve, lo marca con `[hecho]`.
