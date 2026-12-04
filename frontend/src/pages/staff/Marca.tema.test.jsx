@@ -41,7 +41,8 @@ describe('Marca con el TenantProvider real', () => {
     );
 
     const campo = await screen.findByLabelText(/^Color primario/);
-    expect(variable('--color-primary')).toBe('15 118 110'); // marca guardada aplicada por el tenant
+    // El formulario y el tema cargan por separado: se espera a que el tenant aplique la marca guardada.
+    await waitFor(() => expect(variable('--color-primary')).toBe('15 118 110'));
 
     fireEvent.change(campo, { target: { value: '#1d4ed8' } });
     expect(variable('--color-primary')).toBe('15 118 110'); // el borrador no se aplica
