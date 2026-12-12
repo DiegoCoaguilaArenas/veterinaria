@@ -5,6 +5,7 @@ const prisma = require('../../config/prisma');
 const { logger } = require('../../config/logger');
 const AppError = require('../../utils/AppError');
 const { assertTenant } = require('../../utils/tenant');
+const { paginar, metaPaginacion } = require('../../utils/paginacion');
 const { obtenerAlmacen } = require('../../storage');
 const { ROLES } = require('../../constants/roles');
 const { ESTADO_CLINICA } = require('../../constants/estados');
@@ -418,6 +419,16 @@ async function actualizarEspecialidades(tenantId, etiquetas) {
 
 // --- SUPER_ADMIN ----------------------------------------------------------------------------
 
+/** GET /public/clinicas — clínicas ACTIVAS, paginadas y por nombre (para el inicio y el directorio). */
+async function listarPublicas({ pagina, limite }) {
+  const where = { estado: ESTADO_CLINICA.ACTIVA };
+  const [total, clinicas] = await Promise.all([
+    prisma.clinica.count({ where }),
+    prisma.clinica.findMany({ where, select: SELECT_PUBLICA, orderBy: [{ nombre: 'asc' }, { id: 'asc' }], ...paginar({ pagina, limite }) }),
+  ]);
+  return { clinicas: clinicas.map(serializeClinicaPublica), meta: metaPaginacion(total, { pagina, limite }) };
+}
+
 /** Todas las clínicas (sin paginación), por nombre; opcionalmente filtradas por estado. */
 async function listar({ estado }) {
   const clinicas = await prisma.clinica.findMany({
@@ -500,6 +511,7 @@ module.exports = {
   serializeClinicaPublica,
   serializeClinicaCercana,
   obtenerPorSlug,
+  listarPublicas,
   listarVeterinarios,
   obtenerLogo,
   buscarCercanas,

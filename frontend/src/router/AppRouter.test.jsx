@@ -83,7 +83,10 @@ const titulo = (nombre) => screen.findByRole('heading', { level: 1, name: nombre
 
 describe('AppRouter: todas las rutas del plan son navegables', () => {
   it.each([
-    ['/', null, 'Buscar clínicas'],
+    ['/', null, 'El mejor cuidado para quien más te quiere.'],
+    ['/clinicas', null, 'Buscar clínicas'],
+    ['/consejos', null, 'Consejos para su día a día'],
+    ['/tienda', null, 'Tienda de productos'],
     ['/403', null, 'Acceso no autorizado'],
     ['/ruta-que-no-existe', null, 'Página no encontrada'],
     ['/login', null, 'Iniciar sesión'],
@@ -95,6 +98,7 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     ['/adopcion', null, 'Adopta una mascota'],
     ['/adopcion/a1', null, 'Rocky'],
     ['/c/patitas-felices/reservar', 'CLIENTE', 'Reservar cita'],
+    ['/cuenta', 'CLIENTE', 'Hola, Usuario'],
     ['/cuenta/citas', 'CLIENTE', 'Mis citas'],
     ['/cuenta/pedidos', 'CLIENTE', 'Mis pedidos'],
     ['/cuenta/adopciones', 'CLIENTE', 'Mis solicitudes de adopción'],
@@ -298,15 +302,15 @@ describe('layouts', () => {
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/panel/password');
   });
 
-  it('la ficha de una clínica pinta la cabecera de marca con el nombre de la clínica', async () => {
+  it('la ficha de una clínica (plantilla Consultorio) usa la cabecera de la plataforma y titula con el nombre de la clínica', async () => {
     renderConProviders(<AppRouter />, { ruta: '/c/patitas-felices' });
-    // El nombre aparece en la cabecera de marca y en el título de la ficha.
-    expect((await screen.findAllByText('Veterinaria Patitas Felices')).length).toBeGreaterThanOrEqual(2);
+    expect(await titulo('Veterinaria Patitas Felices')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Secciones' })).toBeInTheDocument();
     expect(obtenerClinicaPorSlug).toHaveBeenCalledWith('patitas-felices', expect.anything());
   });
 
   it('los layouts incluyen el enlace "Saltar al contenido" y un <main id="contenido">', async () => {
-    renderConProviders(<AppRouter />, { ruta: '/' });
+    renderConProviders(<AppRouter />, { ruta: '/clinicas' });
     await titulo('Buscar clínicas');
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido');

@@ -15,7 +15,7 @@ const { UMBRAL_STOCK_BAJO } = require('../../../modules/productos/producto.rules
 const { LIMITE_MAXIMO } = require('../../../utils/paginacion');
 const { respuestaError } = require('../errores');
 const { ref, refParametro, refRespuesta, respuestaExito, cuerpoJson, descripcionProtegida } = require('../utils');
-const { PRODUCTO, PRODUCTO_SIN_IMAGEN, aPublico, META } = require('../ejemplosTienda');
+const { PRODUCTO, PRODUCTO_SIN_IMAGEN, CLINICA_DE_PEDIDO, aPublico, META } = require('../ejemplosTienda');
 
 const { ADMIN_CLINICA, VETERINARIO } = ROLES;
 const ROLES_LECTURA = [ADMIN_CLINICA, VETERINARIO];
@@ -70,6 +70,66 @@ const parametroId = [refParametro('ProductoId')];
 const consultaPaginada = [refParametro('PaginaQuery'), refParametro('LimiteQuery')];
 
 const paths = {
+  '/public/productos': {
+    get: {
+      tags: ['Catálogo público'],
+      summary: 'Listar la tienda de todas las clínicas',
+      description:
+        'Productos **activos** de **todas las clínicas activas**, paginados y con los más recientes primero. Cada producto trae la ' +
+        '`clinica` que lo vende. Alimenta la tienda general y el inicio. Un producto con `stock` 0 sigue apareciendo (agotado).\n\n' +
+        '- `q` (nombre o descripción), `categoria`, `pagina` y `limite` (1 a ' + LIMITE_MAXIMO + ', 12 por defecto).\n' +
+        '- `imagenUrl` es la ruta de `GET /public/clinicas/{clinicaId}/productos/{id}/imagen` (o `null`).\n\n' +
+        '**Acceso:** público (no requiere token).',
+      operationId: 'listarProductosGenerales',
+      security: [],
+      parameters: [refParametro('ProductoTextoQuery'), refParametro('ProductoCategoriaQuery'), ...consultaPaginada],
+      responses: {
+        200: respuestaExito(
+          'Página de productos activos de las clínicas activas',
+          { type: 'array', items: ref('ProductoGeneral') },
+          {
+            data: [aPublico(PRODUCTO), aPublico(PRODUCTO_SIN_IMAGEN)].map((p) => ({ ...p, clinica: CLINICA_DE_PEDIDO })),
+            message: 'Productos de las clínicas',
+            meta: META,
+          },
+          { meta: ref('MetaPaginacion') }
+        ),
+        400: respuestaError(400, ['VALIDATION_ERROR'], 'Un parámetro de la query no es válido', {
+          VALIDATION_ERROR: { details: [{ campo: 'limite', mensaje: `Debe ser menor o igual a ${LIMITE_MAXIMO}` }] },
+        }),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+  },
+
+  '/public/productos/{id}': {
+    get: {
+      tags: ['Catálogo público'],
+      summary: 'Obtener un producto de la tienda general',
+      description:
+        'Detalle de un producto **activo** de una clínica **activa**, con la `clinica` que lo vende. Un producto inexistente, ' +
+        'oculto o de una clínica suspendida responde 404 `PRODUCTO_NO_ENCONTRADO` (no se distingue).\n\n' +
+        '**Acceso:** público (no requiere token).',
+      operationId: 'obtenerProductoPublico',
+      security: [],
+      parameters: parametroId,
+      responses: {
+        200: respuestaExito(
+          'Producto con su clínica',
+          ref('ProductoGeneral'),
+          { data: { ...aPublico(PRODUCTO), clinica: CLINICA_DE_PEDIDO }, message: 'Producto obtenido' }
+        ),
+        400: idInvalido(),
+        404: respuestaError(404, ['PRODUCTO_NO_ENCONTRADO'], 'El producto no existe, está oculto o es de una clínica suspendida', {
+          PRODUCTO_NO_ENCONTRADO: { message: 'El producto no existe o no está disponible' },
+        }),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+  },
+
   '/productos': {
     get: {
       tags: ['Productos'],

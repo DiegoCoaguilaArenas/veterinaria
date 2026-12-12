@@ -87,5 +87,12 @@ publicRouter.get(
 );
 publicRouter.get('/:id/imagen', validate({ params: imagenPublicaParamsSchema }), controller.obtenerImagenPublica);
 
+
+// --- Rutas públicas generales: /api/public/productos (tienda de todas las clínicas activas) ---
+const generalRouter = Router();
+generalRouter.get('/', validate({ query: listarProductosPublicosQuerySchema }), controller.listarGeneralesPublicos);
+generalRouter.get('/:id', validate({ params: idParamsSchema }), controller.obtenerPublico);
+
 module.exports = router;
 module.exports.publicRouter = publicRouter;
+module.exports.generalRouter = generalRouter;

@@ -43,3 +43,13 @@ export const eliminarImagenProducto = (id) => api.delete(`/productos/${id}/image
  */
 export const listarProductosPublicos = (clinicaId, params = {}, config = {}) =>
   api.get(`/public/clinicas/${clinicaId}/productos`, { ...config, params }).then(unwrapConMeta);
+
+/**
+ * Tienda general: productos activos de TODAS las clínicas activas, los más recientes primero. params: { q, categoria, pagina, limite }.
+ * Cada producto trae la `clinica` que lo vende: { id, nombre, slug }. Devuelve `{ data: ProductoGeneral[], meta }`.
+ */
+export const listarProductosGenerales = (params = {}, config = {}) =>
+  api.get('/public/productos', { ...config, params }).then(unwrapConMeta);
+
+/** Detalle público de un producto activo de una clínica activa (con su clínica). 404 PRODUCTO_NO_ENCONTRADO si no está a la venta. */
+export const obtenerProductoPublico = (id, config = {}) => api.get(`/public/productos/${id}`, config).then(unwrap);

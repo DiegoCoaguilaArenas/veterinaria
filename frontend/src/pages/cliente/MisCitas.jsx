@@ -170,7 +170,7 @@ export default function MisCitas() {
             }
             accion={
               esProximas ? (
-                <Link to="/" className={claseBoton()}>
+                <Link to="/clinicas" className={claseBoton()}>
                   Reservar una cita
                 </Link>
               ) : null

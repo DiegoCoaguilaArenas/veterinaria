@@ -26,6 +26,13 @@ export const actualizarRecomendacion = (id, cambios) => api.patch(`/recomendacio
 /** 204. 403 RECOMENDACION_AJENA si no es suya (y no eres admin); 404 si no existe o es de otra clínica. */
 export const eliminarRecomendacion = (id) => api.delete(`/recomendaciones/${id}`).then(unwrap);
 
+/**
+ * Público (sin token): consejos ACTIVOS de TODAS las clínicas activas, los más recientes primero. params: { especie, categoria, pagina, limite }.
+ * Cada uno trae la `clinica` que lo publicó: { id, nombre, slug } (nunca el autor). Devuelve `{ data, meta }`.
+ */
+export const listarRecomendacionesGenerales = (params = {}, config = {}) =>
+  api.get('/public/recomendaciones', { ...config, params }).then(unwrapConMeta);
+
 /** Público (sin token): recomendaciones ACTIVAS de una clínica activa. params: { especie, categoria, pagina, limite }. */
 export const listarRecomendacionesPublicas = (clinicaId, params = {}, config = {}) =>
   api.get(`/public/clinicas/${clinicaId}/recomendaciones`, { ...config, params }).then(unwrapConMeta);

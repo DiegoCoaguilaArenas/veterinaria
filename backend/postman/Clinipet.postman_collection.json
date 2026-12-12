@@ -609,14 +609,14 @@
                   "pm.test(\"El estado HTTP es 200\", function () {",
                   "  pm.expect(pm.response.code).to.equal(200);",
                   "});",
-                  "pm.test(\"Es un OpenAPI 3.0.3 con 70 rutas y las 96 operaciones documentadas\", function () {",
+                  "pm.test(\"Es un OpenAPI 3.0.3 con 74 rutas y las 100 operaciones documentadas\", function () {",
                   "  pm.expect(json.openapi).to.equal(\"3.0.3\");",
-                  "  pm.expect(Object.keys(json.paths)).to.have.lengthOf(70);",
+                  "  pm.expect(Object.keys(json.paths)).to.have.lengthOf(74);",
                   "  const metodos = [\"get\", \"post\", \"put\", \"patch\", \"delete\"];",
                   "  const operaciones = Object.keys(json.paths).reduce(function (n, ruta) {",
                   "    return n + metodos.filter(function (m) { return json.paths[ruta][m]; }).length;",
                   "  }, 0);",
-                  "  pm.expect(operaciones).to.equal(96);",
+                  "  pm.expect(operaciones).to.equal(100);",
                   "});"
                 ]
               }
@@ -4467,7 +4467,7 @@
           }
         },
         {
-          "name": "05.4 Catálogo público con un id que no es UUID (público) → 400",
+          "name": "05.4 Listar las clínicas activas (inicio y directorio) (público) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -4476,7 +4476,230 @@
                 "exec": [
                   "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 05.4 Catálogo público con un id que no es UUID (público) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 05.4 Listar las clínicas activas (inicio y directorio) (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();",
+                  "pm.test(\"El estado HTTP es 200\", function () {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Trae las clínicas activas con la vista pública (sin estado ni coordenadas)\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\").that.is.not.empty;",
+                  "  json.data.forEach(function (c) { pm.expect(c).to.have.property(\"slug\"); pm.expect(c).to.not.have.property(\"estado\"); pm.expect(c).to.not.have.property(\"latitud\"); });",
+                  "  pm.expect(json.meta.total).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/clinicas?limite=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "clinicas"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.5 Listar los consejos de todas las clínicas (público) → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
+                  "if (faltan.length > 0) {",
+                  "  console.warn(\"SALTADO 05.5 Listar los consejos de todas las clínicas (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();",
+                  "pm.test(\"El estado HTTP es 200\", function () {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Cada consejo trae su clínica y nunca el autor\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "  json.data.forEach(function (r) { pm.expect(r.clinica).to.have.property(\"slug\"); pm.expect(r).to.not.have.property(\"autorId\"); pm.expect(r).to.not.have.property(\"autor\"); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/recomendaciones?limite=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "recomendaciones"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.6 Listar los productos de todas las clínicas (público) → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
+                  "if (faltan.length > 0) {",
+                  "  console.warn(\"SALTADO 05.6 Listar los productos de todas las clínicas (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();",
+                  "pm.test(\"El estado HTTP es 200\", function () {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Cada producto trae su clínica y no expone datos internos\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "  json.data.forEach(function (p) { pm.expect(p.clinica).to.have.property(\"slug\"); pm.expect(p).to.not.have.property(\"imagenClave\"); pm.expect(p).to.not.have.property(\"activo\"); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/productos?limite=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.7 Detalle público de un producto que no existe (público) → 404",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
+                  "if (faltan.length > 0) {",
+                  "  console.warn(\"SALTADO 05.7 Detalle público de un producto que no existe (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();",
+                  "pm.test(\"El estado HTTP es 404\", function () {",
+                  "  pm.expect(pm.response.code).to.equal(404);",
+                  "});",
+                  "pm.test(\"El código de error es PRODUCTO_NO_ENCONTRADO\", function () {",
+                  "  pm.expect(json.error && json.error.code, 'error.code de la respuesta').to.equal(\"PRODUCTO_NO_ENCONTRADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/productos/{{uuidInexistente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "productos",
+                "{{uuidInexistente}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.8 Catálogo público con un id que no es UUID (público) → 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
+                  "if (faltan.length > 0) {",
+                  "  console.warn(\"SALTADO 05.8 Catálogo público con un id que no es UUID (público) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28449,7 +28672,60 @@
           }
         },
         {
-          "name": "18.27 Descargar la imagen del producto sin token (público) → 200",
+          "name": "18.27 Ver el detalle público del producto A con su clínica (público) → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const faltan = [\"baseUrl\",\"productoTiendaId\",\"clinicaPatitasId\"].filter(function (v) { return !pm.variables.get(v); });",
+                  "if (faltan.length > 0) {",
+                  "  console.warn(\"SALTADO 18.27 Ver el detalle público del producto A con su clínica (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();",
+                  "pm.test(\"El estado HTTP es 200\", function () {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Devuelve el producto con la clínica que lo vende\", function () {",
+                  "  pm.expect(json.data.clinica.id).to.equal(pm.variables.get(\"clinicaPatitasId\"));",
+                  "  pm.expect(json.data).to.not.have.property(\"activo\");",
+                  "  pm.expect(json.data).to.not.have.property(\"imagenClave\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/productos/{{productoTiendaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "productos",
+                "{{productoTiendaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "18.28 Descargar la imagen del producto sin token (público) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -28458,7 +28734,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"clinicaPatitasId\",\"productoTiendaId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.27 Descargar la imagen del producto sin token (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.28 Descargar la imagen del producto sin token (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28512,7 +28788,7 @@
           }
         },
         {
-          "name": "18.28 Pedir la imagen con el id de producto de otra clínica (público) → 404",
+          "name": "18.29 Pedir la imagen con el id de producto de otra clínica (público) → 404",
           "event": [
             {
               "listen": "prerequest",
@@ -28521,7 +28797,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"clinicaWasiId\",\"productoTiendaId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.28 Pedir la imagen con el id de producto de otra clínica (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.29 Pedir la imagen con el id de producto de otra clínica (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28566,7 +28842,7 @@
           }
         },
         {
-          "name": "18.29 Pedir la tienda de una clínica que no existe (público) → 404",
+          "name": "18.30 Pedir la tienda de una clínica que no existe (público) → 404",
           "event": [
             {
               "listen": "prerequest",
@@ -28575,7 +28851,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.29 Pedir la tienda de una clínica que no existe (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.30 Pedir la tienda de una clínica que no existe (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28618,7 +28894,7 @@
           }
         },
         {
-          "name": "18.30 Hacer un pedido sin iniciar sesión (público) → 401",
+          "name": "18.31 Hacer un pedido sin iniciar sesión (público) → 401",
           "event": [
             {
               "listen": "prerequest",
@@ -28627,7 +28903,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.30 Hacer un pedido sin iniciar sesión (público) → 401: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.31 Hacer un pedido sin iniciar sesión (público) → 401: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28682,7 +28958,7 @@
           }
         },
         {
-          "name": "18.31 El administrador intenta hacer un pedido (solo el cliente pide) (adminPatitas) → 403",
+          "name": "18.32 El administrador intenta hacer un pedido (solo el cliente pide) (adminPatitas) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -28691,7 +28967,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.31 El administrador intenta hacer un pedido (solo el cliente pide) (adminPatitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.32 El administrador intenta hacer un pedido (solo el cliente pide) (adminPatitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28753,7 +29029,7 @@
           }
         },
         {
-          "name": "18.32 Hacer el pedido A: 3 del producto A y 2 del producto B (cliente) → 201",
+          "name": "18.33 Hacer el pedido A: 3 del producto A y 2 del producto B (cliente) → 201",
           "event": [
             {
               "listen": "prerequest",
@@ -28762,7 +29038,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"productoTienda2Id\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.32 Hacer el pedido A: 3 del producto A y 2 del producto B (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.33 Hacer el pedido A: 3 del producto A y 2 del producto B (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28835,7 +29111,7 @@
           }
         },
         {
-          "name": "18.33 Pedir más unidades de las que hay en stock (cliente) → 409",
+          "name": "18.34 Pedir más unidades de las que hay en stock (cliente) → 409",
           "event": [
             {
               "listen": "prerequest",
@@ -28844,7 +29120,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTienda2Id\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.33 Pedir más unidades de las que hay en stock (cliente) → 409: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.34 Pedir más unidades de las que hay en stock (cliente) → 409: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28910,7 +29186,7 @@
           }
         },
         {
-          "name": "18.34 Intentar fijar el precio desde el cliente (cliente) → 400",
+          "name": "18.35 Intentar fijar el precio desde el cliente (cliente) → 400",
           "event": [
             {
               "listen": "prerequest",
@@ -28919,7 +29195,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.34 Intentar fijar el precio desde el cliente (cliente) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.35 Intentar fijar el precio desde el cliente (cliente) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -28981,7 +29257,7 @@
           }
         },
         {
-          "name": "18.35 Crear un producto en OTRA clínica (Wasi) para probar el pedido mixto (adminWasi) → 201",
+          "name": "18.36 Crear un producto en OTRA clínica (Wasi) para probar el pedido mixto (adminWasi) → 201",
           "event": [
             {
               "listen": "prerequest",
@@ -28990,7 +29266,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"runId\",\"tokenAdminWasi\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.35 Crear un producto en OTRA clínica (Wasi) para probar el pedido mixto (adminWasi) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.36 Crear un producto en OTRA clínica (Wasi) para probar el pedido mixto (adminWasi) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29054,7 +29330,7 @@
           }
         },
         {
-          "name": "18.36 Pedido con productos de dos clínicas (cliente) → 422",
+          "name": "18.37 Pedido con productos de dos clínicas (cliente) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -29063,7 +29339,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"productoWasiTiendaId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.36 Pedido con productos de dos clínicas (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.37 Pedido con productos de dos clínicas (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29125,7 +29401,7 @@
           }
         },
         {
-          "name": "18.37 Pedido con un producto que no existe (cliente) → 422",
+          "name": "18.38 Pedido con un producto que no existe (cliente) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -29134,7 +29410,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.37 Pedido con un producto que no existe (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.38 Pedido con un producto que no existe (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29196,7 +29472,7 @@
           }
         },
         {
-          "name": "18.38 Un pedido PENDIENTE no descuenta stock (adminPatitas) → 200",
+          "name": "18.39 Un pedido PENDIENTE no descuenta stock (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29205,7 +29481,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"runId\",\"tokenAdminPatitas\",\"productoTiendaId\",\"productoTienda2Id\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.38 Un pedido PENDIENTE no descuenta stock (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.39 Un pedido PENDIENTE no descuenta stock (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29265,7 +29541,7 @@
           }
         },
         {
-          "name": "18.39 El cliente ve sus pedidos (sin datos de contacto) (cliente) → 200",
+          "name": "18.40 El cliente ve sus pedidos (sin datos de contacto) (cliente) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29274,7 +29550,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenCliente\",\"pedidoAId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.39 El cliente ve sus pedidos (sin datos de contacto) (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.40 El cliente ve sus pedidos (sin datos de contacto) (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29324,7 +29600,7 @@
           }
         },
         {
-          "name": "18.40 El administrador ve los pedidos de su clínica con el contacto del cliente (adminPatitas) → 200",
+          "name": "18.41 El administrador ve los pedidos de su clínica con el contacto del cliente (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29333,7 +29609,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenAdminPatitas\",\"pedidoAId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.40 El administrador ve los pedidos de su clínica con el contacto del cliente (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.41 El administrador ve los pedidos de su clínica con el contacto del cliente (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29390,7 +29666,7 @@
           }
         },
         {
-          "name": "18.41 El veterinario consulta los pedidos (solo lectura) (vet1Patitas) → 200",
+          "name": "18.42 El veterinario consulta los pedidos (solo lectura) (vet1Patitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29399,7 +29675,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenVet1Patitas\",\"pedidoAId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.41 El veterinario consulta los pedidos (solo lectura) (vet1Patitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.42 El veterinario consulta los pedidos (solo lectura) (vet1Patitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29446,7 +29722,7 @@
           }
         },
         {
-          "name": "18.42 Contadores de la insignia de pedidos (adminPatitas) → 200",
+          "name": "18.43 Contadores de la insignia de pedidos (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29455,7 +29731,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.42 Contadores de la insignia de pedidos (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.43 Contadores de la insignia de pedidos (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29504,7 +29780,7 @@
           }
         },
         {
-          "name": "18.43 El veterinario no tiene la insignia de pedidos (vet1Patitas) → 403",
+          "name": "18.44 El veterinario no tiene la insignia de pedidos (vet1Patitas) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -29513,7 +29789,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"tokenVet1Patitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.43 El veterinario no tiene la insignia de pedidos (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.44 El veterinario no tiene la insignia de pedidos (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29561,7 +29837,7 @@
           }
         },
         {
-          "name": "18.44 Otra clínica pide el pedido A (adminWasi) → 404",
+          "name": "18.45 Otra clínica pide el pedido A (adminWasi) → 404",
           "event": [
             {
               "listen": "prerequest",
@@ -29570,7 +29846,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminWasi\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.44 Otra clínica pide el pedido A (adminWasi) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.45 Otra clínica pide el pedido A (adminWasi) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29618,7 +29894,7 @@
           }
         },
         {
-          "name": "18.45 Marcar el pedido A como leído (adminPatitas) → 200",
+          "name": "18.46 Marcar el pedido A como leído (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29627,7 +29903,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.45 Marcar el pedido A como leído (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.46 Marcar el pedido A como leído (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29676,7 +29952,7 @@
           }
         },
         {
-          "name": "18.46 El veterinario intenta marcar el pedido como leído (vet1Patitas) → 403",
+          "name": "18.47 El veterinario intenta marcar el pedido como leído (vet1Patitas) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -29685,7 +29961,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenVet1Patitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.46 El veterinario intenta marcar el pedido como leído (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.47 El veterinario intenta marcar el pedido como leído (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29734,7 +30010,7 @@
           }
         },
         {
-          "name": "18.47 El veterinario intenta confirmar el pedido (vet1Patitas) → 403",
+          "name": "18.48 El veterinario intenta confirmar el pedido (vet1Patitas) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -29743,7 +30019,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenVet1Patitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.47 El veterinario intenta confirmar el pedido (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.48 El veterinario intenta confirmar el pedido (vet1Patitas) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29807,7 +30083,7 @@
           }
         },
         {
-          "name": "18.48 El cliente intenta confirmar su propio pedido (cliente) → 403",
+          "name": "18.49 El cliente intenta confirmar su propio pedido (cliente) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -29816,7 +30092,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.48 El cliente intenta confirmar su propio pedido (cliente) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.49 El cliente intenta confirmar su propio pedido (cliente) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29880,7 +30156,7 @@
           }
         },
         {
-          "name": "18.49 Rechazar sin motivo (adminPatitas) → 400",
+          "name": "18.50 Rechazar sin motivo (adminPatitas) → 400",
           "event": [
             {
               "listen": "prerequest",
@@ -29889,7 +30165,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.49 Rechazar sin motivo (adminPatitas) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.50 Rechazar sin motivo (adminPatitas) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -29959,7 +30235,7 @@
           }
         },
         {
-          "name": "18.50 Confirmar el pedido A (descuenta el stock) (adminPatitas) → 200",
+          "name": "18.51 Confirmar el pedido A (descuenta el stock) (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -29968,7 +30244,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.50 Confirmar el pedido A (descuenta el stock) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.51 Confirmar el pedido A (descuenta el stock) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30036,7 +30312,7 @@
           }
         },
         {
-          "name": "18.51 El stock bajó con la confirmación (adminPatitas) → 200",
+          "name": "18.52 El stock bajó con la confirmación (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30045,7 +30321,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"runId\",\"tokenAdminPatitas\",\"productoTiendaId\",\"productoTienda2Id\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.51 El stock bajó con la confirmación (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.52 El stock bajó con la confirmación (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30105,7 +30381,7 @@
           }
         },
         {
-          "name": "18.52 Confirmar otra vez el mismo pedido (adminPatitas) → 422",
+          "name": "18.53 Confirmar otra vez el mismo pedido (adminPatitas) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -30114,7 +30390,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.52 Confirmar otra vez el mismo pedido (adminPatitas) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.53 Confirmar otra vez el mismo pedido (adminPatitas) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30178,7 +30454,7 @@
           }
         },
         {
-          "name": "18.53 El cliente intenta cancelar un pedido ya confirmado (cliente) → 403",
+          "name": "18.54 El cliente intenta cancelar un pedido ya confirmado (cliente) → 403",
           "event": [
             {
               "listen": "prerequest",
@@ -30187,7 +30463,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.53 El cliente intenta cancelar un pedido ya confirmado (cliente) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.54 El cliente intenta cancelar un pedido ya confirmado (cliente) → 403: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30251,7 +30527,7 @@
           }
         },
         {
-          "name": "18.54 Cancelar un pedido confirmado sin motivo (adminPatitas) → 400",
+          "name": "18.55 Cancelar un pedido confirmado sin motivo (adminPatitas) → 400",
           "event": [
             {
               "listen": "prerequest",
@@ -30260,7 +30536,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.54 Cancelar un pedido confirmado sin motivo (adminPatitas) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.55 Cancelar un pedido confirmado sin motivo (adminPatitas) → 400: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30330,7 +30606,7 @@
           }
         },
         {
-          "name": "18.55 Cancelar el pedido confirmado con motivo (devuelve el stock) (adminPatitas) → 200",
+          "name": "18.56 Cancelar el pedido confirmado con motivo (devuelve el stock) (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30339,7 +30615,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoAId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.55 Cancelar el pedido confirmado con motivo (devuelve el stock) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.56 Cancelar el pedido confirmado con motivo (devuelve el stock) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30406,7 +30682,7 @@
           }
         },
         {
-          "name": "18.56 El stock volvió a su valor inicial (adminPatitas) → 200",
+          "name": "18.57 El stock volvió a su valor inicial (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30415,7 +30691,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"runId\",\"tokenAdminPatitas\",\"productoTiendaId\",\"productoTienda2Id\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.56 El stock volvió a su valor inicial (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.57 El stock volvió a su valor inicial (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30475,7 +30751,7 @@
           }
         },
         {
-          "name": "18.57 Hacer el pedido B (1 del producto A) (cliente) → 201",
+          "name": "18.58 Hacer el pedido B (1 del producto A) (cliente) → 201",
           "event": [
             {
               "listen": "prerequest",
@@ -30484,7 +30760,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.57 Hacer el pedido B (1 del producto A) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.58 Hacer el pedido B (1 del producto A) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30551,7 +30827,7 @@
           }
         },
         {
-          "name": "18.58 Confirmar el pedido B (adminPatitas) → 200",
+          "name": "18.59 Confirmar el pedido B (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30560,7 +30836,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoBId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.58 Confirmar el pedido B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.59 Confirmar el pedido B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30624,7 +30900,7 @@
           }
         },
         {
-          "name": "18.59 Dejar el pedido B listo para recoger (adminPatitas) → 200",
+          "name": "18.60 Dejar el pedido B listo para recoger (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30633,7 +30909,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoBId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.59 Dejar el pedido B listo para recoger (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.60 Dejar el pedido B listo para recoger (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30697,7 +30973,7 @@
           }
         },
         {
-          "name": "18.60 Entregar el pedido B (adminPatitas) → 200",
+          "name": "18.61 Entregar el pedido B (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30706,7 +30982,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoBId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.60 Entregar el pedido B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.61 Entregar el pedido B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30770,7 +31046,7 @@
           }
         },
         {
-          "name": "18.61 Cancelar un pedido ya entregado (adminPatitas) → 422",
+          "name": "18.62 Cancelar un pedido ya entregado (adminPatitas) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -30779,7 +31055,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoBId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.61 Cancelar un pedido ya entregado (adminPatitas) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.62 Cancelar un pedido ya entregado (adminPatitas) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30843,7 +31119,7 @@
           }
         },
         {
-          "name": "18.62 Hacer el pedido C (1 del producto B) (cliente) → 201",
+          "name": "18.63 Hacer el pedido C (1 del producto B) (cliente) → 201",
           "event": [
             {
               "listen": "prerequest",
@@ -30852,7 +31128,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTienda2Id\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.62 Hacer el pedido C (1 del producto B) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.63 Hacer el pedido C (1 del producto B) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30919,7 +31195,7 @@
           }
         },
         {
-          "name": "18.63 El cliente cancela su pedido pendiente (cliente) → 200",
+          "name": "18.64 El cliente cancela su pedido pendiente (cliente) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -30928,7 +31204,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoCId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.63 El cliente cancela su pedido pendiente (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.64 El cliente cancela su pedido pendiente (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -30992,7 +31268,7 @@
           }
         },
         {
-          "name": "18.64 Cancelar otra vez el pedido ya cancelado (cliente) → 422",
+          "name": "18.65 Cancelar otra vez el pedido ya cancelado (cliente) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -31001,7 +31277,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoCId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.64 Cancelar otra vez el pedido ya cancelado (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.65 Cancelar otra vez el pedido ya cancelado (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31065,7 +31341,7 @@
           }
         },
         {
-          "name": "18.65 Otro usuario intenta cancelar el pedido (el cliente de la pasada no es su dueño) (clienteNuevo) → 404",
+          "name": "18.66 Otro usuario intenta cancelar el pedido (el cliente de la pasada no es su dueño) (clienteNuevo) → 404",
           "event": [
             {
               "listen": "prerequest",
@@ -31074,7 +31350,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoCId\",\"tokenClienteNuevo\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.65 Otro usuario intenta cancelar el pedido (el cliente de la pasada no es su dueño) (clienteNuevo) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.66 Otro usuario intenta cancelar el pedido (el cliente de la pasada no es su dueño) (clienteNuevo) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31138,7 +31414,7 @@
           }
         },
         {
-          "name": "18.66 Hacer el pedido D (1 del producto A) (cliente) → 201",
+          "name": "18.67 Hacer el pedido D (1 del producto A) (cliente) → 201",
           "event": [
             {
               "listen": "prerequest",
@@ -31147,7 +31423,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.66 Hacer el pedido D (1 del producto A) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.67 Hacer el pedido D (1 del producto A) (cliente) → 201: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31214,7 +31490,7 @@
           }
         },
         {
-          "name": "18.67 Rechazar el pedido D con motivo (adminPatitas) → 200",
+          "name": "18.68 Rechazar el pedido D con motivo (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31223,7 +31499,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoDId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.67 Rechazar el pedido D con motivo (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.68 Rechazar el pedido D con motivo (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31290,7 +31566,7 @@
           }
         },
         {
-          "name": "18.68 El cliente ve el motivo del rechazo (cliente) → 200",
+          "name": "18.69 El cliente ve el motivo del rechazo (cliente) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31299,7 +31575,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"pedidoDId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.68 El cliente ve el motivo del rechazo (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.69 El cliente ve el motivo del rechazo (cliente) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31349,7 +31625,7 @@
           }
         },
         {
-          "name": "18.69 Reemplazar el producto A completo (PUT) (adminPatitas) → 200",
+          "name": "18.70 Reemplazar el producto A completo (PUT) (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31358,7 +31634,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"runId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.69 Reemplazar el producto A completo (PUT) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.70 Reemplazar el producto A completo (PUT) (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31423,7 +31699,7 @@
           }
         },
         {
-          "name": "18.70 Quitar la imagen del producto A (adminPatitas) → 200",
+          "name": "18.71 Quitar la imagen del producto A (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31432,7 +31708,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.70 Quitar la imagen del producto A (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.71 Quitar la imagen del producto A (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31481,7 +31757,7 @@
           }
         },
         {
-          "name": "18.71 Pedir la imagen que ya no existe (público) → 404",
+          "name": "18.72 Pedir la imagen que ya no existe (público) → 404",
           "event": [
             {
               "listen": "prerequest",
@@ -31490,7 +31766,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"clinicaPatitasId\",\"productoTiendaId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.71 Pedir la imagen que ya no existe (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.72 Pedir la imagen que ya no existe (público) → 404: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31535,7 +31811,7 @@
           }
         },
         {
-          "name": "18.72 Eliminar el producto A (tiene pedidos: no se puede) (adminPatitas) → 409",
+          "name": "18.73 Eliminar el producto A (tiene pedidos: no se puede) (adminPatitas) → 409",
           "event": [
             {
               "listen": "prerequest",
@@ -31544,7 +31820,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.72 Eliminar el producto A (tiene pedidos: no se puede) (adminPatitas) → 409: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.73 Eliminar el producto A (tiene pedidos: no se puede) (adminPatitas) → 409: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31592,7 +31868,7 @@
           }
         },
         {
-          "name": "18.73 Desactivar el producto A (adminPatitas) → 200",
+          "name": "18.74 Desactivar el producto A (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31601,7 +31877,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.73 Desactivar el producto A (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.74 Desactivar el producto A (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31664,7 +31940,7 @@
           }
         },
         {
-          "name": "18.74 Desactivar el producto B (adminPatitas) → 200",
+          "name": "18.75 Desactivar el producto B (adminPatitas) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31673,7 +31949,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTienda2Id\",\"tokenAdminPatitas\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.74 Desactivar el producto B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.75 Desactivar el producto B (adminPatitas) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31733,7 +32009,7 @@
           }
         },
         {
-          "name": "18.75 La tienda pública ya no muestra los productos desactivados (público) → 200",
+          "name": "18.76 La tienda pública ya no muestra los productos desactivados (público) → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -31742,7 +32018,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"clinicaPatitasId\",\"runId\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.75 La tienda pública ya no muestra los productos desactivados (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.76 La tienda pública ya no muestra los productos desactivados (público) → 200: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31792,7 +32068,7 @@
           }
         },
         {
-          "name": "18.76 Pedir un producto desactivado (cliente) → 422",
+          "name": "18.77 Pedir un producto desactivado (cliente) → 422",
           "event": [
             {
               "listen": "prerequest",
@@ -31801,7 +32077,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoTiendaId\",\"tokenCliente\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.76 Pedir un producto desactivado (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.77 Pedir un producto desactivado (cliente) → 422: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]
@@ -31863,7 +32139,7 @@
           }
         },
         {
-          "name": "18.77 Eliminar el producto de Wasi (nunca se pidió) (adminWasi) → 204",
+          "name": "18.78 Eliminar el producto de Wasi (nunca se pidió) (adminWasi) → 204",
           "event": [
             {
               "listen": "prerequest",
@@ -31872,7 +32148,7 @@
                 "exec": [
                   "const faltan = [\"baseUrl\",\"productoWasiTiendaId\",\"tokenAdminWasi\"].filter(function (v) { return !pm.variables.get(v); });",
                   "if (faltan.length > 0) {",
-                  "  console.warn(\"SALTADO 18.77 Eliminar el producto de Wasi (nunca se pidió) (adminWasi) → 204: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
+                  "  console.warn(\"SALTADO 18.78 Eliminar el producto de Wasi (nunca se pidió) (adminWasi) → 204: falta \" + faltan.join(\", \") + \". Selecciona el entorno 'Clinipet - Local' y ejecuta la colección completa desde 00.1\");",
                   "  pm.execution.skipRequest();",
                   "}"
                 ]

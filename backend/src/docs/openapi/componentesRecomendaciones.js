@@ -168,4 +168,13 @@ const parameters = {
   },
 };
 
+// Consejos generales de la plataforma: la vista pública de una recomendación más la clínica que la publicó.
+schemas.RecomendacionGeneral = {
+  type: 'object',
+  description: 'Consejo activo de una clínica activa en el listado general: sin autor ni estado, con la clínica que lo publicó.',
+  additionalProperties: false,
+  required: [...schemas.RecomendacionPublica.required, 'clinica'],
+  properties: { ...schemas.RecomendacionPublica.properties, clinica: { $ref: '#/components/schemas/ClinicaResumen' } },
+};
+
 module.exports = { schemas, parameters };

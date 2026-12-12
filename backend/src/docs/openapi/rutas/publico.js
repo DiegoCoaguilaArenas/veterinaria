@@ -65,6 +65,35 @@ const CABECERAS_LOGO = {
 };
 
 const paths = {
+  '/public/clinicas': {
+    get: {
+      tags: ['Catálogo público'],
+      summary: 'Listar las clínicas activas',
+      description:
+        'Clínicas **activas**, paginadas y ordenadas por nombre, con la misma vista pública del resto del catálogo (`ClinicaPublica`: ' +
+        'sin estado ni coordenadas). Alimenta el inicio y el directorio. Para buscar por necesidad o cercanía usa ' +
+        '`/public/clinicas/buscar` y `/public/clinicas/cercanas`.\n\n' +
+        '- `pagina` y `limite` (1 a 50, 12 por defecto).\n\n' +
+        '**Acceso:** público (no requiere token).',
+      operationId: 'listarClinicasPublicas',
+      security: [],
+      parameters: [refParametro('PaginaQuery'), refParametro('LimiteQuery')],
+      responses: {
+        200: respuestaExito(
+          'Página de clínicas activas',
+          { type: 'array', items: ref('ClinicaPublica') },
+          { data: [E.aClinicaPublica(E.CLINICA_PATITAS), E.aClinicaPublica(E.CLINICA_WASI)], message: 'Clínicas activas', meta: { total: 2, pagina: 1, limite: 12, paginas: 1 } },
+          { meta: ref('MetaPaginacion') }
+        ),
+        400: respuestaError(400, ['VALIDATION_ERROR'], 'Un parámetro de la query no es válido', {
+          VALIDATION_ERROR: { details: [{ campo: 'limite', mensaje: 'Debe ser menor o igual a 50' }] },
+        }),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+  },
+
   '/public/clinicas/cercanas': {
     get: {
       tags: ['Catálogo público'],

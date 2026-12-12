@@ -8,6 +8,7 @@ const { email } = require('../auth/auth.schema');
 const { clinicaIdParamsSchema } = require('../servicios/servicio.schema');
 const { SLUG_RE } = require('./clinica.rules');
 const { MAX_TEXTO_BUSQUEDA, MAX_ETIQUETAS_ELEGIDAS } = require('./busqueda.rules');
+const { camposPaginacion } = require('../../utils/paginacion');
 
 // --- Piezas reutilizables ---------------------------------------------------
 
@@ -153,7 +154,11 @@ const especialidadesSchema = z
 
 const listarClinicasQuerySchema = z.object({ estado: estado.optional() });
 
+// GET /public/clinicas: solo paginación.
+const listarClinicasPublicasQuerySchema = z.object({ ...camposPaginacion() }).strict();
+
 module.exports = {
+  listarClinicasPublicasQuerySchema,
   slugParamsSchema,
   clinicaIdParamsSchema,
   cercanasQuerySchema,

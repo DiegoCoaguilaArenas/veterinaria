@@ -484,7 +484,7 @@ real con el fake de Prisma; los de `unit/` prueban funciones puras.
 - **Postman** (colección en `backend/postman/`, con sus propios tests automáticos; ver la sección *Probar con
   Postman* del [README del backend](../README.md)) reutiliza los **mismos escenarios y códigos** que estos tests:
   las cuentas del seed (`npm run prisma:seed`, contraseña `Demo1234`, dos clínicas), y sirve para recorrer el flujo
-  contra una API y una base reales. Cubre las 96 operaciones (628 requests en 23 carpetas), incluidas las carpetas de mascotas (`08`), clínicas
+  contra una API y una base reales. Cubre las 100 operaciones (633 requests en 23 carpetas), incluidas las carpetas de mascotas (`08`), clínicas
   públicas (`09`), mi clínica y marca (`10`), super admin (`11`), veterinarios y cambio de contraseña (`12`),
   historia clínica (`13`), solicitudes y pacientes (`15`), búsqueda por necesidad y especialidades (`16`), logo y
   plantilla (`17`) y chatbot (`14`, solo el respaldo REST: Socket.io se prueba con `npm run chat:test`); no hay ningún id que rellenar a mano (la colección

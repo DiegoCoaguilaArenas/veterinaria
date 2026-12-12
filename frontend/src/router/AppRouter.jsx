@@ -17,13 +17,18 @@ import SoloInvitados from './SoloInvitados';
  * Los layouts son estáticos y tienen su propio <Suspense> alrededor del <Outlet />.
  */
 
+const Inicio = lazy(() => import('../pages/publico/Inicio'));
 const BuscadorClinicas = lazy(() => import('../pages/publico/BuscadorClinicas'));
+const Consejos = lazy(() => import('../pages/publico/Consejos'));
+const Tienda = lazy(() => import('../pages/publico/Tienda'));
+const DetalleProducto = lazy(() => import('../pages/publico/DetalleProducto'));
 const FichaClinica = lazy(() => import('../pages/publico/FichaClinica'));
 const Adopcion = lazy(() => import('../pages/publico/Adopcion'));
 const DetalleAdopcion = lazy(() => import('../pages/publico/DetalleAdopcion'));
 const Login = lazy(() => import('../pages/auth/Login'));
 const Registro = lazy(() => import('../pages/auth/Registro'));
 const ReservaWizard = lazy(() => import('../pages/cliente/ReservaWizard'));
+const ResumenCuenta = lazy(() => import('../pages/cliente/ResumenCuenta'));
 const MisCitas = lazy(() => import('../pages/cliente/MisCitas'));
 const MisMascotas = lazy(() => import('../pages/cliente/MisMascotas'));
 const MisPedidos = lazy(() => import('../pages/cliente/MisPedidos'));
@@ -62,7 +67,11 @@ export default function AppRouter() {
       <Routes>
         {/* Público y errores (tema neutro) */}
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<BuscadorClinicas />} />
+          <Route path="/" element={<Inicio />} />
+          <Route path="/clinicas" element={<BuscadorClinicas />} />
+          <Route path="/consejos" element={<Consejos />} />
+          <Route path="/tienda" element={<Tienda />} />
+          <Route path="/tienda/:id" element={<DetalleProducto />} />
           <Route path="/adopcion" element={<Adopcion />} />
           <Route path="/adopcion/:id" element={<DetalleAdopcion />} />
           <Route path="/403" element={<NoAutorizado />} />
@@ -106,6 +115,7 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         >
+          <Route index element={<ResumenCuenta />} />
           <Route path="citas" element={<MisCitas />} />
           <Route path="pedidos" element={<MisPedidos />} />
           <Route path="adopciones" element={<MisSolicitudesAdopcion />} />

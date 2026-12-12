@@ -17,7 +17,7 @@ Capacidades principales:
 - **Tienda por clínica** (productos con imagen, carrito y pedidos que se recogen y pagan en la clínica; el stock se descuenta al confirmar), **adopción de mascotas** (hasta 4 fotos y solicitudes; al aprobar se crea la mascota del adoptante), **clínicas favoritas** y **pedidos y solicitudes vencidos** (plan: `docs/PLAN_TIENDA_ADOPCION.md`).
 - **Horario por veterinario** (semana tipo y fechas especiales; el cliente solo reserva dentro de él y el personal puede programar fuera de horario tras una ventana de aviso), **recomendaciones por especie** (consejos de limpieza, cuidado, alimentación y comportamiento que escriben los veterinarios y muestra la pestaña «Consejos» de la ficha pública) y un **calendario compacto** (plan: `docs/PLAN_HORARIOS_RECOMENDACIONES.md`).
 - Seguridad de la API: `helmet`, límite de intentos fallidos de login/registro (429 `DEMASIADOS_INTENTOS`), registros estructurados (`pino`) sin datos sensibles.
-- API REST de **96 operaciones** documentada con **Swagger UI (OpenAPI 3.0.3)**, colección **Postman** con tests automáticos y suites de pruebas de backend y frontend.
+- API REST de **100 operaciones** documentada con **Swagger UI (OpenAPI 3.0.3)**, colección **Postman** con tests automáticos y suites de pruebas de backend y frontend.
 
 > Este repositorio describe **lo que está implementado y verificado**. Lo que **no** se ha probado (despliegue en Render/Neon, subida de logo desde un navegador real, etc.) se declara de forma explícita en [Limitaciones](#limitaciones) y en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
@@ -317,13 +317,13 @@ Los clientes nuevos se registran desde `/registro`. Para ver la bandeja de solic
 | Herramienta | Cómo usarla |
 |---|---|
 | **Swagger UI** | Con la API en marcha y la documentación activa (por defecto, fuera de producción): <http://localhost:3000/api/docs> (spec crudo en `/api/docs.json`). Ejecuta `POST /auth/login`, copia `data.token`, pulsa **Authorize** y pega el token **sin** `Bearer`. Con Docker, la documentación viene apagada: pon `DOCS_ENABLED=true` en `.env` solo para una demo local y accede por <http://localhost:8080/api/docs> |
-| **Postman** | Importa `backend/postman/Clinipet.postman_collection.json` y `backend/postman/Clinipet-Local.postman_environment.json`, selecciona el entorno *Clinipet - Local* y ejecuta la colección completa con el Runner (628 requests, 23 carpetas). Requiere la API en el puerto 3000 con el seed cargado y un `LOGIN_MAX_INTENTOS` alto (ver la nota de la ejecución local A) |
+| **Postman** | Importa `backend/postman/Clinipet.postman_collection.json` y `backend/postman/Clinipet-Local.postman_environment.json`, selecciona el entorno *Clinipet - Local* y ejecuta la colección completa con el Runner (633 requests, 23 carpetas). Requiere la API en el puerto 3000 con el seed cargado y un `LOGIN_MAX_INTENTOS` alto (ver la nota de la ejecución local A) |
 | **Newman (con tu API)** | `cd backend && npm run postman:run` (opciones y alternativas en `backend/README.md`) |
 | **Newman (sin base de datos)** | `cd backend && npm run postman:test`: ejecuta la colección contra la API real sobre un Prisma falso en memoria (puerto 3100), tras la prueba del chat |
 | **API simulada** | `cd backend && npm run postman:fake` (puerto 3100); en el frontend, `npm run dev:fake` |
 | **Chat en tiempo real** | Socket.io en el namespace `/chat` (no aparece en Swagger). Prueba de humo: `cd backend && npm run chat:test`. En la interfaz: botón «Asistente» con la sesión iniciada |
 
-Documentación detallada: [`backend/README.md`](backend/README.md) (las 96 operaciones, errores, chat y Postman) y [`frontend/README.md`](frontend/README.md) (rutas por rol, marca blanca y asistente).
+Documentación detallada: [`backend/README.md`](backend/README.md) (las 100 operaciones, errores, chat y Postman) y [`frontend/README.md`](frontend/README.md) (rutas por rol, marca blanca y asistente).
 
 ## Tienda, adopción y favoritos (guía rápida)
 
@@ -387,15 +387,15 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 
 | Qué | Resultado (verificado el 2026-11-28) |
 |---|---|
-| Backend (Jest) | 68 suites, 8469 tests |
+| Backend (Jest) | 69 suites, 8550 tests |
 | Cobertura del backend | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | Lint del backend | 0 errores y 0 avisos |
-| Newman (`postman:test`) | 628 requests en 23 carpetas, 0 fallos (contra la API simulada y, el 2026-12-04, también contra el compose con PostgreSQL real) |
+| Newman (`postman:test`) | 633 requests en 23 carpetas, 0 fallos contra la API simulada (el 2026-12-04, con 628 requests, también contra el compose con PostgreSQL real) |
 | Chat (`chat:test`) | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; las 2 de horarios y recomendaciones, el 2026-11-27) |
-| Frontend (Vitest) | 142 archivos, 2288 tests |
+| Frontend (Vitest) | 147 archivos, 2322 tests |
 | Lint y build del frontend | 0 errores y 0 avisos; compilación sin errores |
-| API | 96 operaciones, 70 rutas, 17 públicas, 72 restringidas por rol, 74 códigos de error |
+| API | 100 operaciones, 74 rutas, 21 públicas, 72 restringidas por rol, 74 códigos de error |
 
 La suite `tests/db` se ejecutó contra una PostgreSQL 16 real desechable en la máquina de desarrollo; el job `backend-db` de CI la repite en GitHub y **pasó en verde el 2026-12-01**. Detalle de qué garantiza cada suite y qué no en [`backend/tests/README.md`](backend/tests/README.md).
 
@@ -482,7 +482,7 @@ El listado completo de límites de cada parte está en `backend/README.md`, `bac
 | Documento | Contenido |
 |---|---|
 | [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) | Despliegue con Docker y en Render, Neon, CI, CORS/WebSocket, solución de problemas y checklist |
-| [`backend/README.md`](backend/README.md) | API: instalación, variables, las 96 operaciones, reglas de negocio, errores, Postman, chat y límites |
+| [`backend/README.md`](backend/README.md) | API: instalación, variables, las 100 operaciones, reglas de negocio, errores, Postman, chat y límites |
 | [`backend/tests/README.md`](backend/tests/README.md) | Estrategia de pruebas, cobertura, `tests/db`, paridad con el spec y mutaciones manuales |
 | [`frontend/README.md`](frontend/README.md) | SPA: rutas por rol, marca blanca, solicitudes, buscador, asistente y pruebas |
 | [`docs/PLAN_DISENO.md`](docs/PLAN_DISENO.md) | Decisiones de diseño: tenancy, solapes, estados, esquema y estructura |

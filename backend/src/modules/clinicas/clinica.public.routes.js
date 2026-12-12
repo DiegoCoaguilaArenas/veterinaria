@@ -3,7 +3,13 @@
 const { Router } = require('express');
 const validate = require('../../middlewares/validate');
 const controller = require('./clinica.controller');
-const { cercanasQuerySchema, buscarQuerySchema, slugParamsSchema, clinicaIdParamsSchema } = require('./clinica.schema');
+const {
+  cercanasQuerySchema,
+  buscarQuerySchema,
+  slugParamsSchema,
+  clinicaIdParamsSchema,
+  listarClinicasPublicasQuerySchema,
+} = require('./clinica.schema');
 
 // --- Rutas públicas (sin autenticación): /api/public/clinicas ---------------
 // El orden importa: '/cercanas' y '/buscar' van antes de '/:slug' (por eso "cercanas" y "buscar" son slugs reservados).
@@ -11,6 +17,7 @@ const { cercanasQuerySchema, buscarQuerySchema, slugParamsSchema, clinicaIdParam
 // '/:clinicaId/servicios' (montado antes, en routes/index.js).
 const router = Router();
 
+router.get('/', validate({ query: listarClinicasPublicasQuerySchema }), controller.listarPublicas);
 router.get('/cercanas', validate({ query: cercanasQuerySchema }), controller.cercanas);
 router.get('/buscar', validate({ query: buscarQuerySchema }), controller.buscar);
 router.get('/:slug', validate({ params: slugParamsSchema }), controller.obtenerPorSlug);

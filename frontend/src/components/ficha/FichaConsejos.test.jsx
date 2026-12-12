@@ -35,8 +35,8 @@ describe('FichaConsejos', () => {
 
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
       expect(screen.getByRole('heading', { level: 1, name: 'Patitas Felices' })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Consejos' })).toHaveAttribute('aria-current', 'page');
-      expect(screen.getByRole('link', { name: 'Información' })).toHaveAttribute('href', '/c/patitas-felices');
+      expect(screen.getByRole('link', { name: 'Recomendaciones' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/c/patitas-felices');
       expect(screen.getByRole('heading', { level: 2, name: 'Consejos de Patitas Felices' })).toBeInTheDocument();
       expect(screen.getByText(/no reemplaza una consulta veterinaria/)).toBeInTheDocument();
       expect(await screen.findByRole('heading', { level: 3, name: 'Paseos diarios' })).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe('FichaConsejos', () => {
   it('las demás pestañas enlazan a Tienda y Adopción de la misma clínica', async () => {
     montar('CLASICA');
     await screen.findByText('Paseos diarios');
-    expect(screen.getByRole('link', { name: 'Tienda' })).toHaveAttribute('href', '/c/patitas-felices/tienda');
+    expect(screen.getByRole('link', { name: 'Productos' })).toHaveAttribute('href', '/c/patitas-felices/tienda');
     expect(screen.getByRole('link', { name: 'Adopción' })).toHaveAttribute('href', '/c/patitas-felices/adopcion');
   });
 });

@@ -1,5 +1,7 @@
-import { ArrowRight, Check, Heart, PawPrint } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Heart, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import portada from '../../assets/portada-veterinaria.jpg';
 import { claseBoton } from '../ui/Button';
 
 // Búsquedas rápidas: llevan al buscador con la consulta ya escrita (la consulta vive en la URL).
@@ -15,38 +17,58 @@ const PASOS = [
   { n: '03', titulo: 'Elige la atención', texto: 'Consulta horarios y solicita una cita para tu mascota.' },
 ];
 
-/** Presentación de la portada: titular, accesos rápidos al buscador y una tarjeta de confianza (diseño «Inicio»). */
+/** Presentación del inicio: titular, buscador, búsquedas rápidas y la foto con la tarjeta de confianza (diseño «Hero»). */
 export function Portada() {
+  const navegar = useNavigate();
+  const [texto, setTexto] = useState('');
+
+  function buscar(evento) {
+    evento.preventDefault();
+    const q = texto.trim();
+    navegar(q ? `/clinicas?q=${encodeURIComponent(q)}` : '/clinicas');
+  }
+
   return (
-    <section
-      aria-label="Presentación"
-      className="mb-8 grid items-center gap-8 rounded-3xl bg-gray-100 px-6 py-10 sm:px-10 lg:mb-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-14 lg:py-14"
-    >
+    <section aria-label="Presentación" className="mb-10 grid items-center gap-8 rounded-3xl bg-gray-100 px-6 py-10 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-14 lg:py-14">
       <div className="flex flex-col items-start gap-5">
         <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
           <Heart size={14} aria-hidden="true" />
           Su bienestar, en un solo lugar
         </span>
-        <p className="font-marca text-4xl font-semibold leading-[1.16] text-primary sm:text-5xl lg:text-[54px]">
+        <h1 className="font-marca text-4xl font-semibold leading-[1.16] text-primary sm:text-5xl lg:text-[54px]">
           El mejor cuidado para quien más te quiere.
-        </p>
+        </h1>
         <p className="max-w-lg text-base text-gray-600 sm:text-[17px]">
           Encuentra veterinarias, consejos y todo lo que tu mascota necesita. Más tranquilidad para ti, más bienestar para su vida.
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <a href="#buscar" className={claseBoton({ variante: 'acento' })}>
+
+        <form role="search" aria-label="Buscar veterinaria" onSubmit={buscar} className="flex w-full max-w-xl flex-col gap-2 rounded-xl border border-gray-200 bg-white p-2.5 sm:flex-row sm:items-center">
+          <MapPin size={20} aria-hidden="true" className="ml-1.5 hidden shrink-0 text-primary sm:block" />
+          <div className="min-w-0 flex-1 px-1.5">
+            <label htmlFor="portada-q" className="block text-[11px] text-gray-600">
+              ¿Qué necesita tu mascota?
+            </label>
+            <input
+              id="portada-q"
+              type="search"
+              value={texto}
+              maxLength={200}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Vacunas, consulta general, limpieza dental…"
+              className="min-h-[28px] w-full bg-transparent text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 focus:outline-none"
+            />
+          </div>
+          <button type="submit" className={claseBoton({ variante: 'acento' })}>
             Buscar veterinaria
             <ArrowRight size={16} aria-hidden="true" />
-          </a>
-          <Link to="/adopcion" className={claseBoton({ variante: 'secundario' })}>
-            Ver mascotas en adopción
-          </Link>
-        </div>
+          </button>
+        </form>
+
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
           <span>Búsquedas populares:</span>
-          {BUSQUEDAS.map(({ texto, q }) => (
-            <Link key={q} to={`/?q=${encodeURIComponent(q)}`} className="inline-flex min-h-[44px] items-center font-medium text-primary hover:underline sm:min-h-0">
-              {texto}
+          {BUSQUEDAS.map(({ texto: etiqueta, q }) => (
+            <Link key={q} to={`/clinicas?q=${encodeURIComponent(q)}`} className="inline-flex min-h-[44px] items-center font-medium text-primary hover:underline sm:min-h-0">
+              {etiqueta}
             </Link>
           ))}
         </p>
@@ -60,10 +82,10 @@ export function Portada() {
         </ul>
       </div>
 
-      <div aria-hidden="true" className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-2xl bg-white/70 lg:min-h-[400px]">
-        <PawPrint className="h-40 w-40 text-primary/15 lg:h-56 lg:w-56" strokeWidth={1.25} />
+      <div className="relative min-h-[260px] overflow-hidden rounded-2xl bg-white lg:min-h-[440px]">
+        <img src={portada} alt="Una veterinaria sonríe junto a un golden retriever en el consultorio" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute bottom-6 left-6 flex items-start gap-3 rounded-xl bg-white px-5 py-4 shadow-sm">
-          <Heart size={24} className="text-primary" />
+          <Heart size={24} aria-hidden="true" className="text-primary" />
           <div>
             <p className="text-[15px] font-semibold text-primary">En buenas manos. Siempre.</p>
             <p className="text-xs text-gray-600">Cuidado experto, con mucho cariño.</p>

@@ -15,6 +15,7 @@ const { LIMITE_MAXIMO } = require('../../../utils/paginacion');
 const { respuestaError } = require('../errores');
 const { ref, refParametro, refRespuesta, respuestaExito, cuerpoJson, descripcionProtegida } = require('../utils');
 const { RECOMENDACION, RECOMENDACION_DE_OTRO, aPublica, META } = require('../ejemplosRecomendaciones');
+const { CLINICA_DE_PEDIDO } = require('../ejemplosTienda');
 
 const { ADMIN_CLINICA, VETERINARIO } = ROLES;
 const ROLES_PERSONAL = [ADMIN_CLINICA, VETERINARIO];
@@ -50,6 +51,39 @@ const consultaPaginada = [refParametro('PaginaQuery'), refParametro('LimiteQuery
 const parametroId = [refParametro('RecomendacionId')];
 
 const paths = {
+  '/public/recomendaciones': {
+    get: {
+      tags: ['Catálogo público'],
+      summary: 'Listar los consejos de todas las clínicas',
+      description:
+        'Consejos **activos** de **todas las clínicas activas**, paginados y con los más recientes primero. Cada uno trae la ' +
+        '`clinica` que lo publicó (para enlazar a su ficha); nunca el autor. Alimenta la página «Consejos» y el inicio.\n\n' +
+        '- `especie` y `categoria` filtran; `pagina` y `limite` (1 a ' + LIMITE_MAXIMO + ', 12 por defecto) paginan.\n' +
+        '- Sin consejos publicados devuelve una lista vacía (200), no un error.\n\n' +
+        '**Acceso:** público (no requiere token).',
+      operationId: 'listarRecomendacionesGenerales',
+      security: [],
+      parameters: [refParametro('RecomendacionEspecieQuery'), refParametro('RecomendacionCategoriaQuery'), ...consultaPaginada],
+      responses: {
+        200: respuestaExito(
+          'Página de consejos de las clínicas activas',
+          { type: 'array', items: ref('RecomendacionGeneral') },
+          {
+            data: [aPublica(RECOMENDACION), aPublica(RECOMENDACION_DE_OTRO)].map((r) => ({ ...r, clinica: CLINICA_DE_PEDIDO })),
+            message: 'Recomendaciones de las clínicas',
+            meta: META,
+          },
+          { meta: ref('MetaPaginacion') }
+        ),
+        400: respuestaError(400, ['VALIDATION_ERROR'], 'Un parámetro de la query no es válido', {
+          VALIDATION_ERROR: { details: [{ campo: 'limite', mensaje: `Debe ser menor o igual a ${LIMITE_MAXIMO}` }] },
+        }),
+        500: refRespuesta('InternalError'),
+        503: refRespuesta('ServiceUnavailable'),
+      },
+    },
+  },
+
   '/recomendaciones': {
     get: {
       tags: ['Recomendaciones'],

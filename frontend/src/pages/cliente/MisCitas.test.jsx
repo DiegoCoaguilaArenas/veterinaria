@@ -69,7 +69,7 @@ describe('MisCitas', () => {
     montar();
 
     expect(await screen.findByText('No tienes citas próximas')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /reservar una cita/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /reservar una cita/i })).toHaveAttribute('href', '/clinicas');
   });
 
   it('error con reintento', async () => {

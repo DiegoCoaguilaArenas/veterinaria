@@ -1,32 +1,44 @@
-import { Info, Lightbulb, PawPrint, ShoppingBag } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { ROLES } from '../../utils/roles';
 
-/** Pestañas de la ficha pública de una clínica. Son rutas (enlazables y con botón Atrás), no un `role="tab"`. */
-export function pestanasDe(slug) {
+/**
+ * Secciones de la ficha pública de una clínica (diseño «veterinarias y doctores»). Son rutas (enlazables y con botón Atrás), no un
+ * `role="tab"`. Un CLIENTE con sesión ve además «Mis citas» y «Mis mascotas» (su cuenta, sin salir del hilo de la clínica).
+ */
+export function pestanasDe(slug, { cliente = false } = {}) {
+  const base = [
+    { clave: 'info', to: `/c/${slug}`, etiqueta: 'Inicio', end: true },
+    { clave: 'consejos', to: `/c/${slug}/consejos`, etiqueta: 'Recomendaciones' },
+    { clave: 'tienda', to: `/c/${slug}/tienda`, etiqueta: 'Productos' },
+    { clave: 'adopcion', to: `/c/${slug}/adopcion`, etiqueta: 'Adopción' },
+    { clave: 'reservar', to: `/c/${slug}/reservar`, etiqueta: 'Solicitar cita' },
+  ];
+  if (!cliente) return base;
   return [
-    { clave: 'info', to: `/c/${slug}`, etiqueta: 'Información', icono: Info, end: true },
-    { clave: 'tienda', to: `/c/${slug}/tienda`, etiqueta: 'Tienda', icono: ShoppingBag },
-    { clave: 'adopcion', to: `/c/${slug}/adopcion`, etiqueta: 'Adopción', icono: PawPrint },
-    { clave: 'consejos', to: `/c/${slug}/consejos`, etiqueta: 'Consejos', icono: Lightbulb },
+    ...base,
+    { clave: 'mis-citas', to: '/cuenta/citas', etiqueta: 'Mis citas' },
+    { clave: 'mis-mascotas', to: '/cuenta/mascotas', etiqueta: 'Mis mascotas' },
   ];
 }
 
 const clase = ({ isActive }) =>
-  `inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold sm:flex-none sm:gap-2 sm:px-5 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+  `inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
     isActive ? 'bg-primary text-primary-foreground' : 'bg-white text-primary hover:bg-gray-50'
   }`;
 
 /**
- * Navegación entre las secciones de la clínica («Información», «Tienda», «Adopción» y «Consejos»). La
- * activa lleva `aria-current="page"`. A 375 px las pestañas se reparten el ancho; desde `sm` quedan a la izquierda.
+ * Navegación entre las secciones de la clínica. La activa lleva `aria-current="page"`. En pantallas pequeñas la barra se desplaza
+ * en horizontal.
  */
 export default function PestanasClinica({ slug, className = '' }) {
+  const { usuario } = useAuth();
   if (!slug) return null;
+  const cliente = usuario?.rol === ROLES.CLIENTE;
   return (
-    <nav aria-label="Secciones de la clínica" className={`flex gap-1.5 rounded-2xl bg-gray-100 p-2 ${className}`}>
-      {pestanasDe(slug).map(({ clave, to, etiqueta, icono: Icono, end }) => (
+    <nav aria-label="Secciones de la clínica" className={`flex gap-1.5 overflow-x-auto rounded-2xl bg-gray-100 p-2 ${className}`}>
+      {pestanasDe(slug, { cliente }).map(({ clave, to, etiqueta, end }) => (
         <NavLink key={clave} to={to} end={end} className={clase}>
-          <Icono size={18} aria-hidden="true" className="hidden sm:block" />
           {etiqueta}
         </NavLink>
       ))}

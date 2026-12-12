@@ -1,8 +1,9 @@
 import { Suspense, lazy } from 'react';
 import { Link, Outlet, useParams } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
+import CabeceraPlataforma from '../components/plataforma/CabeceraPlataforma';
+import PiePlataforma from '../components/plataforma/PiePlataforma';
 import BotonFavorito from '../components/favoritos/BotonFavorito';
-import MarcaClinipet from '../components/MarcaClinipet';
 import TenantGate from '../components/TenantGate';
 import Spinner from '../components/ui/Spinner';
 import SaltarAlContenido from '../components/ui/SaltarAlContenido';
@@ -10,6 +11,7 @@ import { CarritoProvider } from '../context/CarritoProvider';
 import { TenantProvider, useTenant } from '../context/TenantProvider';
 import { useAuth } from '../context/AuthContext';
 import { rutaInicio } from '../utils/roles';
+import { normalizarPlantilla } from '../utils/plantillas';
 
 // El asistente (y socket.io-client) se carga aparte: no engorda el chunk inicial.
 const ChatWidget = lazy(() => import('../components/chat/ChatWidget'));
@@ -21,23 +23,16 @@ function Cabecera() {
   const { clinica, loading, error } = useTenant();
   const { usuario } = useAuth();
 
-  // Sin clínica (cargando o con error) se muestra la cabecera neutra de la plataforma.
-  if (loading || error || !clinica) {
-    return (
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
-          <MarcaClinipet />
-        </div>
-      </header>
-    );
-  }
+  // Sin clínica (cargando o con error) y con la plantilla Consultorio (CLASICA, la del diseño) se muestra la cabecera de la plataforma;
+  // las plantillas Cercana y Panel conservan la cabecera con la marca de la clínica.
+  if (loading || error || !clinica || normalizarPlantilla(clinica.plantilla) === 'CLASICA') return <CabeceraPlataforma />;
 
   return (
     <BrandHeader>
       <nav aria-label="Navegación" className="flex shrink-0 items-center gap-1">
         <BotonFavorito clinica={clinica} sobreMarca />
         {/* En móvil se oculta para que el nombre de la clínica no se trunque. */}
-        <Link to="/" className={`${ENLACE_CABECERA} hidden sm:inline-flex`}>
+        <Link to="/clinicas" className={`${ENLACE_CABECERA} hidden sm:inline-flex`}>
           Otras clínicas
         </Link>
         {usuario ? (
@@ -52,6 +47,13 @@ function Cabecera() {
       </nav>
     </BrandHeader>
   );
+}
+
+/** Pie de la plataforma bajo la plantilla Consultorio (CLASICA); las otras plantillas no llevan pie. */
+function Pie() {
+  const { clinica } = useTenant();
+  if (!clinica || normalizarPlantilla(clinica.plantilla) !== 'CLASICA') return null;
+  return <PiePlataforma />;
 }
 
 /** Carrito de la clínica actual: se crea cuando ya se conoce su id y cambia solo al cambiar de clínica. */
@@ -86,6 +88,7 @@ export default function ClinicaLayout() {
           </Suspense>
         </TenantGate>
       </main>
+      <Pie />
       <Suspense fallback={null}>
         <ChatWidget clinicaSlug={slug} />
       </Suspense>

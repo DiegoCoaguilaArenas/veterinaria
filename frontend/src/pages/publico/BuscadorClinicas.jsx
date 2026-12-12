@@ -5,7 +5,7 @@ import ChipsEtiquetas from '../../components/buscador/ChipsEtiquetas';
 import ResumenInterpretacion from '../../components/buscador/ResumenInterpretacion';
 import SugerenciasBusqueda from '../../components/buscador/SugerenciasBusqueda';
 import ClinicaCard from '../../components/clinicas/ClinicaCard';
-import { InvitacionCuenta, PasosConfianza, Portada } from '../../components/inicio/PortadaInicio';
+import { TarjetaClinicaGeneral } from '../../components/plataforma/TarjetasGenerales';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -16,11 +16,10 @@ import Input from '../../components/ui/Input';
 import PageHeader from '../../components/ui/PageHeader';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
-import { useAuth } from '../../context/AuthContext';
 import { useBuscadorClinicas, MAX_ETIQUETAS } from '../../hooks/useBuscadorClinicas';
 import { useFetch } from '../../hooks/useFetch';
 import { useGeolocalizacion } from '../../hooks/useGeolocalizacion';
-import { listarEtiquetas } from '../../services/clinicaService';
+import { listarClinicasPublicas, listarEtiquetas } from '../../services/clinicaService';
 import { CIUDADES, ciudadPorId } from '../../utils/ciudades';
 
 const RADIOS = [5, 10, 25, 50];
@@ -60,7 +59,6 @@ function ListaCargando() {
  * La consulta (`q`, `etiquetas`) vive en la URL para poder compartirla y volver atrás.
  */
 export default function BuscadorClinicas() {
-  const { usuario } = useAuth();
   const geo = useGeolocalizacion();
   const [manual, setManual] = useState(null); // { lat, lng, etiqueta } elegida por el usuario
   const [mostrarManual, setMostrarManual] = useState(false);
@@ -75,6 +73,9 @@ export default function BuscadorClinicas() {
 
   const b = useBuscadorClinicas({ ubicacion, radioKm: Number(radio) });
   const catalogo = useFetch((signal) => listarEtiquetas({ signal }), []);
+  // Directorio: todas las clínicas activas, para explorar sin buscar nada (solo se muestra mientras no hay consulta).
+  const directorio = useFetch((signal) => listarClinicasPublicas({ limite: 12 }, { signal }), []);
+  const todas = Array.isArray(directorio.data?.data) ? directorio.data.data : [];
 
   // Texto del campo: se envía con Enter o con el botón; la URL manda al volver atrás.
   const [texto, setTexto] = useState(b.q);
@@ -124,9 +125,6 @@ export default function BuscadorClinicas() {
 
   return (
     <>
-      <Portada />
-
-      <div id="buscar" className="scroll-mt-6" />
       <PageHeader
         titulo="Buscar clínicas"
         descripcion="Cuéntanos qué necesita tu mascota y te mostramos las clínicas que pueden ayudar."
@@ -327,8 +325,18 @@ export default function BuscadorClinicas() {
         )}
       </section>
 
-      <PasosConfianza />
-      {!usuario && <InvitacionCuenta />}
+      {b.modo === 'inactivo' && todas.length > 0 && (
+        <section aria-labelledby="directorio-titulo" className="mt-10">
+          <h2 id="directorio-titulo" className="mb-4 font-marca text-2xl font-semibold text-primary">
+            Todas las veterinarias
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {todas.map((c) => (
+              <TarjetaClinicaGeneral key={c.id} clinica={c} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

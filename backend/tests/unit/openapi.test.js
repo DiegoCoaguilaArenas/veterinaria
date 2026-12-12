@@ -123,6 +123,7 @@ const {
   crearClinicaSchema,
   estadoClinicaSchema,
   listarClinicasQuerySchema,
+  listarClinicasPublicasQuerySchema,
   idParamsSchema: idClinicaSchema,
 } = require('../../src/modules/clinicas/clinica.schema');
 
@@ -187,6 +188,14 @@ const OPERACIONES_ADOPCION = [
 const OPERACIONES_FAVORITOS = ['GET /favoritos', 'POST /favoritos/{clinicaId}', 'DELETE /favoritos/{clinicaId}'];
 
 /** Recomendaciones por especie (Fase C de PLAN_HORARIOS_RECOMENDACIONES): 4 protegidas y 1 pública. */
+/** Listados públicos generales (toda la plataforma) y detalle público de un producto. */
+const OPERACIONES_GENERALES = [
+  'GET /public/clinicas',
+  'GET /public/recomendaciones',
+  'GET /public/productos',
+  'GET /public/productos/{id}',
+];
+
 const OPERACIONES_RECOMENDACIONES = [
   'GET /recomendaciones',
   'POST /recomendaciones',
@@ -261,9 +270,11 @@ const OPERACIONES_ESPERADAS = [
   ...OPERACIONES_FAVORITOS,
   ...OPERACIONES_DISPONIBILIDAD,
   ...OPERACIONES_RECOMENDACIONES,
+  ...OPERACIONES_GENERALES,
 ];
 
 const PUBLICAS_ESPERADAS = [
+  ...OPERACIONES_GENERALES,
   'GET /health',
   'POST /auth/register',
   'POST /auth/login',
@@ -474,12 +485,12 @@ describe('cabecera del documento', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('inventario de operaciones', () => {
-  it('documenta exactamente 70 paths y 96 operaciones', () => {
-    expect(Object.keys(spec.paths)).toHaveLength(70);
-    expect(operaciones).toHaveLength(96);
+  it('documenta exactamente 74 paths y 100 operaciones', () => {
+    expect(Object.keys(spec.paths)).toHaveLength(74);
+    expect(operaciones).toHaveLength(100);
   });
 
-  it('las 96 operaciones son exactamente las implementadas en el backend', () => {
+  it('las 100 operaciones son exactamente las implementadas en el backend', () => {
     expect(ordenar(operaciones.map((o) => o.clave))).toEqual(ordenar(OPERACIONES_ESPERADAS));
   });
 
@@ -494,7 +505,7 @@ describe('inventario de operaciones', () => {
     for (const { op } of operaciones) expect(op.operationId).toMatch(/^[a-z][A-Za-z0-9]*$/);
   });
 
-  it('OPERACIONES_PUBLICAS son las 17 públicas y solo ellas llevan `security: []`', () => {
+  it('OPERACIONES_PUBLICAS son las 21 públicas y solo ellas llevan `security: []`', () => {
     expect(ordenar(OPERACIONES_PUBLICAS)).toEqual(ordenar(PUBLICAS_ESPERADAS));
     const conSeguridadVacia = operaciones.filter((o) => Array.isArray(o.op.security) && o.op.security.length === 0);
     expect(ordenar(conSeguridadVacia.map((o) => o.clave))).toEqual(ordenar(PUBLICAS_ESPERADAS));
@@ -936,6 +947,9 @@ describe('paridad con los esquemas Zod', () => {
     ['GET /public/clinicas/cercanas', cercanasQuerySchema],
     ['GET /public/clinicas/buscar', buscarQuerySchema],
     ['GET /clinicas', listarClinicasQuerySchema],
+    ['GET /public/clinicas', listarClinicasPublicasQuerySchema],
+    ['GET /public/recomendaciones', listarRecomendacionesPublicasQuerySchema],
+    ['GET /public/productos', listarProductosPublicosQuerySchema],
     ['GET /chatbot/bienvenida', bienvenidaQuerySchema],
     ['GET /productos', listarProductosQuerySchema],
     ['GET /public/clinicas/{clinicaId}/productos', listarProductosPublicosQuerySchema],
@@ -987,6 +1001,7 @@ describe('paridad con los esquemas Zod', () => {
     ['POST /productos/{id}/imagen', idProductoSchema],
     ['DELETE /productos/{id}/imagen', idProductoSchema],
     ['GET /public/clinicas/{clinicaId}/productos', clinicaIdProductosSchema],
+    ['GET /public/productos/{id}', idProductoSchema],
     ['GET /public/clinicas/{clinicaId}/productos/{id}/imagen', imagenPublicaParamsSchema],
     ['GET /pedidos/{id}', idPedidoSchema],
     ['PATCH /pedidos/{id}/leido', idPedidoSchema],
@@ -2469,9 +2484,9 @@ describe('logo de la clínica y plantilla de la ficha', () => {
     });
   });
 
-  it('con la tienda, la adopción y los favoritos hay 96 operaciones en total y 17 públicas', () => {
-    expect(operaciones).toHaveLength(96);
-    expect(OPERACIONES_PUBLICAS).toHaveLength(17);
+  it('con la tienda, la adopción y los favoritos hay 100 operaciones en total y 21 públicas', () => {
+    expect(operaciones).toHaveLength(100);
+    expect(OPERACIONES_PUBLICAS).toHaveLength(21);
     expect(Object.keys(spec.paths)).toEqual(expect.arrayContaining(['/clinicas/mia/logo', '/public/clinicas/{clinicaId}/logo']));
   });
 });

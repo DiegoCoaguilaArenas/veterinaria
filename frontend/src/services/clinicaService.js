@@ -101,6 +101,10 @@ export const buscarClinicas = ({ q, etiquetas, lat, lng, radioKm } = {}, config 
 /** Público: catálogo cerrado de etiquetas (chips del buscador, especialidades, etiqueta de servicio) -> [{ clave, nombre, icono }]. */
 export const listarEtiquetas = (config = {}) => api.get('/public/etiquetas', config).then(unwrap);
 
+/** Público: clínicas ACTIVAS, por nombre, paginadas (inicio y directorio). params: { pagina, limite } -> { data: ClinicaPublica[], meta }. */
+export const listarClinicasPublicas = (params = {}, config = {}) =>
+  api.get('/public/clinicas', { ...config, params }).then(unwrapConMeta);
+
 /** Público: veterinarios activos de una clínica activa -> [{ id, nombre }]. */
 export const listarVeterinariosPublicos = (clinicaId, config = {}) =>
   api.get(`/public/clinicas/${clinicaId}/veterinarios`, config).then(unwrap);

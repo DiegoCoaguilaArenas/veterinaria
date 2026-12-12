@@ -27,11 +27,11 @@ function montar(ruta = '/cuenta/citas') {
 const hrefs = (nav) => Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
 
 describe('ClienteLayout', () => {
-  it('la barra superior (desde md) incluye Buscar, Mis citas, Mis mascotas, Mis pedidos, Mis adopciones, Favoritas y Contraseña', async () => {
+  it('las pestañas de la cuenta (desde lg) incluyen Resumen, Mis citas, Mis mascotas, Mis pedidos, Mis adopciones, Favoritas y Contraseña', async () => {
     montar();
     await screen.findByRole('heading', { name: 'Mis citas (página)' });
     const nav = screen.getByRole('navigation', { name: 'Mi cuenta' });
-    expect(hrefs(nav)).toEqual(['/', '/cuenta/citas', '/cuenta/mascotas', '/cuenta/pedidos', '/cuenta/adopciones', '/cuenta/favoritos', '/cuenta/password']);
+    expect(hrefs(nav)).toEqual(['/cuenta', '/cuenta/citas', '/cuenta/mascotas', '/cuenta/pedidos', '/cuenta/adopciones', '/cuenta/favoritos', '/cuenta/password']);
     expect(within(nav).getByRole('link', { name: 'Contraseña' })).toBeInTheDocument();
     expect(screen.getByText('Rosa Cliente')).toBeInTheDocument();
   });
@@ -41,7 +41,7 @@ describe('ClienteLayout', () => {
     await screen.findByRole('heading', { name: 'Mis citas (página)' });
     const barra = screen.getByRole('navigation', { name: 'Navegación móvil' });
     expect(barra.querySelectorAll('a, button')).toHaveLength(6);
-    expect(hrefs(barra)).toEqual(['/', '/cuenta/citas', '/cuenta/mascotas', '/cuenta/pedidos', '/cuenta/adopciones']);
+    expect(hrefs(barra)).toEqual(['/clinicas', '/cuenta/citas', '/cuenta/mascotas', '/cuenta/pedidos', '/cuenta/adopciones']);
     expect(within(barra).getByRole('button', { name: 'Salir' })).toBeInTheDocument();
   });
 
@@ -50,7 +50,7 @@ describe('ClienteLayout', () => {
     await screen.findByRole('heading', { name: 'Mis citas (página)' });
     const enlaces = screen.getAllByRole('link', { name: 'Favoritas' });
     expect(enlaces).toHaveLength(2); // la barra superior (md+) y la cabecera móvil
-    const enCabecera = enlaces.find((a) => !a.closest('nav'));
+    const enCabecera = within(screen.getByRole('navigation', { name: 'Cuenta' })).getByRole('link', { name: 'Favoritas' });
     expect(enCabecera).toHaveAttribute('href', '/cuenta/favoritos');
     expect(enCabecera.closest('header')).not.toBeNull();
     expect(enCabecera.className).toContain('lg:hidden');
@@ -65,7 +65,7 @@ describe('ClienteLayout', () => {
     await screen.findByRole('heading', { name: 'Mis citas (página)' });
     const enlaces = screen.getAllByRole('link', { name: 'Contraseña' });
     expect(enlaces).toHaveLength(2); // el de la barra superior (md+) y el de la cabecera móvil
-    const enCabecera = enlaces.find((a) => !a.closest('nav'));
+    const enCabecera = within(screen.getByRole('navigation', { name: 'Cuenta' })).getByRole('link', { name: 'Contraseña' });
     expect(enCabecera).toHaveAttribute('href', '/cuenta/password');
     expect(enCabecera.closest('header')).not.toBeNull();
     expect(enCabecera.className).toContain('lg:hidden');

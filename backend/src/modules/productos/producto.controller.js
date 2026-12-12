@@ -60,4 +60,15 @@ const obtenerImagenPublica = asyncHandler(async (req, res) => {
   return enviarImagen(res, archivo, 'producto');
 });
 
-module.exports = { listar, obtener, crear, reemplazar, actualizar, eliminar, subirImagen, eliminarImagen, listarPublicos, obtenerImagenPublica };
+// Tienda de toda la plataforma (sin clínica en la ruta) y detalle de un producto.
+const listarGeneralesPublicos = asyncHandler(async (req, res) => {
+  const { productos, meta } = await productoService.listarGeneralesPublicos(req.validated.query);
+  return ok(res, productos, 'Productos de las clínicas', meta);
+});
+
+const obtenerPublico = asyncHandler(async (req, res) => {
+  const data = await productoService.obtenerPublico(req.validated.params.id);
+  return ok(res, data, 'Producto obtenido');
+});
+
+module.exports = { listarGeneralesPublicos, obtenerPublico, listar, obtener, crear, reemplazar, actualizar, eliminar, subirImagen, eliminarImagen, listarPublicos, obtenerImagenPublica };

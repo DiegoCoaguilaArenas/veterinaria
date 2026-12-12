@@ -368,4 +368,24 @@ const parameters = {
   },
 };
 
+// Listados generales de la plataforma: lo mismo que ven los visitantes de una clínica, más la clínica que lo publica.
+schemas.ClinicaResumen = {
+  type: 'object',
+  description: 'Clínica que publicó un consejo o un producto en los listados generales: lo justo para enlazar a su ficha.',
+  additionalProperties: false,
+  required: ['id', 'nombre', 'slug'],
+  properties: {
+    id: uuid('Identificador de la clínica.'),
+    nombre: { type: 'string', example: 'Veterinaria Patitas Felices' },
+    slug: { type: 'string', description: 'Identificador legible: la ficha está en `/c/{slug}`.', example: 'patitas-felices' },
+  },
+};
+schemas.ProductoGeneral = {
+  type: 'object',
+  description: 'Producto de la tienda general: los mismos campos de `ProductoPublico` más la clínica que lo vende.',
+  additionalProperties: false,
+  required: [...schemas.ProductoPublico.required, 'clinica'],
+  properties: { ...schemas.ProductoPublico.properties, clinica: ref('ClinicaResumen') },
+};
+
 module.exports = { schemas, parameters, MAX_PEDIDOS_PENDIENTES_CLIENTE };

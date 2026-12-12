@@ -10,6 +10,7 @@ import { crearTokenJwt, iniciarSesionGuardada, montarApp, simularApiBase, usuari
  */
 
 const pagina = (titulo) => ({ default: () => <h1>{titulo}</h1> });
+vi.mock('../../pages/publico/Inicio', () => pagina('Inicio (simulado)'));
 vi.mock('../../pages/publico/BuscadorClinicas', () => pagina('Buscador (simulado)'));
 vi.mock('../../pages/publico/FichaClinica', () => pagina('Ficha (simulada)'));
 vi.mock('../../pages/cliente/ReservaWizard', () => pagina('Reserva (simulada)'));
@@ -149,7 +150,8 @@ describe('sin sesión', () => {
   });
 
   it.each([
-    ['/', 'Buscador (simulado)'],
+    ['/', 'Inicio (simulado)'],
+    ['/clinicas', 'Buscador (simulado)'],
     ['/c/patitas-felices', 'Ficha (simulada)'],
     ['/403', 'Acceso no autorizado'],
     ['/login', 'Iniciar sesión'],

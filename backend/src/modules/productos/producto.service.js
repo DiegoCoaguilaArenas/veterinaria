@@ -4,6 +4,7 @@ const prisma = require('../../config/prisma');
 const AppError = require('../../utils/AppError');
 const { assertTenant } = require('../../utils/tenant');
 const { paginar, metaPaginacion } = require('../../utils/paginacion');
+const { resumenClinicasActivas } = require('../../utils/clinicasActivas');
 const { eliminarArchivoSinFallar } = require('../../utils/archivos');
 const { obtenerAlmacen } = require('../../storage');
 const { detectarTipoImagen } = require('../../storage/imagen');
@@ -250,6 +251,36 @@ async function obtenerImagenPublica(clinicaId, id) {
   return archivo;
 }
 
+/** GET /public/productos — productos activos de TODAS las clínicas activas (los más recientes primero), con su clínica. */
+async function listarGeneralesPublicos({ q, categoria, pagina, limite }) {
+  const clinicas = await resumenClinicasActivas();
+  const where = {
+    clinicaId: { in: [...clinicas.keys()] },
+    activo: true,
+    ...(categoria ? { categoria } : {}),
+    ...(q ? filtroTexto(q) : {}),
+  };
+  const [total, productos] = await Promise.all([
+    prisma.producto.count({ where }),
+    prisma.producto.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...paginar({ pagina, limite }) }),
+  ]);
+  return {
+    productos: productos.map((p) => ({ ...rules.serializarProductoPublico(p), clinica: clinicas.get(p.clinicaId) })),
+    meta: metaPaginacion(total, { pagina, limite }),
+  };
+}
+
+/** GET /public/productos/:id — un producto activo de una clínica activa, con su clínica (404 si no existe o no está a la venta). */
+async function obtenerPublico(id) {
+  const producto = await prisma.producto.findFirst({ where: { id, activo: true } });
+  const clinicas = producto ? await resumenClinicasActivas() : new Map();
+  const clinica = producto ? clinicas.get(producto.clinicaId) : undefined;
+  if (!producto || !clinica) {
+    throw new AppError(404, 'PRODUCTO_NO_ENCONTRADO', 'El producto no existe o no está disponible');
+  }
+  return { ...rules.serializarProductoPublico(producto), clinica };
+}
+
 module.exports = {
   listar,
   obtener,
@@ -260,5 +291,7 @@ module.exports = {
   subirImagen,
   eliminarImagen,
   listarPublicos,
+  listarGeneralesPublicos,
+  obtenerPublico,
   obtenerImagenPublica,
 };

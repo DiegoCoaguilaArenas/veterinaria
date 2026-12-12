@@ -79,7 +79,7 @@ describe('rutas inexistentes', () => {
     ['POST', '/'], // solo el GET de la raíz (bienvenida) existe
     ['GET', '/otra-cosa'],
     ['PUT', '/otra-cosa'],
-    ['GET', '/api/public/clinicas'],
+    ['GET', '/api/public/clinicas/x/y/z'],
   ])('%s %s -> 404 RUTA_NO_ENCONTRADA', async (metodo, ruta) => {
     const res = await api()[metodo.toLowerCase()](ruta);
     esperarError(res, 404, 'RUTA_NO_ENCONTRADA');

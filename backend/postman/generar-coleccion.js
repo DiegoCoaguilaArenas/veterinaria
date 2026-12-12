@@ -255,14 +255,14 @@ function carpetaSistema() {
       status: 200,
       nota: 'Requiere DOCS_ENABLED=true (por defecto activo fuera de producción).',
       tests: S.prueba(
-        'Es un OpenAPI 3.0.3 con 70 rutas y las 96 operaciones documentadas',
+        'Es un OpenAPI 3.0.3 con 74 rutas y las 100 operaciones documentadas',
         'pm.expect(json.openapi).to.equal("3.0.3");',
-        'pm.expect(Object.keys(json.paths)).to.have.lengthOf(70);',
+        'pm.expect(Object.keys(json.paths)).to.have.lengthOf(74);',
         'const metodos = ["get", "post", "put", "patch", "delete"];',
         'const operaciones = Object.keys(json.paths).reduce(function (n, ruta) {',
         '  return n + metodos.filter(function (m) { return json.paths[ruta][m]; }).length;',
         '}, 0);',
-        'pm.expect(operaciones).to.equal(96);'
+        'pm.expect(operaciones).to.equal(100);'
       ),
     }),
   ];
@@ -847,6 +847,51 @@ function carpetaPublico() {
       rol: null,
       status: 404,
       code: 'CLINICA_NO_ENCONTRADA',
+    }),
+    req({
+      desc: 'Listar las clínicas activas (inicio y directorio)',
+      metodo: 'GET',
+      ruta: '/public/clinicas?limite=50',
+      rol: null,
+      status: 200,
+      tests: S.prueba(
+        'Trae las clínicas activas con la vista pública (sin estado ni coordenadas)',
+        'pm.expect(json.data).to.be.an("array").that.is.not.empty;',
+        'json.data.forEach(function (c) { pm.expect(c).to.have.property("slug"); pm.expect(c).to.not.have.property("estado"); pm.expect(c).to.not.have.property("latitud"); });',
+        'pm.expect(json.meta.total).to.be.at.least(1);'
+      ),
+    }),
+    req({
+      desc: 'Listar los consejos de todas las clínicas',
+      metodo: 'GET',
+      ruta: '/public/recomendaciones?limite=50',
+      rol: null,
+      status: 200,
+      tests: S.prueba(
+        'Cada consejo trae su clínica y nunca el autor',
+        'pm.expect(json.data).to.be.an("array");',
+        'json.data.forEach(function (r) { pm.expect(r.clinica).to.have.property("slug"); pm.expect(r).to.not.have.property("autorId"); pm.expect(r).to.not.have.property("autor"); });'
+      ),
+    }),
+    req({
+      desc: 'Listar los productos de todas las clínicas',
+      metodo: 'GET',
+      ruta: '/public/productos?limite=50',
+      rol: null,
+      status: 200,
+      tests: S.prueba(
+        'Cada producto trae su clínica y no expone datos internos',
+        'pm.expect(json.data).to.be.an("array");',
+        'json.data.forEach(function (p) { pm.expect(p.clinica).to.have.property("slug"); pm.expect(p).to.not.have.property("imagenClave"); pm.expect(p).to.not.have.property("activo"); });'
+      ),
+    }),
+    req({
+      desc: 'Detalle público de un producto que no existe',
+      metodo: 'GET',
+      ruta: '/public/productos/{{uuidInexistente}}',
+      rol: null,
+      status: 404,
+      code: 'PRODUCTO_NO_ENCONTRADO',
     }),
     req({
       desc: 'Catálogo público con un id que no es UUID',
@@ -5035,6 +5080,20 @@ function carpetaTienda() {
         'pm.expect(a).to.not.have.property("clinicaId");',
         'pm.expect(a).to.not.have.property("activo");',
         'pm.expect(json.meta.total).to.equal(2);'
+      ),
+    }),
+    req({
+      desc: 'Ver el detalle público del producto A con su clínica',
+      metodo: 'GET',
+      ruta: `/public/productos/{{${PA}}}`,
+      rol: null,
+      status: 200,
+      requiere: ['clinicaPatitasId', PA],
+      tests: S.prueba(
+        'Devuelve el producto con la clínica que lo vende',
+        'pm.expect(json.data.clinica.id).to.equal(pm.variables.get("clinicaPatitasId"));',
+        'pm.expect(json.data).to.not.have.property("activo");',
+        'pm.expect(json.data).to.not.have.property("imagenClave");'
       ),
     }),
     req({

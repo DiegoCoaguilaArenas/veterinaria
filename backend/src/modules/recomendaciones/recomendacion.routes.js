@@ -44,5 +44,11 @@ publicRouter.get(
   controller.listarPublicas
 );
 
+
+// --- Ruta pública general: /api/public/recomendaciones (consejos de todas las clínicas activas) ---
+const generalRouter = Router();
+generalRouter.get('/', validate({ query: listarRecomendacionesPublicasQuerySchema }), controller.listarGenerales);
+
 module.exports = router;
 module.exports.publicRouter = publicRouter;
+module.exports.generalRouter = generalRouter;

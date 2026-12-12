@@ -42,7 +42,7 @@ describe('FichaTienda', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Patitas Felices' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Secciones de la clínica' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Tienda' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Productos' })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('list', { name: 'Productos' })).toBeInTheDocument();
   });
 

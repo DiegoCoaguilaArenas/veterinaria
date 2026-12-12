@@ -20,6 +20,11 @@ const buscar = asyncHandler(async (req, res) => {
   return ok(res, data, 'Clínicas encontradas', meta);
 });
 
+const listarPublicas = asyncHandler(async (req, res) => {
+  const { clinicas, meta } = await clinicaService.listarPublicas(req.validated.query);
+  return ok(res, clinicas, 'Clínicas activas', meta);
+});
+
 const listarEtiquetas = (_req, res) => ok(res, clinicaService.listarEtiquetas(), 'Etiquetas disponibles');
 
 const obtenerPorSlug = asyncHandler(async (req, res) => {
@@ -85,6 +90,7 @@ const cambiarEstado = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  listarPublicas,
   cercanas,
   buscar,
   listarEtiquetas,

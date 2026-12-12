@@ -4,6 +4,7 @@ const prisma = require('../../config/prisma');
 const AppError = require('../../utils/AppError');
 const { assertTenant } = require('../../utils/tenant');
 const { paginar, metaPaginacion } = require('../../utils/paginacion');
+const { resumenClinicasActivas } = require('../../utils/clinicasActivas');
 const { ESTADO_CLINICA } = require('../../constants/estados');
 const rules = require('./recomendacion.rules');
 
@@ -124,4 +125,30 @@ async function listarPublicas(clinicaId, { especie, categoria, pagina, limite })
   };
 }
 
-module.exports = { listar, crear, actualizar, eliminar, listarPublicas };
+
+// Más recientes primero: la página general de consejos muestra lo último que publicaron las clínicas.
+const ORDEN_RECIENTES = [{ updatedAt: 'desc' }, { id: 'asc' }];
+
+/**
+ * GET /public/recomendaciones — consejos activos de TODAS las clínicas activas (los más recientes primero), con la
+ * clínica que los publicó. Nunca incluye al autor.
+ */
+async function listarGenerales({ especie, categoria, pagina, limite }) {
+  const clinicas = await resumenClinicasActivas();
+  const where = {
+    clinicaId: { in: [...clinicas.keys()] },
+    activa: true,
+    ...(especie ? { especie } : {}),
+    ...(categoria ? { categoria } : {}),
+  };
+  const [total, filas] = await Promise.all([
+    prisma.recomendacion.count({ where }),
+    prisma.recomendacion.findMany({ where, orderBy: ORDEN_RECIENTES, ...paginar({ pagina, limite }) }),
+  ]);
+  return {
+    recomendaciones: filas.map((f) => ({ ...rules.serializarRecomendacionPublica(f), clinica: clinicas.get(f.clinicaId) })),
+    meta: metaPaginacion(total, { pagina, limite }),
+  };
+}
+
+module.exports = { listar, crear, actualizar, eliminar, listarPublicas, listarGenerales };

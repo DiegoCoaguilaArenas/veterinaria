@@ -133,8 +133,8 @@ function appAislada(entorno) {
 // ---------------------------------------------------------------------------------------------
 
 describe('paridad entre las rutas de Express y el spec', () => {
-  it('guardián: Express registra exactamente 96 rutas (sin contar /api/docs*)', () => {
-    expect(rutasExpress).toHaveLength(96);
+  it('guardián: Express registra exactamente 100 rutas (sin contar /api/docs*)', () => {
+    expect(rutasExpress).toHaveLength(100);
     // Si el helper dejara de ver los routers anidados (cambio de internos de Express) esto avisa.
     expect(clavesExpress).toEqual(
       expect.arrayContaining([
@@ -208,8 +208,8 @@ describe('paridad entre las rutas de Express y el spec', () => {
     }
   });
 
-  it('el spec documenta exactamente 96 operaciones', () => {
-    expect(operaciones).toHaveLength(96);
+  it('el spec documenta exactamente 100 operaciones', () => {
+    expect(operaciones).toHaveLength(100);
   });
 
   it('listarRutas no devuelve rutas duplicadas ni las de la propia documentación', () => {
@@ -414,6 +414,11 @@ describe('operaciones públicas y protegidas (sin token)', () => {
     // Sin q ni etiquetas la validación del query falla antes de buscar nada.
     'GET /public/clinicas/buscar': { status: 400, code: 'VALIDATION_ERROR' },
     'GET /public/etiquetas': { status: 200 },
+    // Listados generales de toda la plataforma: responden 200 sin token; el detalle de un producto inexistente, 404.
+    'GET /public/clinicas': { status: 200 },
+    'GET /public/recomendaciones': { status: 200 },
+    'GET /public/productos': { status: 200 },
+    'GET /public/productos/{id}': { status: 404, code: 'PRODUCTO_NO_ENCONTRADO' },
     'GET /public/clinicas/{clinicaId}/veterinarios': { status: 404, code: 'CLINICA_NO_ENCONTRADA' },
     // Sin `fecha` (obligatoria) la validación del query falla antes de buscar nada.
     'GET /public/clinicas/{clinicaId}/veterinarios/{id}/disponibilidad': { status: 400, code: 'VALIDATION_ERROR' },
@@ -430,8 +435,8 @@ describe('operaciones públicas y protegidas (sin token)', () => {
     'GET /public/adopciones/{id}/fotos/{fotoId}': { status: 404, code: 'FOTO_NO_ENCONTRADA' },
   };
 
-  it('guardián: 17 operaciones son públicas', () => {
-    expect(OPERACIONES_PUBLICAS).toHaveLength(17);
+  it('guardián: 21 operaciones son públicas', () => {
+    expect(OPERACIONES_PUBLICAS).toHaveLength(21);
   });
 
   it('el caso esperado de cada operación pública está definido (y no sobra ninguno)', () => {
@@ -453,7 +458,7 @@ describe('operaciones públicas y protegidas (sin token)', () => {
 
   const protegidas = operaciones.filter((o) => !OPERACIONES_PUBLICAS.includes(o.clave));
 
-  it('guardián: 79 operaciones son protegidas (96 menos las 17 públicas)', () => {
+  it('guardián: 79 operaciones son protegidas (100 menos las 21 públicas)', () => {
     expect(protegidas).toHaveLength(79);
   });
 
@@ -489,7 +494,7 @@ describe('GET /api/docs.json', () => {
     expect(res.body.openapi).toBe('3.0.3');
     expect(res.body).not.toHaveProperty('success');
     expect(res.body).not.toHaveProperty('data');
-    expect(Object.keys(res.body.paths)).toHaveLength(70);
+    expect(Object.keys(res.body.paths)).toHaveLength(74);
   });
 
   it('sirve exactamente el spec de crearEspecificacion con servers[0].url = "/api" (DOCS_SERVER_URL por defecto)', async () => {
@@ -605,8 +610,8 @@ describe('documentación desactivada (DOCS_ENABLED)', () => {
       esperarError(await request(sinDocs).post('/api/auth/login').send({}), 400, 'VALIDATION_ERROR');
     });
 
-    it('listarRutas ve las mismas 96 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
-      expect(listarRutas(sinDocs)).toHaveLength(96);
+    it('listarRutas ve las mismas 100 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
+      expect(listarRutas(sinDocs)).toHaveLength(100);
     });
 
     it('las rutas nuevas (veterinarios, historia clínica y cambio de contraseña) siguen montadas sin documentación', async () => {

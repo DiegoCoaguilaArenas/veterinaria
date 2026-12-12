@@ -44,6 +44,9 @@ router.use('/recomendaciones', recomendacionRoutes);
 
 // Público (sin autenticación): catálogo de servicios activos de una clínica, búsqueda de clínicas y etiquetas.
 // El orden importa: los montajes más específicos (/:clinicaId/servicios y /:clinicaId/productos) van antes que /public/clinicas.
+// Listados generales de toda la plataforma (consejos y tienda): rutas sin clínica.
+router.use('/public/recomendaciones', recomendacionRoutes.generalRouter);
+router.use('/public/productos', productoRoutes.generalRouter);
 router.use('/public/clinicas/:clinicaId/servicios', servicioRoutes.publicRouter);
 router.use('/public/clinicas/:clinicaId/productos', productoRoutes.publicRouter);
 router.use('/public/clinicas/:clinicaId/recomendaciones', recomendacionRoutes.publicRouter);

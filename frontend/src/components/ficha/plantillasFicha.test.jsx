@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTenant } from '../../context/TenantProvider';
 import { listarEtiquetas } from '../../services/clinicaService';
+import { listarProductosPublicos } from '../../services/productoService';
+import { listarRecomendacionesPublicas } from '../../services/recomendacionService';
 import { listarServiciosPublicos } from '../../services/servicioService';
 import { renderConProviders } from '../../test/utils';
 import { CLINICA, ETIQUETAS, SERVICIOS, errorApi } from './ficha.fixtures';
@@ -11,6 +13,9 @@ import FichaMosaico from './FichaMosaico';
 
 vi.mock('../../services/clinicaService');
 vi.mock('../../services/servicioService');
+// La plantilla Consultorio adelanta los consejos y los productos de la clínica: sin datos, pero sin salir a la red.
+vi.mock('../../services/productoService');
+vi.mock('../../services/recomendacionService');
 vi.mock('../../context/TenantProvider', () => ({ useTenant: vi.fn() }));
 
 const PLANTILLAS = [
@@ -27,6 +32,8 @@ function montar(Componente, clinica = CLINICA) {
 beforeEach(() => {
   vi.mocked(listarEtiquetas).mockReset().mockResolvedValue(ETIQUETAS);
   vi.mocked(listarServiciosPublicos).mockReset().mockResolvedValue(SERVICIOS);
+  vi.mocked(listarProductosPublicos).mockResolvedValue({ data: [], meta: { total: 0, pagina: 1, limite: 3, paginas: 1 } });
+  vi.mocked(listarRecomendacionesPublicas).mockResolvedValue({ data: [], meta: { total: 0, pagina: 1, limite: 3, paginas: 1 } });
 });
 
 describe.each(PLANTILLAS)('Ficha $nombre', ({ Componente, regionEspecialidades }) => {

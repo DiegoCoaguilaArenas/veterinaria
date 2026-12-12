@@ -22,6 +22,7 @@ const CLINICA = {
   logoUrl: null,
   colorPrimario: '#0F766E',
   colorSecundario: '#F59E0B',
+  plantilla: 'MOSAICO', // con la marca de la clínica en la cabecera (la plantilla Consultorio usa la de la plataforma)
 };
 
 function montar({ usuario = usuarioDePrueba('CLIENTE'), ruta = '/c/patitas-felices' } = {}) {
@@ -42,6 +43,23 @@ beforeEach(() => {
   vi.mocked(obtenerClinicaPorSlug).mockResolvedValue(CLINICA);
   vi.mocked(listarFavoritos).mockReset().mockResolvedValue([]);
   vi.mocked(agregarFavorito).mockReset().mockResolvedValue(CLINICA);
+});
+
+describe('ClinicaLayout: cabecera según la plantilla', () => {
+  it('la plantilla Consultorio (CLASICA) usa la cabecera de la plataforma y el pie; las otras, la de marca de la clínica', async () => {
+    vi.mocked(obtenerClinicaPorSlug).mockResolvedValue({ ...CLINICA, plantilla: 'CLASICA' });
+    const { unmount } = montar({ usuario: null });
+    await screen.findByRole('heading', { name: 'Ficha (página)' });
+    expect(screen.getByRole('navigation', { name: 'Secciones' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Explora' })).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(obtenerClinicaPorSlug).mockResolvedValue(CLINICA);
+    montar({ usuario: null });
+    await screen.findByRole('heading', { name: 'Ficha (página)' });
+    expect(screen.queryByRole('navigation', { name: 'Secciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Explora' })).not.toBeInTheDocument();
+  });
 });
 
 describe('ClinicaLayout: corazón de favoritas (mejora C4)', () => {

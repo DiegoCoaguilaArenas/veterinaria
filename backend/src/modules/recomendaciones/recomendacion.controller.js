@@ -32,4 +32,10 @@ const listarPublicas = asyncHandler(async (req, res) => {
   return ok(res, recomendaciones, 'Recomendaciones de la clínica', meta);
 });
 
-module.exports = { listar, crear, actualizar, eliminar, listarPublicas };
+// Consejos de toda la plataforma (sin clínica en la ruta): los más recientes de las clínicas activas.
+const listarGenerales = asyncHandler(async (req, res) => {
+  const { recomendaciones, meta } = await recomendacionService.listarGenerales(req.validated.query);
+  return ok(res, recomendaciones, 'Recomendaciones de las clínicas', meta);
+});
+
+module.exports = { listar, crear, actualizar, eliminar, listarPublicas, listarGenerales };

@@ -4,12 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLINICA as CLINICA_BASE, ETIQUETAS, SERVICIOS, errorApi } from '../../components/ficha/ficha.fixtures';
 import { TenantProvider, useTenant } from '../../context/TenantProvider';
 import { listarEtiquetas, obtenerClinicaPorSlug } from '../../services/clinicaService';
+import { listarProductosPublicos } from '../../services/productoService';
+import { listarRecomendacionesPublicas } from '../../services/recomendacionService';
 import { listarServiciosPublicos } from '../../services/servicioService';
 import { renderConProviders } from '../../test/utils';
 import FichaClinica from './FichaClinica';
 
 vi.mock('../../services/clinicaService');
 vi.mock('../../services/servicioService');
+// La plantilla Consultorio adelanta los consejos y los productos de la clínica: sin datos, pero sin salir a la red.
+vi.mock('../../services/productoService');
+vi.mock('../../services/recomendacionService');
 // Con el TenantProvider real salvo en las pruebas que necesitan fijar el estado del tenant (ver `conTenantFalso`).
 vi.mock('../../context/TenantProvider', async (importar) => {
   const real = await importar();
@@ -48,6 +53,8 @@ beforeEach(async () => {
   vi.mocked(useTenant).mockImplementation(useTenantReal);
   vi.mocked(obtenerClinicaPorSlug).mockReset().mockResolvedValue(CLINICA);
   vi.mocked(listarServiciosPublicos).mockReset().mockResolvedValue(SERVICIOS);
+  vi.mocked(listarProductosPublicos).mockResolvedValue({ data: [], meta: { total: 0, pagina: 1, limite: 3, paginas: 1 } });
+  vi.mocked(listarRecomendacionesPublicas).mockResolvedValue({ data: [], meta: { total: 0, pagina: 1, limite: 3, paginas: 1 } });
   vi.mocked(listarEtiquetas).mockReset().mockResolvedValue(ETIQUETAS);
 });
 

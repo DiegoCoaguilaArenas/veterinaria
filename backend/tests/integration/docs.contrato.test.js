@@ -5096,3 +5096,54 @@ describe('el validador de contrato detecta deriva', () => {
     expect(compilar).toHaveBeenCalledTimes(1); // las siguientes reutilizan el validador compilado
   });
 });
+
+// =================================================================================================
+// Listados públicos generales (toda la plataforma) y detalle público de un producto
+// =================================================================================================
+
+describe('contrato: catálogo público general', () => {
+  const { crearProducto: crearProductoGeneral, crearRecomendacion: crearRecomendacionGeneral } = require('../helpers/factories');
+
+  describe('GET /public/clinicas', () => {
+    it('200 sin token: ClinicaPublica de las clínicas activas, con meta; 400 con una query inválida', async () => {
+      const cuerpo = conforme('GET', '/public/clinicas', await api().get('/api/public/clinicas'), 200);
+      expect(cuerpo.data.map((c) => c.slug)).toEqual(['clinica-norte', 'clinica-sur']);
+      sinCamposSinDocumentar('ClinicaPublica', cuerpo.data[0]);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/clinicas', await api().get('/api/public/clinicas?limite=500'), 400));
+    });
+  });
+
+  describe('GET /public/recomendaciones', () => {
+    it('200 sin token: RecomendacionGeneral (con la clínica, sin autor); 400 con una query inválida', async () => {
+      crearRecomendacionGeneral(db, esc.clinicas.A.id, esc.usuarios.vetA1.id, { titulo: 'Paseos diarios' });
+      const cuerpo = conforme('GET', '/public/recomendaciones', await api().get('/api/public/recomendaciones'), 200);
+      expect(cuerpo.data.map((r) => r.titulo)).toEqual(['Paseos diarios']);
+      expect(cuerpo.data[0].clinica.slug).toBe('clinica-norte');
+      sinCamposSinDocumentar('RecomendacionGeneral', cuerpo.data[0]);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/recomendaciones', await api().get('/api/public/recomendaciones?especie=DRAGON'), 400));
+    });
+  });
+
+  describe('GET /public/productos', () => {
+    it('200 sin token: ProductoGeneral (con la clínica) solo de productos activos; 400 con una query inválida', async () => {
+      crearProductoGeneral(db, esc.clinicas.B.id, { nombre: 'Visible' });
+      crearProductoGeneral(db, esc.clinicas.B.id, { nombre: 'Oculto', activo: false });
+      const cuerpo = conforme('GET', '/public/productos', await api().get('/api/public/productos'), 200);
+      expect(cuerpo.data.map((p) => p.nombre)).toEqual(['Visible']);
+      sinCamposSinDocumentar('ProductoGeneral', cuerpo.data[0]);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/productos', await api().get('/api/public/productos?pagina=0'), 400));
+    });
+  });
+
+  describe('GET /public/productos/{id}', () => {
+    it('200 ProductoGeneral; 404 PRODUCTO_NO_ENCONTRADO (oculto) y 400 con un id inválido', async () => {
+      const visible = crearProductoGeneral(db, esc.clinicas.A.id, { nombre: 'Collar' });
+      const oculto = crearProductoGeneral(db, esc.clinicas.A.id, { nombre: 'Oculto', activo: false });
+      const cuerpo = conforme('GET', '/public/productos/{id}', await api().get(`/api/public/productos/${visible.id}`), 200);
+      expect(cuerpo.data.clinica.slug).toBe('clinica-norte');
+      sinCamposSinDocumentar('ProductoGeneral', cuerpo.data);
+      expect(conforme('GET', '/public/productos/{id}', await api().get(`/api/public/productos/${oculto.id}`), 404).error.code).toBe('PRODUCTO_NO_ENCONTRADO');
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/productos/{id}', await api().get('/api/public/productos/no-es-uuid'), 400));
+    });
+  });
+});
