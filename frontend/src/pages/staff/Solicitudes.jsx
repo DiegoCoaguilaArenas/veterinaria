@@ -12,6 +12,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
 import { useAuth } from '../../context/AuthContext';
+import ResumenPanel from '../../components/panel/ResumenPanel';
 import { useSolicitudes } from '../../context/SolicitudesProvider';
 import { useToast } from '../../context/ToastProvider';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -55,7 +56,7 @@ export default function Solicitudes() {
   const esAdmin = usuario?.rol === ROLES.ADMIN_CLINICA;
   const esVet = usuario?.rol === ROLES.VETERINARIO;
   const toast = useToast();
-  const { refrescar } = useSolicitudes();
+  const { refrescar, pendientes, noLeidas } = useSolicitudes();
   const { confirmar, dialogo } = useConfirmacion();
   const idVencidas = useId();
 
@@ -190,6 +191,15 @@ export default function Solicitudes() {
             ? 'Citas que los clientes pidieron y esperan respuesta de la clínica.'
             : 'Citas que los clientes te pidieron y esperan tu respuesta.'
         }
+      />
+
+      <ResumenPanel
+        etiqueta="Resumen de solicitudes"
+        items={[
+          { titulo: 'En la bandeja', valor: total, nota: 'Solicitudes por responder' },
+          { titulo: 'Por responder', valor: pendientes, nota: 'Aún sin aceptar ni rechazar' },
+          { titulo: 'Sin leer', valor: noLeidas, nota: 'Aún no las abriste' },
+        ]}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">

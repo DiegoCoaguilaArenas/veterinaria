@@ -9,6 +9,7 @@ import Field from '../ui/Field';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
+import ResumenPanel from '../panel/ResumenPanel';
 import ProductoForm from './ProductoForm';
 import ProductoImagen from './ProductoImagen';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -262,6 +263,16 @@ export default function ProductoList({ puedeEditar = false }) {
 
   return (
     <section aria-label="Productos de la clínica" className="flex flex-col gap-4">
+      {data && (
+        <ResumenPanel
+          etiqueta="Resumen de productos"
+          items={[
+            { titulo: 'En el listado', valor: meta?.total ?? productos.length, nota: hayFiltros ? 'Con los filtros elegidos' : 'Productos del catálogo' },
+            { titulo: 'Visibles', valor: productos.filter((p) => p.activo).length, nota: 'En la tienda (esta página)' },
+            { titulo: 'Con poco stock', valor: productos.filter((p) => p.stockBajo).length, nota: 'Pocas unidades (esta página)' },
+          ]}
+        />
+      )}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">

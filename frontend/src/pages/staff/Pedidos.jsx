@@ -11,6 +11,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
 import { useAuth } from '../../context/AuthContext';
+import ResumenPanel from '../../components/panel/ResumenPanel';
 import { usePedidos } from '../../context/PedidosProvider';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useFetch } from '../../hooks/useFetch';
@@ -207,6 +208,19 @@ export default function Pedidos() {
             ? 'Pedidos de tu tienda para recoger y pagar en la clínica. Confirmar descuenta el stock.'
             : 'Pedidos de la tienda de la clínica (solo lectura).'
         }
+      />
+
+      <ResumenPanel
+        etiqueta="Resumen de pedidos"
+        items={[
+          { titulo: 'En el listado', valor: meta?.total ?? pedidos.length, nota: estado ? 'Con el estado elegido' : 'De todos los estados' },
+          ...(esAdmin
+            ? [
+                { titulo: 'Por preparar', valor: contador.pendientes, nota: 'Pendientes de tu respuesta' },
+                { titulo: 'Sin leer', valor: contador.noLeidas, nota: 'Pedidos nuevos' },
+              ]
+            : []),
+        ]}
       />
 
       <div className="mb-4 w-full sm:w-56">

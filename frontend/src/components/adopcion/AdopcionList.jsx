@@ -9,6 +9,7 @@ import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
 import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
+import ResumenPanel from '../panel/ResumenPanel';
 import AdopcionForm from './AdopcionForm';
 import FotoMascota from './FotoMascota';
 import { EstadoAdopcionBadge } from './Insignias';
@@ -205,6 +206,16 @@ export default function AdopcionList() {
 
   return (
     <section aria-label="Mascotas en adopción" className="flex flex-col gap-4">
+      {data && (
+        <ResumenPanel
+          etiqueta="Resumen de adopciones"
+          items={[
+            { titulo: 'En el listado', valor: meta?.total ?? mascotas.length, nota: 'Mascotas publicadas' },
+            { titulo: 'Disponibles', valor: mascotas.filter((m) => m.estado === 'DISPONIBLE').length, nota: 'Buscan un hogar (esta página)' },
+            { titulo: 'Con hogar', valor: mascotas.filter((m) => m.estado === 'ADOPTADA').length, nota: 'Ya fueron adoptadas (esta página)' },
+          ]}
+        />
+      )}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
           <Field id="estado-adopcion-panel" etiqueta="Estado">

@@ -5,6 +5,7 @@ import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import ResumenPanel from '../panel/ResumenPanel';
 import EmptyState from '../ui/EmptyState';
 import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
@@ -202,6 +203,16 @@ export default function ServicioList({ puedeEditar = false }) {
 
   return (
     <section aria-label="Servicios de la clínica" className="flex flex-col gap-4">
+      {Array.isArray(servicios) && (
+        <ResumenPanel
+          etiqueta="Resumen de servicios"
+          items={[
+            { titulo: 'En el listado', valor: servicios.length, nota: 'Servicios de la clínica' },
+            { titulo: 'Activos', valor: servicios.filter((s) => s.activo !== false).length, nota: 'Los clientes pueden reservarlos' },
+            { titulo: 'Ocultos', valor: servicios.filter((s) => s.activo === false).length, nota: 'Fuera del catálogo público' },
+          ]}
+        />
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="w-full sm:w-48">
           <Field id="filtro-servicios" etiqueta="Mostrar">

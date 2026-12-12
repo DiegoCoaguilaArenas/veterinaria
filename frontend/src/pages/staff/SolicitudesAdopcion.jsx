@@ -11,6 +11,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
 import { useAuth } from '../../context/AuthContext';
+import ResumenPanel from '../../components/panel/ResumenPanel';
 import { useSolicitudesAdopcion } from '../../context/SolicitudesAdopcionProvider';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useFetch } from '../../hooks/useFetch';
@@ -199,6 +200,15 @@ export default function SolicitudesAdopcion() {
   return (
     <>
       <PageHeader titulo="Solicitudes de adopción" descripcion="Quienes quieren adoptar a tus mascotas. Aprueba una sola por mascota o rechaza con un motivo." />
+
+      <ResumenPanel
+        etiqueta="Resumen de solicitudes de adopción"
+        items={[
+          { titulo: 'En el listado', valor: meta?.total ?? solicitudes.length, nota: estado ? 'Con el estado elegido' : 'De todos los estados' },
+          { titulo: 'Por responder', valor: contador.pendientes, nota: 'Familias esperando respuesta' },
+          { titulo: 'Sin leer', valor: contador.noLeidas, nota: 'Aún no las abriste' },
+        ]}
+      />
 
       <div className="mb-4 w-full sm:w-56">
         <Field id="filtro-solicitudes-adopcion-panel" etiqueta="Estado">

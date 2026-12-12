@@ -49,6 +49,14 @@ describe('ServicioList', () => {
     expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
   });
 
+  it('el resumen cuenta los servicios del listado, los activos y los ocultos', async () => {
+    montar();
+    const resumen = await screen.findByRole('group', { name: 'Resumen de servicios' });
+    expect(within(resumen).getByText('En el listado').nextSibling).toHaveTextContent('2');
+    expect(within(resumen).getByText('Activos').nextSibling).toHaveTextContent('1');
+    expect(within(resumen).getByText('Ocultos').nextSibling).toHaveTextContent('1');
+  });
+
   it('lista los servicios con icono, duración y precio', async () => {
     montar();
 
