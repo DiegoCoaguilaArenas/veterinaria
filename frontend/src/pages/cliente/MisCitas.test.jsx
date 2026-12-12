@@ -54,6 +54,16 @@ describe('MisCitas', () => {
     expect((new Date(params.hasta).getTime() - AHORA.getTime()) / 86400000).toBe(90);
   });
 
+  it('«Antes de tu visita» acompaña a las próximas citas y no aparece en el historial', async () => {
+    const { user } = montar();
+
+    expect(await screen.findByRole('complementary', { name: 'Antes de tu visita' })).toHaveTextContent('Trae el carnet de vacunación');
+
+    await user.click(screen.getByRole('tab', { name: 'Historial' }));
+    await screen.findByRole('tab', { name: 'Historial', selected: true });
+    expect(screen.queryByRole('complementary', { name: 'Antes de tu visita' })).not.toBeInTheDocument();
+  });
+
   it('sin citas próximas muestra el vacío con la acción de reservar', async () => {
     vi.mocked(listarCitas).mockResolvedValue([]);
     montar();

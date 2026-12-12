@@ -5,7 +5,7 @@
 export default function Card({ as: Componente = 'div', padding = true, className = '', children, ...resto }) {
   return (
     <Componente
-      className={`rounded-xl border border-gray-200 bg-white shadow-sm ${padding ? 'p-4 sm:p-5' : ''} ${className}`}
+      className={`rounded-2xl border border-gray-200 bg-white ${padding ? 'p-4 sm:p-5' : ''} ${className}`}
       {...resto}
     >
       {children}

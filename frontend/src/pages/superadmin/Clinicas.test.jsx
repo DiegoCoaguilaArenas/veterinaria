@@ -59,6 +59,14 @@ beforeEach(() => {
 });
 
 describe('Clinicas: estados de la lista', () => {
+  it('el resumen cuenta clínicas registradas, activas y suspendidas (solo sin filtro)', async () => {
+    montar();
+    const resumen = await screen.findByRole('group', { name: 'Resumen de la plataforma' });
+    expect(within(resumen).getByText('Clínicas registradas').nextSibling).toHaveTextContent('2');
+    expect(within(resumen).getByText('Activas').nextSibling).toHaveTextContent('1');
+    expect(within(resumen).getByText('Suspendidas').nextSibling).toHaveTextContent('1');
+  });
+
   it('muestra un indicador de carga y luego la tabla con el total', async () => {
     let resolver;
     vi.mocked(listarClinicas).mockReturnValue(new Promise((resolve) => (resolver = resolve)));

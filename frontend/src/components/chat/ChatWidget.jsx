@@ -113,7 +113,7 @@ export default function ChatWidget({ clinicaSlug }) {
         aria-expanded={abierto}
         aria-controls={idPanel}
         aria-label={abierto ? 'Cerrar asistente' : 'Abrir asistente'}
-        className="fixed right-4 bottom-20 md:bottom-6 md:right-6 z-40 inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-lg hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="fixed right-4 bottom-20 lg:bottom-6 lg:right-6 z-40 inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-lg hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {abierto ? <X size={22} aria-hidden="true" /> : <MessageCircle size={22} aria-hidden="true" />}
         <span aria-hidden="true" className="hidden text-sm font-medium sm:inline">

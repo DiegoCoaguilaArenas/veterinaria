@@ -81,7 +81,7 @@ describe('ChatWidget: visibilidad y botón flotante', () => {
     const boton = screen.getByRole('button', { name: 'Abrir asistente' });
     expect(boton).toHaveAttribute('aria-expanded', 'false');
     expect(boton).toHaveAttribute('aria-controls');
-    for (const clase of ['fixed', 'right-4', 'bottom-20', 'md:bottom-6', 'md:right-6', 'z-40', 'bg-primary', 'text-primary-foreground', 'min-h-[44px]']) {
+    for (const clase of ['fixed', 'right-4', 'bottom-20', 'lg:bottom-6', 'lg:right-6', 'z-40', 'bg-primary', 'text-primary-foreground', 'min-h-[44px]']) {
       expect(boton.className).toContain(clase);
     }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -17,14 +17,19 @@ export function disponibilidad(stock) {
   return { agotado: false, pocas: false, texto: '' };
 }
 
+// Fondos pastel del recuadro de imagen cuando el producto no tiene foto (uno por producto, estable).
+const PASTELES = ['bg-[#ecf0df]', 'bg-[#f5e4d2]', 'bg-[#eae5f2]', 'bg-[#e1ece5]'];
+const pastelDe = (id = '') => PASTELES[[...String(id)].reduce((suma, c) => suma + c.charCodeAt(0), 0) % PASTELES.length];
+
 // Tres variantes visuales, una por plantilla de la ficha (CLASICA «Consultorio», EDITORIAL «Cercana», MOSAICO «Panel»).
 const VARIANTES = {
   CLASICA: {
-    tarjeta: 'flex gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-col sm:p-4',
-    imagen: 'h-24 w-24 shrink-0 rounded-lg sm:h-40 sm:w-full',
-    cuerpo: 'flex min-w-0 flex-1 flex-col',
-    titulo: 'text-base font-semibold text-gray-900',
-    precio: 'text-base font-bold text-gray-900',
+    tarjeta: 'flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white',
+    imagen: 'h-40 w-full shrink-0 sm:h-44',
+    cuerpo: 'flex min-w-0 flex-1 flex-col p-4 sm:p-5',
+    titulo: 'text-base font-semibold leading-snug text-gray-900 sm:text-[17px]',
+    precio: 'text-xl font-bold text-gray-900',
+    pastel: true,
     estilo: undefined,
     estiloPrecio: undefined,
   },
@@ -59,12 +64,12 @@ export default function TarjetaProducto({ producto, variante = 'CLASICA', enCarr
 
   return (
     <li className={v.tarjeta}>
-      <ProductoImagen ruta={producto.imagenUrl} className={v.imagen} />
+      <ProductoImagen ruta={producto.imagenUrl} className={`${v.imagen} ${v.pastel ? pastelDe(producto.id) : ''}`} />
       <div className={v.cuerpo}>
         <h3 style={v.estilo} className={v.titulo}>
           {producto.nombre}
         </h3>
-        {producto.categoriaNombre && <p className="mt-0.5 text-xs text-gray-600">{producto.categoriaNombre}</p>}
+        {producto.categoriaNombre && <p className="order-first mb-1 text-[11px] font-bold uppercase tracking-wide text-primary">{producto.categoriaNombre}</p>}
         {producto.descripcion && <p className="mt-1 line-clamp-2 text-sm text-gray-700">{producto.descripcion}</p>}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">

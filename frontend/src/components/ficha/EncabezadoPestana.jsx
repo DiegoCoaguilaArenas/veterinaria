@@ -25,10 +25,10 @@ export default function EncabezadoPestana({ plantilla, identidad }) {
     );
   }
   return (
-    <div className="flex items-start gap-4">
-      <LogoClinica ficha={identidad} className="h-14 w-14 rounded-xl border border-gray-200 sm:h-16 sm:w-16" />
+    <div className="mb-4 flex items-center gap-4 rounded-3xl bg-gray-100 p-5 sm:p-7">
+      <LogoClinica ficha={identidad} className="h-16 w-16 rounded-2xl sm:h-20 sm:w-20" textoClase="text-2xl" />
       <div className="min-w-0 flex-1">
-        <PageHeader titulo={identidad.nombre} />
+        <PageHeader titulo={identidad.nombre} className="mb-0" />
       </div>
     </div>
   );

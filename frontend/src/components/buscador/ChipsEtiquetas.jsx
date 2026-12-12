@@ -33,7 +33,7 @@ export default function ChipsEtiquetas({
   }
 
   return (
-    <fieldset className="flex flex-col gap-1">
+    <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className="mb-2 text-sm font-medium text-gray-800">
         O elige lo que buscas <span className="font-normal text-gray-600">(hasta {maximo})</span>
       </legend>

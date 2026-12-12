@@ -23,7 +23,7 @@ export function InsigniaSolicitudes({ className = '' }) {
     <span
       data-testid="insignia-solicitudes"
       aria-hidden="true"
-      className={`ml-auto inline-flex min-w-[1.5rem] items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white ${className}`}
+      className={`ml-auto inline-flex min-w-[1.5rem] items-center justify-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold leading-none text-primary ${className}`}
     >
       {textoDe(noLeidas)}
     </span>

@@ -10,13 +10,15 @@ import { urlDeImagen } from '../../utils/pedidos';
 export default function ProductoImagen({ ruta, alt = '', className = '', iconoSize = 28 }) {
   const url = urlDeImagen(ruta);
   const [rota, setRota] = useState(false);
+  // Fondo por defecto, salvo que quien la usa ponga el suyo (p. ej. los tonos pastel de la tienda).
+  const fondo = /(^|\s)bg-/.test(className) ? '' : 'bg-gray-100';
   useEffect(() => setRota(false), [url]);
 
   if (url && !rota) {
-    return <img src={url} alt={alt} loading="lazy" onError={() => setRota(true)} className={`bg-gray-100 object-cover ${className}`} />;
+    return <img src={url} alt={alt} loading="lazy" onError={() => setRota(true)} className={`${fondo} object-cover ${className}`} />;
   }
   return (
-    <span aria-hidden="true" className={`flex items-center justify-center bg-gray-100 text-gray-400 ${className}`}>
+    <span aria-hidden="true" className={`flex items-center justify-center ${fondo} text-gray-400 ${className}`}>
       <Package size={iconoSize} />
     </span>
   );

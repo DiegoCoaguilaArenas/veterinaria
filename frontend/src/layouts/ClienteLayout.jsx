@@ -27,8 +27,8 @@ const ENLACE_PASSWORD = { to: '/cuenta/password', etiqueta: 'Contraseña', icono
 const ENLACE_FAVORITAS = { to: '/cuenta/favoritos', etiqueta: 'Favoritas', icono: Heart };
 
 const claseSuperior =({ isActive }) =>
-  `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
-    isActive ? 'bg-primary/10 text-primary' : 'text-gray-700 hover:bg-gray-100'
+  `inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold ${
+    isActive ? 'bg-primary text-primary-foreground' : 'text-primary hover:bg-gray-100'
   }`;
 
 const claseInferior = ({ isActive }) =>
@@ -48,16 +48,15 @@ export default function ClienteLayout() {
     <TenantProvider>
       <SaltarAlContenido />
       <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <MarcaClinipet />
-          <nav aria-label="Mi cuenta" className="hidden items-center gap-1 md:flex">
-            {[...ENLACES, ENLACE_FAVORITAS, ENLACE_PASSWORD].map(({ to, etiqueta, icono: Icono, end }) => (
+          <nav aria-label="Mi cuenta" className="hidden items-center gap-1 lg:flex">
+            {[...ENLACES, ENLACE_FAVORITAS, ENLACE_PASSWORD].map(({ to, etiqueta, end }) => (
               <NavLink key={to} to={to} end={end} className={claseSuperior}>
-                <Icono size={18} aria-hidden="true" />
                 {etiqueta}
               </NavLink>
             ))}
-            <span className="mx-2 max-w-[10rem] truncate text-sm text-gray-600" title={usuario?.email}>
+            <span className="mx-2 hidden max-w-[10rem] truncate text-sm text-gray-600 2xl:inline" title={usuario?.email}>
               {usuario?.nombre}
             </span>
             <button
@@ -70,10 +69,10 @@ export default function ClienteLayout() {
             </button>
           </nav>
           <div className="flex items-center">
-            <NavLink to={ENLACE_FAVORITAS.to} aria-label={ENLACE_FAVORITAS.etiqueta} title={ENLACE_FAVORITAS.etiqueta} className={`${claseSuperior} md:hidden`}>
+            <NavLink to={ENLACE_FAVORITAS.to} aria-label={ENLACE_FAVORITAS.etiqueta} title={ENLACE_FAVORITAS.etiqueta} className={`${claseSuperior} lg:hidden`}>
               <Heart size={20} aria-hidden="true" />
             </NavLink>
-            <NavLink to={ENLACE_PASSWORD.to} className={`${claseSuperior} md:hidden`}>
+            <NavLink to={ENLACE_PASSWORD.to} className={`${claseSuperior} lg:hidden`}>
               <KeyRound size={18} aria-hidden="true" />
               {ENLACE_PASSWORD.etiqueta}
             </NavLink>
@@ -81,7 +80,7 @@ export default function ClienteLayout() {
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-5xl px-4 pb-24 pt-6 focus:outline-none md:pb-8">
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-8 focus:outline-none sm:px-6 lg:pb-10">
         <Suspense
           fallback={
             <div className="flex justify-center py-16">
@@ -95,7 +94,7 @@ export default function ClienteLayout() {
 
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {ENLACES.map(({ to, etiqueta, etiquetaCorta, icono: Icono, end }) => (
           <NavLink key={to} to={to} end={end} className={claseInferior}>

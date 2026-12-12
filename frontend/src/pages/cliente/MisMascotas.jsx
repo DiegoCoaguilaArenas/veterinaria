@@ -27,11 +27,17 @@ function fechaNacimientoTexto(valor) {
   }
 }
 
+// Tintes de las tarjetas de mascota (verde y azul suaves, alternados, como en el diseño).
+const TINTES = [
+  { tarjeta: 'border-[#d9e6c3] bg-[#f1f6e6]', avatar: 'bg-[#dfeccb] text-primary' },
+  { tarjeta: 'border-[#cfdcec] bg-[#eaf1fa]', avatar: 'bg-[#d3e1f1] text-[#35607f]' },
+];
+
 function ListaCargando() {
   return (
     <ul aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
       {[0, 1].map((i) => (
-        <li key={i} className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4">
+        <li key={i} className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4">
           <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-1/2" />
@@ -114,14 +120,15 @@ export default function MisMascotas() {
       )}
 
       {!error && mascotas && mascotas.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {mascotas.map((m) => {
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {mascotas.map((m, indice) => {
             const nacimiento = fechaNacimientoTexto(m.fechaNacimiento);
+            const tinte = TINTES[indice % TINTES.length];
             return (
-              <Card as="li" key={m.id} className="flex flex-col gap-3">
+              <Card as="li" key={m.id} className={`flex flex-col gap-3 ${tinte.tarjeta}`}>
                 <div className="flex items-start gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <PawPrint size={24} aria-hidden="true" />
+                  <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${tinte.avatar}`}>
+                    <PawPrint size={26} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-base font-semibold text-gray-900">{m.nombre}</h2>

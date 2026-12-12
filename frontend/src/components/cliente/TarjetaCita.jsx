@@ -10,6 +10,13 @@ import { urlHttpSegura } from '../../utils/tema';
 
 const MODALIDAD = { PRESENCIAL: 'Presencial', VIRTUAL: 'Videoconsulta' };
 
+/** Mes corto y día de una fecha ISO (zona local) para el recuadro de fecha. */
+function mesYDia(iso) {
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return null;
+  return { mes: fecha.toLocaleDateString('es', { month: 'short' }).replace('.', ''), dia: fecha.getDate() };
+}
+
 /**
  * Tarjeta de una cita en "Mis citas".
  * `cita`: { id, fechaHora, modalidad, estado, origen?, leidaEn?, motivoRechazo?, linkReunion?, servicio, mascota, clinica, veterinario }.
@@ -35,13 +42,21 @@ export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHisto
   const virtual = cita.modalidad === 'VIRTUAL';
   const enlace = cita.estado === 'EN_CURSO' ? urlHttpSegura(cita.linkReunion) : null;
   const esperaEnlace = virtual && (cita.estado === 'CONFIRMADA' || (cita.estado === 'EN_CURSO' && !enlace));
+  const fecha = mesYDia(cita.fechaHora);
 
   return (
     <Card as="li" className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <ServicioIcon nombre={cita.servicio?.nombreIcono} size={22} />
-        </span>
+        {fecha ? (
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-primary leading-none text-primary-foreground">
+            <span className="text-[10px] font-semibold uppercase tracking-wide">{fecha.mes}</span>
+            <span className="mt-0.5 text-xl font-semibold">{fecha.dia}</span>
+          </span>
+        ) : (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-primary">
+            <ServicioIcon nombre={cita.servicio?.nombreIcono} size={22} />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-gray-900">{cita.servicio?.nombre ?? 'Cita'}</h3>

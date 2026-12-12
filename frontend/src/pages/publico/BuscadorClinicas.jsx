@@ -5,6 +5,7 @@ import ChipsEtiquetas from '../../components/buscador/ChipsEtiquetas';
 import ResumenInterpretacion from '../../components/buscador/ResumenInterpretacion';
 import SugerenciasBusqueda from '../../components/buscador/SugerenciasBusqueda';
 import ClinicaCard from '../../components/clinicas/ClinicaCard';
+import { InvitacionCuenta, PasosConfianza, Portada } from '../../components/inicio/PortadaInicio';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -15,6 +16,7 @@ import Input from '../../components/ui/Input';
 import PageHeader from '../../components/ui/PageHeader';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
+import { useAuth } from '../../context/AuthContext';
 import { useBuscadorClinicas, MAX_ETIQUETAS } from '../../hooks/useBuscadorClinicas';
 import { useFetch } from '../../hooks/useFetch';
 import { useGeolocalizacion } from '../../hooks/useGeolocalizacion';
@@ -58,6 +60,7 @@ function ListaCargando() {
  * La consulta (`q`, `etiquetas`) vive en la URL para poder compartirla y volver atrás.
  */
 export default function BuscadorClinicas() {
+  const { usuario } = useAuth();
   const geo = useGeolocalizacion();
   const [manual, setManual] = useState(null); // { lat, lng, etiqueta } elegida por el usuario
   const [mostrarManual, setMostrarManual] = useState(false);
@@ -121,6 +124,9 @@ export default function BuscadorClinicas() {
 
   return (
     <>
+      <Portada />
+
+      <div id="buscar" className="scroll-mt-6" />
       <PageHeader
         titulo="Buscar clínicas"
         descripcion="Cuéntanos qué necesita tu mascota y te mostramos las clínicas que pueden ayudar."
@@ -320,6 +326,9 @@ export default function BuscadorClinicas() {
           </>
         )}
       </section>
+
+      <PasosConfianza />
+      {!usuario && <InvitacionCuenta />}
     </>
   );
 }

@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 /** Clases comunes de los controles de formulario (Input, Select, Textarea). */
 export const CLASE_CONTROL =
-  'block w-full min-h-[44px] rounded-lg border bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 sm:text-sm';
+  'block w-full min-h-[44px] rounded-xl border bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 sm:text-sm';
 
 export const claseControl = (invalido, className = '') =>
   `${CLASE_CONTROL} ${

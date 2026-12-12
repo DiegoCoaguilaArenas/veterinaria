@@ -33,17 +33,17 @@ export default function FichaClasica({ pestanas = null }) {
   const { nombre, direccion, telefono, especialidades, servicios, etiquetaDe } = ficha;
 
   return (
-    <div className="mx-auto max-w-3xl pb-24 md:pb-0">
-      <div className="flex items-start gap-4">
-        <LogoClinica ficha={ficha} className="h-14 w-14 rounded-xl border border-gray-200 sm:h-16 sm:w-16" />
+    <div className="mx-auto max-w-6xl pb-24 md:pb-0">
+      <div className="mb-4 flex items-center gap-4 rounded-3xl bg-gray-100 p-5 sm:p-7">
+        <LogoClinica ficha={ficha} className="h-16 w-16 rounded-2xl sm:h-20 sm:w-20" textoClase="text-2xl" />
         <div className="min-w-0 flex-1">
-          <PageHeader titulo={nombre} />
+          <PageHeader titulo={nombre} className="mb-0" />
         </div>
       </div>
 
-      {pestanas && <div className="mb-4">{pestanas}</div>}
+      {pestanas && <div className="mb-5">{pestanas}</div>}
 
-      <Card className="mb-4 flex flex-col gap-2 border-l-4 border-l-primary text-sm text-gray-700">
+      <Card className="mb-4 flex flex-col gap-2 text-sm text-gray-700">
         <h2 className="sr-only">Contacto y ubicación</h2>
         <p className="flex items-start gap-2">
           <MapPin size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
@@ -63,7 +63,7 @@ export default function FichaClasica({ pestanas = null }) {
 
       {/* Fijo abajo en móvil; en pantallas medianas queda en el flujo de la página. */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white p-3 md:static md:mb-6 md:border-0 md:bg-transparent md:p-0">
-        <EnlaceReserva ficha={ficha} className="w-full md:w-auto" />
+        <EnlaceReserva ficha={ficha} variante="acento" className="w-full md:w-auto" />
       </div>
 
       {especialidades.length > 0 && (
@@ -75,7 +75,7 @@ export default function FichaClasica({ pestanas = null }) {
             {especialidades.map((e) => (
               <li key={e.clave}>
                 {/* Texto oscuro sobre blanco y filete de la marca: legible con cualquier color de marca. */}
-                <span className="inline-flex items-center rounded-full border-2 border-primary/60 bg-white px-3 py-1 text-sm font-medium text-gray-900">
+                <span className="inline-flex items-center rounded-full bg-gray-100 px-4 py-1.5 text-sm font-semibold text-primary">
                   {e.nombre}
                 </span>
               </li>
@@ -90,12 +90,12 @@ export default function FichaClasica({ pestanas = null }) {
         </h2>
 
         <EstadoCatalogo ficha={ficha} esqueleto={<CatalogoCargando />}>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {servicios.map((s) => {
               const etiqueta = etiquetaDe(s);
               return (
                 <Card as="li" key={s.id} className="flex gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-primary">
                     <ServicioIcon nombre={s.nombreIcono} size={22} />
                   </span>
                   <div className="min-w-0 flex-1">

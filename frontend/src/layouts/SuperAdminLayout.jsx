@@ -15,10 +15,10 @@ export default function SuperAdminLayout() {
     <TenantProvider>
       <SaltarAlContenido />
       <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <MarcaClinipet to="/superadmin/clinicas" />
-            <span className="hidden rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 sm:inline">
+            <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-gray-500 sm:inline">
               Administración
             </span>
           </div>
@@ -26,8 +26,8 @@ export default function SuperAdminLayout() {
             <NavLink
               to="/superadmin/clinicas"
               className={({ isActive }) =>
-                `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
-                  isActive ? 'bg-primary/10 text-primary' : 'text-gray-700 hover:bg-gray-100'
+                `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold ${
+                  isActive ? 'bg-primary text-primary-foreground' : 'text-primary hover:bg-gray-100'
                 }`
               }
             >
@@ -48,7 +48,7 @@ export default function SuperAdminLayout() {
           </nav>
         </div>
       </header>
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 focus:outline-none">
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none sm:px-6">
         <Suspense
           fallback={
             <div className="flex justify-center py-16">

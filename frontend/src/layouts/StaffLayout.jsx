@@ -1,23 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import {
-  CalendarDays,
-  ClipboardList,
-  Clock,
-  Inbox,
-  KeyRound,
-  Lightbulb,
-  LayoutDashboard,
-  ListChecks,
-  LogOut,
-  Menu,
-  Package,
-  Palette,
-  PawPrint,
-  ShoppingBag,
-  Users,
-  X,
-} from 'lucide-react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import TenantGate from '../components/TenantGate';
 import {
   AnuncioSolicitudes,
@@ -51,49 +34,49 @@ const ChatWidget = lazy(() => import('../components/chat/ChatWidget'));
 // Menú agrupado en secciones (el orden del DOM es el orden de lectura). `soloAdmin`: solo ADMIN_CLINICA.
 // El veterinario ve Productos y Pedidos en solo lectura, sin insignia (no puede marcarlos como leídos).
 const GRUPOS = [
-  { clave: 'inicio', titulo: null, enlaces: [{ to: '/panel', etiqueta: 'Inicio', icono: LayoutDashboard, end: true }] },
+  { clave: 'inicio', titulo: null, enlaces: [{ to: '/panel', etiqueta: 'Inicio', end: true }] },
   {
     clave: 'reservas',
     titulo: 'Reservas',
     enlaces: [
-      { to: '/panel/solicitudes', etiqueta: 'Solicitudes', icono: Inbox, solicitudes: true },
-      { to: '/panel/agenda', etiqueta: 'Agenda', icono: CalendarDays },
-      { to: '/panel/horario', etiqueta: 'Horario', icono: Clock },
-      { to: '/panel/citas', etiqueta: 'Citas de la clínica', icono: ListChecks, soloAdmin: true },
+      { to: '/panel/solicitudes', etiqueta: 'Solicitudes', solicitudes: true },
+      { to: '/panel/agenda', etiqueta: 'Agenda' },
+      { to: '/panel/horario', etiqueta: 'Horario' },
+      { to: '/panel/citas', etiqueta: 'Citas de la clínica', soloAdmin: true },
     ],
   },
   {
     clave: 'tienda',
     titulo: 'Tienda',
     enlaces: [
-      { to: '/panel/productos', etiqueta: 'Productos', icono: Package },
-      { to: '/panel/pedidos', etiqueta: 'Pedidos', icono: ShoppingBag, pedidos: true },
+      { to: '/panel/productos', etiqueta: 'Productos' },
+      { to: '/panel/pedidos', etiqueta: 'Pedidos', pedidos: true },
     ],
   },
   {
     clave: 'adopcion',
     titulo: 'Adopción',
     enlaces: [
-      { to: '/panel/adopciones', etiqueta: 'Mascotas', icono: PawPrint },
-      { to: '/panel/solicitudes-adopcion', etiqueta: 'Solicitudes de adopción', icono: Inbox, adopcion: true },
+      { to: '/panel/adopciones', etiqueta: 'Mascotas' },
+      { to: '/panel/solicitudes-adopcion', etiqueta: 'Solicitudes de adopción', adopcion: true },
     ],
   },
   {
     clave: 'clinica',
     titulo: 'Clínica',
     enlaces: [
-      { to: '/panel/servicios', etiqueta: 'Servicios', icono: ClipboardList },
-      { to: '/panel/recomendaciones', etiqueta: 'Recomendaciones', icono: Lightbulb },
-      { to: '/panel/equipo', etiqueta: 'Equipo', icono: Users, soloAdmin: true },
-      { to: '/panel/marca', etiqueta: 'Marca', icono: Palette, soloAdmin: true },
-      { to: '/panel/password', etiqueta: 'Contraseña', icono: KeyRound },
+      { to: '/panel/servicios', etiqueta: 'Servicios' },
+      { to: '/panel/recomendaciones', etiqueta: 'Recomendaciones' },
+      { to: '/panel/equipo', etiqueta: 'Equipo', soloAdmin: true },
+      { to: '/panel/marca', etiqueta: 'Marca', soloAdmin: true },
+      { to: '/panel/password', etiqueta: 'Contraseña' },
     ],
   },
 ];
 
 const claseEnlace = ({ isActive }) =>
-  `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
-    isActive ? 'bg-primary text-primary-foreground' : 'text-gray-700 hover:bg-gray-100'
+  `flex min-h-[44px] items-center gap-3 rounded-xl px-4 text-[15px] font-medium ${
+    isActive ? 'bg-primary text-primary-foreground' : 'text-gray-800 hover:bg-gray-100'
   }`;
 
 function iniciales(nombre = '') {
@@ -123,17 +106,17 @@ function MarcaClinica() {
           src={logo}
           alt=""
           onError={() => setLogoRoto(true)}
-          className="h-9 w-9 shrink-0 rounded-full bg-white object-cover"
+          className="h-10 w-10 shrink-0 rounded-xl bg-white object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground"
         >
           {iniciales(nombre)}
         </span>
       )}
-      <span className="truncate text-sm font-semibold text-gray-900">{nombre}</span>
+      <span className="line-clamp-2 font-marca text-lg font-semibold leading-tight text-primary">{nombre}</span>
     </div>
   );
 }
@@ -149,18 +132,18 @@ function ContenidoNav({ alNavegar }) {
   return (
     <div className="flex h-full flex-col gap-4">
       <MarcaClinica />
-      <nav aria-label="Panel de la clínica" className="flex flex-1 flex-col gap-3">
+      <nav aria-label="Panel de la clínica" className="flex flex-1 flex-col gap-4">
         {GRUPOS.map(({ clave, titulo, enlaces }) => {
           const visibles = enlaces.filter((e) => !e.soloAdmin || esAdmin);
           if (visibles.length === 0) return null;
           return (
             <div key={clave} role={titulo ? 'group' : undefined} aria-label={titulo ?? undefined} className="flex flex-col gap-1">
               {titulo && (
-                <p aria-hidden="true" className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
+                <p aria-hidden="true" className="px-4 pb-0.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
                   {titulo}
                 </p>
               )}
-              {visibles.map(({ to, etiqueta, icono: Icono, end, solicitudes, pedidos, adopcion }) => (
+              {visibles.map(({ to, etiqueta, end, solicitudes, pedidos, adopcion }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -177,7 +160,6 @@ function ContenidoNav({ alNavegar }) {
                           : undefined
                   }
                 >
-                  <Icono size={20} aria-hidden="true" />
                   {etiqueta}
                   {solicitudes && <InsigniaSolicitudes />}
                   {pedidos && esAdmin && <InsigniaPedidos />}
@@ -188,15 +170,15 @@ function ContenidoNav({ alNavegar }) {
           );
         })}
       </nav>
-      <div className="border-t border-gray-200 pt-3">
-        <p className="truncate text-sm font-medium text-gray-900">{usuario?.nombre}</p>
-        <p className="mb-2 text-xs text-gray-600">{esAdmin ? 'Administrador' : 'Veterinario'}</p>
+      <div className="border-t border-gray-200 pt-4">
+        <p className="truncate px-4 text-sm font-semibold text-gray-900">{usuario?.nombre}</p>
+        <p className="mb-2 px-4 text-xs text-gray-600">{esAdmin ? 'Administrador' : 'Veterinario'}</p>
         <button
           type="button"
           onClick={() => logout()}
-          className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
+          className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-4 text-[15px] font-medium text-gray-700 hover:bg-gray-100"
         >
-          <LogOut size={20} aria-hidden="true" />
+          <LogOut size={18} aria-hidden="true" />
           Salir
         </button>
       </div>
@@ -253,6 +235,23 @@ function Drawer({ abierto, onCerrar }) {
   );
 }
 
+/** «Ver mi página ↗»: abre la ficha pública de la clínica (solo escritorio; el móvil ya tiene su cabecera). */
+function EnlacePagina() {
+  const { clinica } = useTenant();
+  if (!clinica?.slug) return null;
+  return (
+    <div className="mb-2 hidden justify-end lg:flex">
+      <Link
+        to={`/c/${clinica.slug}`}
+        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-primary hover:underline"
+      >
+        Ver mi página
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
 function Estructura() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const botonMenuRef = useRef(null);
@@ -265,7 +264,7 @@ function Estructura() {
       <AnuncioSolicitudesAdopcion />
 
       {/* Barra superior (móvil y tablet) */}
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-gray-200 bg-white px-3 py-1 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-gray-200 bg-white px-3 py-1.5 lg:hidden">
         <button
           ref={botonMenuRef}
           type="button"
@@ -283,12 +282,13 @@ function Estructura() {
 
       <div className="lg:flex">
         {/* Barra lateral fija (escritorio) */}
-        <aside className="hidden w-64 shrink-0 border-r border-gray-200 bg-white p-4 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
+        <aside className="hidden w-64 shrink-0 border-r border-gray-200 bg-white p-5 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
           <ContenidoNav />
         </aside>
 
-        <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 focus:outline-none lg:px-8">
+        <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 focus:outline-none lg:px-10 lg:py-8">
           <div className="mx-auto max-w-6xl">
+            <EnlacePagina />
             <TenantGate>
               <Suspense
                 fallback={

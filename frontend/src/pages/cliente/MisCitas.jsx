@@ -19,6 +19,8 @@ import { cancelarCita, listarCitas } from '../../services/citaService';
 import { rangoPasado, rangoProximo } from '../../utils/fecha';
 import { fechaHora } from '../../utils/formato';
 
+const CONSEJOS_VISITA = ['Llega 10 minutos antes.', 'Trae el carnet de vacunación.', 'Anota tus preguntas para el veterinario.'];
+
 const PESTANAS = [
   { id: 'proximas', etiqueta: 'Próximas' },
   { id: 'historial', etiqueta: 'Historial' },
@@ -39,7 +41,7 @@ function ListaCargando() {
   return (
     <ul aria-hidden="true" className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
-        <li key={i} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-4">
+        <li key={i} className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-4">
           <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-1/2" />
@@ -121,7 +123,7 @@ export default function MisCitas() {
     <>
       <PageHeader titulo="Mis citas" descripcion="Tus próximas citas y tu historial." />
 
-      <div role="tablist" aria-label="Tipo de citas" className="mb-4 flex gap-1 border-b border-gray-200">
+      <div role="tablist" aria-label="Tipo de citas" className="mb-5 inline-flex gap-1 rounded-xl bg-gray-100 p-1">
         {PESTANAS.map(({ id, etiqueta }, indice) => {
           const activa = pestana === id;
           return (
@@ -135,8 +137,8 @@ export default function MisCitas() {
               tabIndex={activa ? 0 : -1}
               onClick={() => setPestana(id)}
               onKeyDown={(e) => alTeclear(e, indice)}
-              className={`-mb-px min-h-[44px] border-b-2 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
-                activa ? 'border-primary text-primary' : 'border-transparent text-gray-600 hover:text-gray-900'
+              className={`min-h-[44px] rounded-lg px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                activa ? 'bg-primary text-primary-foreground' : 'text-gray-700 hover:text-gray-900'
               }`}
             >
               {etiqueta}
@@ -177,7 +179,8 @@ export default function MisCitas() {
         )}
 
         {!error && citas && citas.length > 0 && (
-          <div className="flex flex-col gap-6">
+          <div className={esProximas ? 'grid items-start gap-6 lg:grid-cols-[1fr_20rem]' : ''}>
+            <div className="flex flex-col gap-6">
             {solicitudes.length > 0 && (
               <section aria-labelledby="titulo-solicitudes">
                 <h2 id="titulo-solicitudes" className="mb-1 text-base font-semibold text-gray-900">
@@ -212,6 +215,29 @@ export default function MisCitas() {
                   ))}
                 </ul>
               </section>
+            )}
+            </div>
+            {esProximas && (
+              <aside aria-labelledby="antes-visita" className="rounded-2xl border border-gray-200 bg-gray-100 p-5">
+                <h2 id="antes-visita" className="text-lg font-semibold text-primary">
+                  Antes de tu visita
+                </h2>
+                <p className="mb-3 text-sm text-gray-600">Unos pasos sencillos para que la consulta sea más cómoda.</p>
+                <ol className="flex flex-col gap-2">
+                  {CONSEJOS_VISITA.map((c, i) => (
+                    <li key={c} className="flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm text-gray-800">
+                      <span aria-hidden="true" className="rounded-lg bg-gray-100 px-2 py-1 text-xs font-bold text-primary">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {c}
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 rounded-xl bg-white px-3 py-2.5 text-xs text-gray-600">
+                  <strong className="block text-sm font-semibold text-primary">¿Necesitas cambiar la hora?</strong>
+                  Contacta con la clínica para consultar opciones.
+                </p>
+              </aside>
             )}
           </div>
         )}

@@ -79,8 +79,9 @@ function Acciones({ clinica, onCambiar, deshabilitado }) {
         </Button>
       ) : (
         <Button
-          variante="peligro"
+          variante="secundario"
           tamano="sm"
+          className="text-red-700"
           icono={PowerOff}
           disabled={deshabilitado}
           aria-label={`Suspender ${clinica.nombre}`}
@@ -95,7 +96,7 @@ function Acciones({ clinica, onCambiar, deshabilitado }) {
 
 function TablaClinicas({ clinicas, ...acciones }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Clínicas de la plataforma</caption>
         <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600">
@@ -253,6 +254,21 @@ export default function Clinicas() {
             Cerrar resumen
           </button>
         </Alert>
+      )}
+
+      {data && !error && estado === '' && (
+        <div role="group" aria-label="Resumen de la plataforma" className="mb-6 grid gap-4 sm:grid-cols-3">
+          {[
+            { etiqueta: 'Clínicas registradas', valor: clinicas.length, tono: 'text-primary' },
+            { etiqueta: 'Activas', valor: clinicas.filter((c) => c.estado === 'ACTIVA').length, tono: 'text-primary' },
+            { etiqueta: 'Suspendidas', valor: clinicas.filter((c) => c.estado === 'SUSPENDIDA').length, tono: 'text-amber-700' },
+          ].map(({ etiqueta, valor, tono }) => (
+            <Card key={etiqueta}>
+              <p className="text-sm text-gray-600">{etiqueta}</p>
+              <p className={`text-3xl font-semibold ${tono}`}>{valor}</p>
+            </Card>
+          ))}
+        </div>
       )}
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

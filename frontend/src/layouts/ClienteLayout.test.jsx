@@ -53,7 +53,7 @@ describe('ClienteLayout', () => {
     const enCabecera = enlaces.find((a) => !a.closest('nav'));
     expect(enCabecera).toHaveAttribute('href', '/cuenta/favoritos');
     expect(enCabecera.closest('header')).not.toBeNull();
-    expect(enCabecera.className).toContain('md:hidden');
+    expect(enCabecera.className).toContain('lg:hidden');
     expect(enCabecera.className).toContain('min-h-[44px]');
     expect(enCabecera).toHaveTextContent(''); // solo icono
     // No ocupa un sitio de la barra inferior (se queda en 6 elementos).
@@ -68,7 +68,7 @@ describe('ClienteLayout', () => {
     const enCabecera = enlaces.find((a) => !a.closest('nav'));
     expect(enCabecera).toHaveAttribute('href', '/cuenta/password');
     expect(enCabecera.closest('header')).not.toBeNull();
-    expect(enCabecera.className).toContain('md:hidden');
+    expect(enCabecera.className).toContain('lg:hidden');
     expect(enCabecera.className).toContain('min-h-[44px]');
   });
 
@@ -110,7 +110,7 @@ describe('ClienteLayout', () => {
     const barra = screen.getByRole('navigation', { name: 'Navegación móvil' });
     expect(barra.compareDocumentPosition(boton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(boton.className).toContain('bottom-20');
-    expect(boton.className).toContain('md:bottom-6');
+    expect(boton.className).toContain('lg:bottom-6');
     expect(barra.contains(boton)).toBe(false);
   });
 });

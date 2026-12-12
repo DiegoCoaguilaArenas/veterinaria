@@ -1,13 +1,16 @@
 import { forwardRef, isValidElement } from 'react';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
 
 const VARIANTES = {
   primario: 'bg-primary text-primary-foreground hover:bg-primary/90',
   secundario: 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50',
   peligro: 'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
   fantasma: 'text-gray-700 hover:bg-gray-100',
+  // Tonal (como «Filtros» en el diseño) y acento (color secundario de la marca: llamadas a la acción destacadas).
+  suave: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
+  acento: 'bg-secondary text-secondary-foreground hover:bg-secondary/90',
 };
 
 // Objetivo táctil de al menos 44 px; el tamaño `sm` se compacta solo en pantallas con puntero fino.
@@ -23,7 +26,7 @@ export function claseBoton({ variante = 'primario', tamano = 'md', className = '
 
 /**
  * Botón del sistema de diseño.
- * Props: variante ('primario' | 'secundario' | 'peligro' | 'fantasma'), tamano ('md' | 'sm'),
+ * Props: variante ('primario' | 'secundario' | 'peligro' | 'fantasma' | 'suave' | 'acento'), tamano ('md' | 'sm'),
  *   cargando (deshabilita y muestra un spinner), icono (componente de lucide o elemento),
  *   as (p. ej. `Link` de react-router para un enlace con aspecto de botón) y el resto de props del elemento.
  * `type` es "button" por defecto (no envía formularios sin querer).

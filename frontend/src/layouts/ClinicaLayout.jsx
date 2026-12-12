@@ -25,7 +25,7 @@ function Cabecera() {
   if (loading || error || !clinica) {
     return (
       <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center px-4">
+        <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
           <MarcaClinipet />
         </div>
       </header>
@@ -71,7 +71,7 @@ export default function ClinicaLayout() {
     <TenantProvider slug={slug}>
       <SaltarAlContenido />
       <Cabecera />
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 focus:outline-none">
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none sm:px-6">
         <TenantGate>
           <Suspense
             fallback={

@@ -22,7 +22,7 @@ const RETARDO_BUSQUEDA_MS = 350;
 
 // Cuadrícula según la plantilla: una columna a 375 px y más columnas al crecer (la densidad cambia con la plantilla).
 const REJILLAS = {
-  CLASICA: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3',
+  CLASICA: 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4',
   EDITORIAL: 'grid gap-x-8 gap-y-10 sm:grid-cols-2',
   MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4',
 };
@@ -31,7 +31,7 @@ function Esqueleto({ variante }) {
   return (
     <div aria-hidden="true" className={REJILLAS[variante] ?? REJILLAS.CLASICA}>
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-col">
+        <div key={i} className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-3 sm:flex-col">
           <Skeleton className="h-24 w-24 shrink-0 rounded-lg sm:h-40 sm:w-full" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-2/3" />
@@ -208,8 +208,8 @@ export default function TiendaClinica({ variante = 'CLASICA' }) {
               setCategoria(valor);
               setPagina(1);
             }}
-            className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              categoria === valor ? 'border-primary bg-primary text-primary-foreground' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+            className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              categoria === valor ? 'border-primary bg-primary text-primary-foreground' : 'border-transparent bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
             {etiqueta}
@@ -239,7 +239,7 @@ export default function TiendaClinica({ variante = 'CLASICA' }) {
 
       {carrito.unidades > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <p className="text-sm text-gray-800">
               <span className="font-semibold">
                 {carrito.unidades} {carrito.unidades === 1 ? 'producto' : 'productos'}

@@ -12,8 +12,8 @@ export function pestanasDe(slug) {
 }
 
 const clase = ({ isActive }) =>
-  `inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-semibold sm:flex-none sm:gap-2 sm:px-5 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
-    isActive ? 'border-primary text-gray-900' : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900'
+  `inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold sm:flex-none sm:gap-2 sm:px-5 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+    isActive ? 'bg-primary text-primary-foreground' : 'bg-white text-primary hover:bg-gray-50'
   }`;
 
 /**
@@ -23,7 +23,7 @@ const clase = ({ isActive }) =>
 export default function PestanasClinica({ slug, className = '' }) {
   if (!slug) return null;
   return (
-    <nav aria-label="Secciones de la clínica" className={`flex border-b border-gray-200 ${className}`}>
+    <nav aria-label="Secciones de la clínica" className={`flex gap-1.5 rounded-2xl bg-gray-100 p-2 ${className}`}>
       {pestanasDe(slug).map(({ clave, to, etiqueta, icono: Icono, end }) => (
         <NavLink key={clave} to={to} end={end} className={clase}>
           <Icono size={18} aria-hidden="true" className="hidden sm:block" />

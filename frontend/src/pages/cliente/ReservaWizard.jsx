@@ -294,11 +294,11 @@ export default function ReservaWizard() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-3xl">
       <PageHeader titulo="Reservar cita" descripcion={`Reserva en ${clinica.nombre}`} />
       <IndicadorPasos paso={paso} />
 
-      <section aria-labelledby="titulo-paso" className="mb-6">
+      <section aria-labelledby="titulo-paso" className="mb-6 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <h2 id="titulo-paso" ref={titulo} tabIndex={-1} className="mb-3 text-lg font-semibold text-gray-900 focus:outline-none">
           {PASOS[paso]}
         </h2>
@@ -329,6 +329,6 @@ export default function ReservaWizard() {
           </Button>
         )}
       </div>
-    </>
+    </div>
   );
 }

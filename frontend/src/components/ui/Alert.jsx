@@ -15,7 +15,7 @@ const TIPOS = {
 export default function Alert({ tipo = 'info', titulo, className = '', children }) {
   const { icono: Icono, clases, rol } = TIPOS[tipo] ?? TIPOS.info;
   return (
-    <div role={rol} className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${clases} ${className}`}>
+    <div role={rol} className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${clases} ${className}`}>
       <Icono size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         {titulo && <p className="font-semibold">{titulo}</p>}

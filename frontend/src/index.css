@@ -8,15 +8,15 @@
  * TenantProvider sobrescribe estas variables en <html> con los colores de la clínica.
  */
 :root {
-  --color-primary: 15 118 110; /* #0f766e */
-  --color-secondary: 245 158 11; /* #f59e0b */
+  --color-primary: 21 90 70; /* #155a46 */
+  --color-secondary: 198 255 0; /* #c6ff00 */
   --color-on-primary: 255 255 255; /* texto sobre el primario */
-  --color-on-secondary: 17 24 39; /* texto sobre el secundario (#f59e0b es claro) */
+  --color-on-secondary: 24 63 52; /* texto sobre el secundario (#c6ff00 es claro) */
 }
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-gray-50 font-sans text-gray-900 antialiased;
   }
 
   /* Foco visible y coherente con la marca en cualquier elemento interactivo. */

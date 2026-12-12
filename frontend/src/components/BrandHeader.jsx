@@ -26,25 +26,25 @@ export default function BrandHeader({ children }) {
   useEffect(() => setLogoRoto(false), [logo]);
 
   return (
-    <header className="bg-primary text-primary-foreground shadow">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <header className="bg-primary text-primary-foreground">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
         {logo && !logoRoto ? (
           <img
             src={logo}
             alt={`Logo de ${nombre}`}
             onError={() => setLogoRoto(true)}
-            className="h-9 w-9 rounded-full bg-white object-cover"
+            className="h-10 w-10 rounded-xl bg-white object-cover"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/20 text-sm font-bold"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-foreground/20 text-sm font-bold"
           >
             {iniciales(nombre)}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-semibold leading-tight">{nombre}</p>
+          <p className="truncate font-marca text-base font-semibold leading-tight">{nombre}</p>
           {clinica?.direccion && <p className="truncate text-xs opacity-80">{clinica.direccion}</p>}
         </div>
         {children}
