@@ -47,7 +47,11 @@ export default function SolicitudAdopcionTarjeta({ solicitud, rol, modo = 'clien
   }
 
   return (
-    <li className={`overflow-hidden rounded-xl border border-l-4 border-gray-200 bg-white shadow-sm ${esNueva ? 'border-l-primary' : enConflicto ? 'border-l-amber-500' : 'border-l-transparent'}`}>
+    <li
+      className={`border-l-4 ${modo === 'personal' ? '' : 'overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm'} ${
+        esNueva ? 'border-l-primary' : enConflicto ? 'border-l-amber-500' : 'border-l-transparent'
+      }`}
+    >
       <button
         type="button"
         onClick={alternar}

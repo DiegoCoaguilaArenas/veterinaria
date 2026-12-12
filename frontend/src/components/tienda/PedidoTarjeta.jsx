@@ -7,6 +7,9 @@ import EstadoPedidoBadge from './EstadoPedidoBadge';
 import { fechaHora, precio } from '../../utils/formato';
 import { accionesDePedido, DIAS_PEDIDO_VENCIDO, etiquetaMetodoPago, infoEstado, MOTIVO_CIERRE_PEDIDO } from '../../utils/pedidos';
 
+/** Columnas de la fila de pedido del personal (xl+; por debajo, los datos se apilan): pedido, fecha, cliente, productos, total, estado y flecha. */
+export const COLUMNAS_PEDIDO = 'grid grid-cols-2 xl:grid-cols-[6.5rem_9rem_minmax(0,1fr)_minmax(0,2fr)_5.5rem_9.5rem_1.25rem]';
+
 function Dato({ etiqueta, children }) {
   return (
     <div>
@@ -42,38 +45,70 @@ export default function PedidoTarjeta({ pedido, rol, modo = 'cliente', onAbrir, 
     if (siguiente) onAbrir?.(pedido);
   }
 
+  const fila = modo === 'personal';
+  const resumenItems = pedido.items.map((i) => `${i.cantidad} × ${i.nombre}`).join(' · ');
+
   return (
     <li
-      className={`overflow-hidden rounded-xl border border-l-4 border-gray-200 bg-white shadow-sm ${esNuevo ? 'border-l-primary' : 'border-l-transparent'}`}
+      className={
+        fila
+          ? `border-l-4 ${esNuevo ? 'border-l-primary' : 'border-l-transparent'}`
+          : `overflow-hidden rounded-xl border border-l-4 border-gray-200 bg-white shadow-sm ${esNuevo ? 'border-l-primary' : 'border-l-transparent'}`
+      }
     >
       <button
         type="button"
         onClick={alternar}
         aria-expanded={abierto}
         aria-controls={idDetalle}
-        className="flex w-full items-start gap-3 p-4 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+        className={`w-full text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
+          fila ? `${COLUMNAS_PEDIDO} items-center gap-x-4 gap-y-1 px-4 py-3.5 sm:px-5` : 'flex items-start gap-3 p-4'
+        }`}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-sm font-bold tracking-wider text-gray-900">{pedido.codigo}</p>
-            <EstadoPedidoBadge estado={pedido.estado} />
-            {esNuevo && <Badge tono="primario">Nuevo</Badge>}
-            {vencido && <Badge tono="peligro">Vencido</Badge>}
-          </div>
-          <p className="mt-1 text-sm text-gray-700">
-            {modo === 'personal' ? (pedido.cliente?.nombre ?? 'Cliente') : (pedido.clinica?.nombre ?? 'Clínica')}
-            {' · '}
-            {fechaHora(pedido.createdAt)}
-          </p>
-          <p className="mt-0.5 text-sm text-gray-700">
-            {unidades} {unidades === 1 ? 'unidad' : 'unidades'} · <span className="font-semibold tabular-nums text-gray-900">{precio(pedido.total)}</span>
-          </p>
-        </div>
-        <ChevronDown size={20} aria-hidden="true" className={`mt-1 shrink-0 text-gray-500 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+        {fila ? (
+          <>
+            <p className="order-1 font-mono text-sm font-bold tracking-wider text-gray-900 xl:order-none">{pedido.codigo}</p>
+            <p className="order-4 col-span-2 text-xs text-gray-600 xl:order-none xl:col-span-1 xl:text-sm xl:text-gray-700">{fechaHora(pedido.createdAt)}</p>
+            <p className="order-3 col-span-2 truncate text-sm font-medium text-gray-900 xl:order-none xl:col-span-1 xl:font-normal">{pedido.cliente?.nombre ?? 'Cliente'}</p>
+            <p className="order-5 col-span-2 min-w-0 text-sm text-gray-700 xl:order-none xl:col-span-1 xl:truncate" title={resumenItems}>
+              {resumenItems}
+              <span className="block text-xs text-gray-600">
+                {unidades} {unidades === 1 ? 'unidad' : 'unidades'}
+              </span>
+            </p>
+            <p className="order-6 col-span-2 text-sm font-semibold tabular-nums text-gray-900 xl:order-none xl:col-span-1 xl:text-right">{precio(pedido.total)}</p>
+            <div className="order-2 col-span-2 flex flex-wrap items-center gap-1.5 xl:order-none xl:col-span-1">
+              <EstadoPedidoBadge estado={pedido.estado} />
+              {esNuevo && <Badge tono="primario">Nuevo</Badge>}
+              {vencido && <Badge tono="peligro">Vencido</Badge>}
+            </div>
+            <ChevronDown size={20} aria-hidden="true" className={`order-1 shrink-0 justify-self-end text-gray-500 transition-transform xl:order-none ${abierto ? 'rotate-180' : ''}`} />
+          </>
+        ) : (
+          <>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-sm font-bold tracking-wider text-gray-900">{pedido.codigo}</p>
+                <EstadoPedidoBadge estado={pedido.estado} />
+                {esNuevo && <Badge tono="primario">Nuevo</Badge>}
+                {vencido && <Badge tono="peligro">Vencido</Badge>}
+              </div>
+              <p className="mt-1 text-sm text-gray-700">
+                {pedido.clinica?.nombre ?? 'Clínica'}
+                {' · '}
+                {fechaHora(pedido.createdAt)}
+              </p>
+              <p className="mt-0.5 text-sm text-gray-700">
+                {unidades} {unidades === 1 ? 'unidad' : 'unidades'} · <span className="font-semibold tabular-nums text-gray-900">{precio(pedido.total)}</span>
+              </p>
+            </div>
+            <ChevronDown size={20} aria-hidden="true" className={`mt-1 shrink-0 text-gray-500 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+          </>
+        )}
       </button>
 
       {abierto && (
-        <div id={idDetalle} className="flex flex-col gap-4 border-t border-gray-200 p-4">
+        <div id={idDetalle} className={`flex flex-col gap-4 border-t border-gray-200 p-4 ${fila ? 'bg-gray-50/60 sm:px-5' : ''}`}>
           <p className="text-sm text-gray-700">{info.descripcion}</p>
           {vencido && (
             <Alert tipo="aviso" titulo={`Sin respuesta hace más de ${DIAS_PEDIDO_VENCIDO} días`}>

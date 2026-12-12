@@ -103,6 +103,12 @@ describe('PedidoTarjeta (personal)', () => {
     expect(screen.getByText(/Rosa Cliente/)).toBeInTheDocument();
   });
 
+  it('la fila resume los productos pedidos, las unidades y el total (aspecto de tabla)', () => {
+    montar({ pedido: nuevo, rol: 'ADMIN_CLINICA', modo: 'personal' });
+    expect(cabecera()).toHaveTextContent(/2 × Collar · 1 × Snack/);
+    expect(cabecera()).toHaveTextContent('3 unidades');
+  });
+
   it('no marca «Nuevo» si ya se leyó ni si no está pendiente', () => {
     const { rerender } = montar({ pedido: { ...nuevo, leido: true }, rol: 'ADMIN_CLINICA', modo: 'personal' });
     expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();

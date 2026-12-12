@@ -166,7 +166,7 @@ export default function Solicitudes() {
           {solicitudes.length === 1 ? '1 solicitud por responder' : `${solicitudes.length} solicitudes por responder`}
           {total > solicitudes.length && ` (mostrando las primeras ${solicitudes.length} de ${total})`}
         </p>
-        <ul className="flex flex-col gap-3" aria-busy={loading}>
+        <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white" aria-busy={loading}>
           {solicitudes.map((s) => (
             <SolicitudItem
               key={s.id}

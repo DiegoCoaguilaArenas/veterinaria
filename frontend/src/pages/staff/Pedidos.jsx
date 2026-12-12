@@ -1,7 +1,7 @@
 import { ShoppingBag } from 'lucide-react';
 import { useRef, useState } from 'react';
 import MotivoDialog from '../../components/tienda/MotivoDialog';
-import PedidoTarjeta from '../../components/tienda/PedidoTarjeta';
+import PedidoTarjeta, { COLUMNAS_PEDIDO } from '../../components/tienda/PedidoTarjeta';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -175,11 +175,25 @@ export default function Pedidos() {
   } else {
     contenido = (
       <>
-        <ul aria-label="Pedidos de la tienda" aria-busy={loading} className="flex flex-col gap-3">
-          {pedidos.map((p) => (
-            <PedidoTarjeta key={p.id} pedido={p} rol={usuario?.rol} modo="personal" onAbrir={alAbrir} onAccion={alAccion} ocupado={cambio.enviando} />
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+          <div
+            aria-hidden="true"
+            className={`${COLUMNAS_PEDIDO} hidden items-center gap-x-4 border-b border-gray-100 bg-gray-50 px-5 py-2.5 text-xs font-semibold text-gray-700 xl:grid`}
+          >
+            <span>Pedido</span>
+            <span>Fecha</span>
+            <span>Cliente</span>
+            <span>Productos pedidos</span>
+            <span className="text-right">Total</span>
+            <span>Estado</span>
+            <span />
+          </div>
+          <ul aria-label="Pedidos de la tienda" aria-busy={loading} className="divide-y divide-gray-100">
+            {pedidos.map((p) => (
+              <PedidoTarjeta key={p.id} pedido={p} rol={usuario?.rol} modo="personal" onAbrir={alAbrir} onAccion={alAccion} ocupado={cambio.enviando} />
+            ))}
+          </ul>
+        </div>
         {meta && meta.paginas > 1 && (
           <nav aria-label="Páginas de pedidos" className="mt-5 flex items-center justify-between gap-3">
             <Button variante="secundario" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}>

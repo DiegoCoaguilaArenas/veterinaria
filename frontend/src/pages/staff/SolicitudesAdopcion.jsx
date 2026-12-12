@@ -175,7 +175,7 @@ export default function SolicitudesAdopcion() {
   } else {
     contenido = (
       <>
-        <ul aria-label="Solicitudes de adopción" aria-busy={loading} className="flex flex-col gap-3">
+        <ul aria-label="Solicitudes de adopción" aria-busy={loading} className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {solicitudes.map((s) => (
             <SolicitudAdopcionTarjeta key={s.id} solicitud={s} rol={usuario?.rol} modo="personal" onAbrir={alAbrir} onAccion={alAccion} ocupado={cambio.enviando} />
           ))}

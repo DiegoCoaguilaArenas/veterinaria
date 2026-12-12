@@ -54,13 +54,13 @@ export default function SolicitudItem({ solicitud: s, onAbrir, onAceptar, onRech
   }
 
   return (
-    <li className={`overflow-hidden rounded-xl border border-l-4 border-gray-200 bg-white shadow-sm ${claseFilo({ ...s, vencida })}`}>
+    <li className={`border-l-4 ${claseFilo({ ...s, vencida })}`}>
       <button
         type="button"
         onClick={alternar}
         aria-expanded={abierta}
         aria-controls={idDetalle}
-        className="flex min-h-[44px] w-full items-start gap-3 p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        className="flex min-h-[44px] w-full items-start gap-3 p-4 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <ServicioIcon nombre={s.servicio?.nombreIcono} size={22} />
