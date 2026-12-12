@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
-import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
@@ -144,9 +143,9 @@ export default function AdopcionList() {
   } else {
     contenido = (
       <>
-        <ul aria-label="Mascotas en adopción de la clínica" aria-busy={loading} className="flex flex-col gap-3">
+        <ul aria-label="Mascotas en adopción de la clínica" aria-busy={loading} className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {mascotas.map((m) => (
-            <Card as="li" key={m.id} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <li key={m.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <FotoMascota ruta={m.portadaUrl} className="h-20 w-20 shrink-0 rounded-lg" iconoSize={24} />
                 <div className="min-w-0 flex-1">
@@ -183,7 +182,7 @@ export default function AdopcionList() {
                   Eliminar
                 </Button>
               </div>
-            </Card>
+            </li>
           ))}
         </ul>
 

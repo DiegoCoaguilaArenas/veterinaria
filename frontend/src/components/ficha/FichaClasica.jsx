@@ -1,18 +1,14 @@
-import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
+import { Clock, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ServicioIcon from '../ServicioIcon';
 import BotonFavorito from '../favoritos/BotonFavorito';
-import ProductoImagen from '../tienda/ProductoImagen';
 import Badge from '../ui/Badge';
 import { claseBoton } from '../ui/Button';
 import Card from '../ui/Card';
 import PageHeader from '../ui/PageHeader';
 import Skeleton from '../ui/Skeleton';
-import { useFetch } from '../../hooks/useFetch';
-import { listarProductosPublicos } from '../../services/productoService';
-import { listarRecomendacionesPublicas } from '../../services/recomendacionService';
 import { duracion, precio } from '../../utils/formato';
-import { infoCategoria } from '../../utils/recomendaciones';
+import { ConsejosDeLaClinica, ProductosDeLaClinica } from './AdelantosClinica';
 import { EnlaceComoLlegar, EnlaceReserva, EnlaceTelefono, EstadoCatalogo, LogoClinica } from './piezas';
 import { useFichaClinica } from './useFichaClinica';
 
@@ -29,69 +25,6 @@ function CatalogoCargando() {
         </div>
       ))}
     </div>
-  );
-}
-
-/** Encabezado de una sección de la ficha con enlace «ver todo». */
-function Seccion({ id, titulo, enlace, children }) {
-  return (
-    <section aria-labelledby={id} className="mt-10">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 id={id} className="font-marca text-2xl font-semibold text-primary">
-          {titulo}
-        </h2>
-        {enlace && (
-          <Link to={enlace.to} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-            {enlace.texto}
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/** Adelanto de los consejos de la clínica (tres) con enlace a la sección completa. Se oculta si no hay ninguno. */
-function ConsejosDeLaClinica({ clinicaId, slug }) {
-  const { data } = useFetch((signal) => listarRecomendacionesPublicas(clinicaId, { limite: 3 }, { signal }), [clinicaId], { enabled: Boolean(clinicaId) });
-  const consejos = Array.isArray(data?.data) ? data.data : [];
-  if (consejos.length === 0) return null;
-  return (
-    <Seccion id="titulo-consejos" titulo="Pequeños consejos, grandes cuidados" enlace={{ to: `/c/${slug}/consejos`, texto: 'Ver todas las recomendaciones' }}>
-      <ul className="grid gap-4 md:grid-cols-3">
-        {consejos.map((c) => (
-          <Card as="li" key={c.id} className="flex flex-col gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-primary">{infoCategoria(c.categoria).etiqueta} · {c.especieNombre}</p>
-            <h3 className="font-marca text-lg font-semibold text-gray-900">{c.titulo}</h3>
-            <p className="line-clamp-3 whitespace-pre-line text-sm text-gray-700">{c.contenido}</p>
-          </Card>
-        ))}
-      </ul>
-    </Seccion>
-  );
-}
-
-/** Adelanto de la tienda de la clínica (tres productos) con enlace a la sección completa. Se oculta si no hay ninguno. */
-function ProductosDeLaClinica({ clinicaId, slug }) {
-  const { data } = useFetch((signal) => listarProductosPublicos(clinicaId, { limite: 3 }, { signal }), [clinicaId], { enabled: Boolean(clinicaId) });
-  const productos = Array.isArray(data?.data) ? data.data : [];
-  if (productos.length === 0) return null;
-  return (
-    <Seccion id="titulo-productos" titulo="Todo para seguir cuidándolos en casa" enlace={{ to: `/c/${slug}/tienda`, texto: 'Ver todos los productos' }}>
-      <ul className="grid gap-4 md:grid-cols-3">
-        {productos.map((p) => (
-          <li key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
-            <ProductoImagen ruta={p.imagenUrl} className="h-36 w-full bg-gray-100" />
-            <div className="flex flex-1 flex-col gap-1 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-primary">{p.categoriaNombre}</p>
-              <h3 className="font-semibold text-gray-900">{p.nombre}</h3>
-              <p className="mt-auto pt-2 text-lg font-bold text-gray-900">{precio(p.precio)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Seccion>
   );
 }
 

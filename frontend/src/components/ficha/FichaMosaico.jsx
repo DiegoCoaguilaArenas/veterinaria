@@ -2,6 +2,7 @@ import { Clock, MapPin, Phone } from 'lucide-react';
 import ServicioIcon from '../ServicioIcon';
 import Skeleton from '../ui/Skeleton';
 import { duracion, precio } from '../../utils/formato';
+import { ConsejosDeLaClinica, ProductosDeLaClinica } from './AdelantosClinica';
 import { EnlaceComoLlegar, EnlaceReserva, EnlaceTelefono, EstadoCatalogo, FUENTE_MONO, LogoClinica } from './piezas';
 import { useFichaClinica } from './useFichaClinica';
 
@@ -62,7 +63,7 @@ function Dato({ etiqueta, children }) {
  */
 export default function FichaMosaico({ pestanas = null }) {
   const ficha = useFichaClinica();
-  const { nombre, direccion, telefono, especialidades, servicios, grupos, estado } = ficha;
+  const { clinica, nombre, direccion, telefono, especialidades, servicios, grupos, estado } = ficha;
   const resumen = resumenCatalogo(servicios);
 
   return (
@@ -192,6 +193,9 @@ export default function FichaMosaico({ pestanas = null }) {
             </div>
           </EstadoCatalogo>
         </section>
+
+        <ConsejosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="MOSAICO" />
+        <ProductosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="MOSAICO" />
       </div>
     </div>
   );

@@ -3,7 +3,6 @@ import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react';
 import ServicioIcon from '../ServicioIcon';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
-import Card from '../ui/Card';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import ResumenPanel from '../panel/ResumenPanel';
 import EmptyState from '../ui/EmptyState';
@@ -121,9 +120,9 @@ export default function ServicioList({ puedeEditar = false }) {
     );
   } else {
     contenido = (
-      <ul className="flex flex-col gap-3" aria-busy={loading}>
+      <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white" aria-busy={loading}>
         {servicios.map((servicio) => (
-          <Card as="li" key={servicio.id} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <li key={servicio.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
@@ -195,7 +194,7 @@ export default function ServicioList({ puedeEditar = false }) {
                 {servicio.activo ? 'Activo' : 'Inactivo'}
               </Badge>
             )}
-          </Card>
+          </li>
         ))}
       </ul>
     );

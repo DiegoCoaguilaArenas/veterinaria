@@ -2,7 +2,6 @@ import { Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
-import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
@@ -10,6 +9,7 @@ import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
 import RecomendacionForm from './RecomendacionForm';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
+import ResumenPanel from '../panel/ResumenPanel';
 import { useFetch } from '../../hooks/useFetch';
 import { useMutation } from '../../hooks/useMutation';
 import { extraerError } from '../../services/api';
@@ -175,11 +175,11 @@ export default function RecomendacionList() {
   } else {
     contenido = (
       <>
-        <ul aria-label="Recomendaciones de la clínica" aria-busy={loading} className="flex flex-col gap-3">
+        <ul aria-label="Recomendaciones de la clínica" aria-busy={loading} className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {lista.map((r) => {
             const { icono: Icono } = infoCategoria(r.categoria);
             return (
-              <Card as="li" key={r.id} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:px-5">
                 <div className="min-w-0 flex-1">
                   <p className="mb-1 flex flex-wrap items-center gap-2">
                     <Badge tono="primario">{r.especieNombre}</Badge>
@@ -233,7 +233,7 @@ export default function RecomendacionList() {
                     {r.activa ? 'Visible' : 'Oculta'} · solo lectura
                   </Badge>
                 )}
-              </Card>
+              </li>
             );
           })}
         </ul>
@@ -257,6 +257,16 @@ export default function RecomendacionList() {
 
   return (
     <section aria-label="Recomendaciones por especie" className="flex flex-col gap-4">
+      {data && (
+        <ResumenPanel
+          etiqueta="Resumen de recomendaciones"
+          items={[
+            { titulo: 'En el listado', valor: meta?.total ?? lista.length, nota: hayFiltros ? 'Con los filtros elegidos' : 'Consejos de la clínica' },
+            { titulo: 'Activas', valor: lista.filter((r) => r.activa).length, nota: 'Visibles al público (esta página)' },
+            { titulo: 'Mías', valor: lista.filter((r) => r.esMia).length, nota: 'Escritas por ti (esta página)' },
+          ]}
+        />
+      )}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div role="search" aria-label="Filtrar recomendaciones" className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
           <Field id="filtro-especie" etiqueta="Especie">

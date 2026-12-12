@@ -2,7 +2,6 @@ import { Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
-import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
@@ -180,9 +179,9 @@ export default function ProductoList({ puedeEditar = false }) {
   } else {
     contenido = (
       <>
-        <ul aria-label="Productos de la tienda" aria-busy={loading} className="flex flex-col gap-3">
+        <ul aria-label="Productos de la tienda" aria-busy={loading} className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {productos.map((producto) => (
-            <Card as="li" key={producto.id} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <li key={producto.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <ProductoImagen ruta={producto.imagenUrl} className="h-16 w-16 shrink-0 rounded-lg" iconoSize={22} />
                 <div className="min-w-0 flex-1">
@@ -240,7 +239,7 @@ export default function ProductoList({ puedeEditar = false }) {
                   {producto.activo ? 'Visible' : 'Oculto'}
                 </Badge>
               )}
-            </Card>
+            </li>
           ))}
         </ul>
 

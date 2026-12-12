@@ -12,6 +12,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import Skeleton from '../../components/ui/Skeleton';
 import { useToast } from '../../context/ToastProvider';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
+import ResumenPanel from '../../components/panel/ResumenPanel';
 import { useFetch } from '../../hooks/useFetch';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useMutation } from '../../hooks/useMutation';
@@ -249,6 +250,17 @@ export default function Equipo() {
             Cerrar aviso
           </button>
         </Alert>
+      )}
+
+      {data && !error && (
+        <ResumenPanel
+          etiqueta="Resumen del equipo"
+          items={[
+            { titulo: 'Veterinarios', valor: total, nota: 'Cuentas de tu clínica' },
+            { titulo: 'Activos', valor: veterinarios.filter((v) => v.activo).length, nota: 'Pueden iniciar sesión' },
+            { titulo: 'Inactivos', valor: veterinarios.filter((v) => !v.activo).length, nota: 'Sin acceso' },
+          ]}
+        />
       )}
 
       {data && !error && veterinarios.length > 0 && (

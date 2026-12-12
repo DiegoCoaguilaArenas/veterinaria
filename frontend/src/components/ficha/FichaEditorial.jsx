@@ -2,6 +2,7 @@ import { Clock } from 'lucide-react';
 import ServicioIcon from '../ServicioIcon';
 import Skeleton from '../ui/Skeleton';
 import { duracion, precio } from '../../utils/formato';
+import { ConsejosDeLaClinica, ProductosDeLaClinica } from './AdelantosClinica';
 import { EnlaceComoLlegar, EnlaceReserva, EnlaceTelefono, EstadoCatalogo, FUENTE_SERIF, LogoClinica } from './piezas';
 import { useFichaClinica } from './useFichaClinica';
 
@@ -29,7 +30,7 @@ function CatalogoCargando() {
  */
 export default function FichaEditorial({ pestanas = null }) {
   const ficha = useFichaClinica();
-  const { nombre, direccion, especialidades, servicios, etiquetaDe } = ficha;
+  const { clinica, nombre, direccion, especialidades, servicios, etiquetaDe } = ficha;
 
   return (
     // Compensa el relleno de <main> para que la portada llegue al borde en móvil.
@@ -117,6 +118,9 @@ export default function FichaEditorial({ pestanas = null }) {
             </EstadoCatalogo>
           </div>
         </section>
+
+        <ConsejosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="EDITORIAL" />
+        <ProductosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="EDITORIAL" />
 
         <section aria-labelledby="titulo-contacto" className="mb-12 mt-16 rounded-3xl bg-primary/10 px-6 py-8 md:px-10">
           <h2 id="titulo-contacto" style={serif} className="text-3xl font-semibold leading-tight text-gray-900">
