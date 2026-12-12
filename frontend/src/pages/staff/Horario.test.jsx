@@ -330,6 +330,42 @@ describe('Horario: ADMIN_CLINICA', () => {
     expect(guardarHorario).toHaveBeenCalledWith('v2', expect.objectContaining({ semana: expect.any(Array) }));
   });
 
+  it('el resumen de la semana muestra a todo el equipo y su nombre lleva al editor', async () => {
+    vi.mocked(obtenerHorario).mockImplementation(async (id) => (id === 'v2' ? { ...CON_HORARIO, veterinarioId: 'v2' } : VACIO));
+    const { user } = montar('ADMIN_CLINICA');
+
+    // «Hoy» es miércoles 18/11/2026: la semana va del 16 al 22.
+    expect(await screen.findByRole('heading', { name: 'Semana del 16 al 22 de noviembre' })).toBeInTheDocument();
+    const tabla = await screen.findByRole('table', { name: 'Horario de la semana por veterinario' });
+    const filaPaz = within(tabla).getByRole('row', { name: /Dr\. Paz/ });
+    expect(within(filaPaz).getByText('09:00–13:00')).toBeInTheDocument();
+    expect(within(filaPaz).getByText('15:00–19:00')).toBeInTheDocument();
+    expect(within(filaPaz).getByText('10:00–12:00')).toBeInTheDocument();
+    expect(within(within(tabla).getByRole('row', { name: /Dra\. Ríos/ })).getByText(/Sin horario definido/)).toBeInTheDocument();
+
+    await user.click(within(tabla).getByRole('button', { name: 'Editar el horario de Dr. Paz' }));
+    await waitFor(() => expect(screen.getByLabelText('Veterinario')).toHaveValue('v2'));
+  });
+
+  it('el resumen cambia de semana y vuelve a «Esta semana»', async () => {
+    const { user } = montar('ADMIN_CLINICA');
+    await screen.findByRole('heading', { name: 'Semana del 16 al 22 de noviembre' });
+
+    await user.click(screen.getByRole('button', { name: /Semana siguiente/ }));
+    expect(screen.getByRole('heading', { name: 'Semana del 23 al 29 de noviembre' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Semana anterior/ }));
+    await user.click(screen.getByRole('button', { name: /Semana anterior/ }));
+    expect(screen.getByRole('heading', { name: 'Semana del 9 al 15 de noviembre' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Esta semana' }));
+    expect(screen.getByRole('heading', { name: 'Semana del 16 al 22 de noviembre' })).toBeInTheDocument();
+  });
+
+  it('el veterinario no ve el resumen del equipo', async () => {
+    montar('VETERINARIO');
+    await screen.findByRole('heading', { level: 1, name: 'Horario de atención' });
+    expect(screen.queryByRole('table', { name: 'Horario de la semana por veterinario' })).not.toBeInTheDocument();
+  });
+
   it('sin veterinarios activos lo dice', async () => {
     vi.mocked(listarVeterinariosPublicos).mockResolvedValue([]);
     montar('ADMIN_CLINICA');

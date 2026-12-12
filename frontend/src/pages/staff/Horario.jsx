@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CalendarOff, CalendarPlus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { useVeterinarios } from '../../components/citas/useVeterinarios';
 import EditorBloques from '../../components/horario/EditorBloques';
+import ResumenSemanal from '../../components/horario/ResumenSemanal';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -63,6 +64,7 @@ export default function Horario() {
 
   const [editor, setEditor] = useState(VACIO);
   const [mostrarProblemas, setMostrarProblemas] = useState(false);
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     setEditor(horarioAEditor(horario.data));
     setMostrarProblemas(false);
@@ -75,7 +77,10 @@ export default function Horario() {
 
   const guardar = useMutation((payload) => guardarHorario(veterinarioId, payload), {
     mensajeExito: 'Horario guardado',
-    onExito: (data) => horario.setData(data),
+    onExito: (data) => {
+      horario.setData(data);
+      setVersion((v) => v + 1);
+    },
   });
 
   const cambiarSemana = (dia, bloques) =>
@@ -246,6 +251,7 @@ export default function Horario() {
         titulo="Horario de atención"
         descripcion={esAdmin ? 'Días y horas en que cada veterinario atiende citas.' : 'Los días y las horas en que atiendes citas.'}
       />
+      {esAdmin && <ResumenSemanal veterinarios={opcionesVet} elegido={elegido} onElegir={setElegido} version={version} />}
       {esAdmin && opcionesVet.length > 0 && (
         <Field id="horario-veterinario" etiqueta="Veterinario" className="mb-5 max-w-xs">
           <Select opciones={opcionesVet} value={elegido} onChange={(e) => setElegido(e.target.value)} />

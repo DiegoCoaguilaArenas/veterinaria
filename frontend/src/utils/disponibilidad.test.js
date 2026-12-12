@@ -3,6 +3,7 @@ import {
   DIAS_SEMANA,
   aHora,
   aMinutos,
+  bloquesDelDia,
   businessHoursDe,
   editorAPayload,
   estadoDeHora,
@@ -206,5 +207,37 @@ describe('businessHoursDe', () => {
       { daysOfWeek: [3], startTime: '15:00', endTime: '19:00' },
     ]);
     expect(businessHoursDe()).toEqual([]);
+  });
+});
+
+describe('bloquesDelDia', () => {
+  const horario = {
+    definido: true,
+    semana: [
+      { diaSemana: 1, inicio: '15:00', fin: '19:00' },
+      { diaSemana: 1, inicio: '09:00', fin: '13:00' },
+    ],
+    excepciones: [
+      { fecha: '2026-11-23', libre: true, bloques: [] },
+      { fecha: '2026-11-24', libre: false, bloques: [{ inicio: '10:00', fin: '12:00' }] },
+    ],
+  };
+
+  it('sin horario definido devuelve null (sin restricción)', () => {
+    expect(bloquesDelDia({ definido: false, semana: [], excepciones: [] }, '2026-11-16')).toBeNull();
+    expect(bloquesDelDia(undefined, '2026-11-16')).toBeNull();
+  });
+
+  it('usa la semana tipo, con los bloques ordenados', () => {
+    expect(bloquesDelDia(horario, '2026-11-16')).toEqual([
+      { inicio: '09:00', fin: '13:00' },
+      { inicio: '15:00', fin: '19:00' },
+    ]);
+    expect(bloquesDelDia(horario, '2026-11-17')).toEqual([]);
+  });
+
+  it('una fecha especial reemplaza la semana tipo', () => {
+    expect(bloquesDelDia(horario, '2026-11-23')).toEqual([]);
+    expect(bloquesDelDia(horario, '2026-11-24')).toEqual([{ inicio: '10:00', fin: '12:00' }]);
   });
 });

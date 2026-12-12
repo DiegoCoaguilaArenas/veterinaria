@@ -50,6 +50,23 @@ export function textoBloques(bloques = []) {
   return bloques.map((b) => `${b.inicio}–${b.fin}`).join(' · ');
 }
 
+/**
+ * Bloques de atención de un veterinario en una fecha 'YYYY-MM-DD', a partir de su horario (`obtenerHorario`).
+ * Una fecha especial reemplaza la semana tipo ese día. Devuelve `null` si no tiene horario definido (sin restricción) y
+ * un arreglo (vacío = no atiende) en los demás casos.
+ */
+export function bloquesDelDia(horario, fecha) {
+  if (!horario?.definido) return null;
+  const especial = (horario.excepciones ?? []).find((e) => e.fecha === fecha);
+  if (especial) return especial.libre ? [] : [...(especial.bloques ?? [])].sort((a, b) => aMinutos(a.inicio) - aMinutos(b.inicio));
+  const [a, m, d] = fecha.split('-').map(Number);
+  const dia = new Date(a, m - 1, d).getDay();
+  return (horario.semana ?? [])
+    .filter((b) => b.diaSemana === dia)
+    .map((b) => ({ inicio: b.inicio, fin: b.fin }))
+    .sort((x, y) => aMinutos(x.inicio) - aMinutos(y.inicio));
+}
+
 // ---------------------------------------------------------------------------
 // Editor de horario
 // ---------------------------------------------------------------------------
