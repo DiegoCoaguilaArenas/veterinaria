@@ -36,7 +36,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 
 | Aspecto | Estado |
 |---|---|
-| Aplicación: 69 suites de Jest (8550 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 152 archivos de Vitest (2350 tests), lint de ambos lados en 0 avisos, Newman 633 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
+| Aplicación: 69 suites de Jest (8550 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 154 archivos de Vitest (2374 tests), lint de ambos lados en 0 avisos, Newman 633 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
 | Colección Postman completa (628 requests) contra el compose con PostgreSQL real | **Probado en local** (2026-12-04): 0 fallos, sobre una base vacía con el seed |
 | Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (en local; el job `backend-db` de CI la repite en GitHub, también en verde) |
 | **Construcción de las imágenes** (`backend/Dockerfile`, `frontend/Dockerfile`) y `docker compose up --build -d` | **Probado en local**: `db`, `api` y `web` quedan *healthy*; la imagen del frontend se compila en **Debian** (en Alpine fallaba el *parser* de Rollup con «Code is nested too deeply») |

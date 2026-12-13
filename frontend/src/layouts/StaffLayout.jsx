@@ -68,7 +68,13 @@ const GRUPOS = [
       { to: '/panel/servicios', etiqueta: 'Servicios' },
       { to: '/panel/recomendaciones', etiqueta: 'Recomendaciones' },
       { to: '/panel/equipo', etiqueta: 'Equipo', soloAdmin: true },
-      { to: '/panel/marca', etiqueta: 'Marca', soloAdmin: true },
+    ],
+  },
+  {
+    clave: 'ajustes',
+    titulo: 'Ajustes',
+    enlaces: [
+      { to: '/panel/marca', etiqueta: 'Configurar estilo', soloAdmin: true },
       { to: '/panel/password', etiqueta: 'Contraseña' },
     ],
   },

@@ -24,7 +24,7 @@ export default function Marca() {
 
   return (
     <>
-      <PageHeader titulo="Marca de la clínica" descripcion="Nombre, logo, colores y plantilla de tu clínica. Se aplican a todo el panel y a tu página pública." />
+      <PageHeader titulo="Configurar estilo" descripcion="Nombre, logo, colores y plantilla de tu clínica. Se aplican a todo el panel y a tu página pública." />
       {contenido}
     </>
   );

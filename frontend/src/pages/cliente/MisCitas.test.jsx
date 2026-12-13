@@ -286,7 +286,7 @@ describe('MisCitas: diagnóstico de una cita completada', () => {
 describe('MisCitas: solicitudes enviadas', () => {
   const pendiente = (id, extras = {}) => cita(id, { estado: 'PENDIENTE', ...extras });
 
-  it('separa «Solicitudes enviadas» (PENDIENTE y RECHAZADA) de «Próximas citas» (confirmadas)', async () => {
+  it('separa «Solicitudes enviadas» (PENDIENTE y RECHAZADA) de «Tu próxima cita» (la confirmada)', async () => {
     vi.mocked(listarCitas).mockResolvedValue([
       cita('conf', { fechaHora: '2026-11-21T15:00:00.000Z', servicio: { nombre: 'Vacunación', nombreIcono: 'Syringe' } }),
       pendiente('pend', { fechaHora: '2026-11-22T15:00:00.000Z', servicio: { nombre: 'Baño', nombreIcono: 'Bath' } }),
@@ -302,15 +302,28 @@ describe('MisCitas: solicitudes enviadas', () => {
     const seccionSolicitudes = (await screen.findByRole('heading', { level: 2, name: 'Solicitudes enviadas' })).closest('section');
     expect(within(seccionSolicitudes).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Baño', 'Cirugía']);
 
-    const seccionProximas = screen.getByRole('heading', { level: 2, name: 'Próximas citas' }).closest('section');
+    const seccionProximas = screen.getByRole('heading', { level: 2, name: 'Tu próxima cita' }).closest('section');
     expect(within(seccionProximas).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Vacunación']);
   });
 
-  it('solo con citas confirmadas no aparecen los encabezados de sección', async () => {
+  it('solo con una cita confirmada se destaca como «Tu próxima cita», sin las demás secciones', async () => {
     montar();
     await screen.findByRole('heading', { level: 3, name: 'Consulta general' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Tu próxima cita' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Solicitudes enviadas' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Próximas citas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Más citas' })).not.toBeInTheDocument();
+  });
+
+  it('con varias confirmadas, la más cercana es «Tu próxima cita» y las demás van en «Más citas»', async () => {
+    vi.mocked(listarCitas).mockResolvedValue([
+      cita('lejana', { fechaHora: '2026-11-28T15:00:00.000Z', servicio: { nombre: 'Baño', nombreIcono: 'Bath' } }),
+      cita('cercana', { fechaHora: '2026-11-21T15:00:00.000Z', servicio: { nombre: 'Vacunación', nombreIcono: 'Syringe' } }),
+    ]);
+    montar();
+    const proxima = (await screen.findByRole('heading', { level: 2, name: 'Tu próxima cita' })).closest('section');
+    expect(within(proxima).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Vacunación']);
+    const mas = screen.getByRole('heading', { level: 2, name: 'Más citas' }).closest('section');
+    expect(within(mas).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Baño']);
   });
 
   it('una solicitud sin leer dice «Esperando confirmación» y una leída, «Vista por la clínica»', async () => {

@@ -122,8 +122,8 @@ function EntradaColor({ id, valor, onChange, nombre, invalido, ...aria }) {
 
 function Seccion({ id, titulo, children }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h2 id={id} className="border-b border-gray-200 pb-1 text-base font-semibold text-gray-900">
+    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5">
+      <h2 id={id} className="font-marca text-lg font-semibold text-gray-900">
         {titulo}
       </h2>
       {children}

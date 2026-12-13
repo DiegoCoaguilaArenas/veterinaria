@@ -11,6 +11,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import Field from '../../components/ui/Field';
 import PageHeader from '../../components/ui/PageHeader';
+import PestanasSuperadmin from '../../components/superadmin/PestanasSuperadmin';
 import Select from '../../components/ui/Select';
 import Skeleton from '../../components/ui/Skeleton';
 import { useToast } from '../../context/ToastProvider';
@@ -234,11 +235,13 @@ export default function Clinicas() {
 
   return (
     <>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">Administración general</p>
       <PageHeader
         titulo="Clínicas"
         descripcion="Administración de las clínicas de la plataforma."
         acciones={botonNueva}
       />
+      <PestanasSuperadmin />
 
       {resumen && (
         <Alert tipo="exito" titulo="Clínica creada" className="mb-4">

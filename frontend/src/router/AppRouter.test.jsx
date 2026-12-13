@@ -128,8 +128,15 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     ['/panel/recomendaciones', 'VETERINARIO', 'Recomendaciones'],
     ['/panel/password', 'ADMIN_CLINICA', 'Contraseña'],
     ['/panel/password', 'VETERINARIO', 'Contraseña'],
-    ['/panel/marca', 'ADMIN_CLINICA', 'Marca de la clínica'],
+    ['/panel/marca', 'ADMIN_CLINICA', 'Configurar estilo'],
     ['/superadmin/clinicas', 'SUPER_ADMIN', 'Clínicas'],
+    ['/superadmin/destacados', 'SUPER_ADMIN', 'Destacados del inicio'],
+    ['/superadmin/roles', 'SUPER_ADMIN', 'Roles y permisos'],
+    ['/panel/productos/nuevo', 'ADMIN_CLINICA', 'Nuevo producto'],
+    ['/panel/adopciones/nueva', 'ADMIN_CLINICA', 'Publicar una mascota'],
+    ['/panel/adopciones/nueva', 'VETERINARIO', 'Publicar una mascota'],
+    ['/panel/recomendaciones/nueva', 'ADMIN_CLINICA', 'Nueva recomendación'],
+    ['/panel/recomendaciones/nueva', 'VETERINARIO', 'Nueva recomendación'],
   ])('%s como %s muestra «%s»', async (ruta, rol, encabezado) => {
     renderConProviders(<AppRouter />, { ruta, usuario: rol ? usuarioDePrueba(rol) : null });
     expect(await titulo(encabezado)).toBeInTheDocument();
@@ -169,6 +176,12 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     ['/cuenta/password', 'ADMIN_CLINICA'],
     ['/cuenta/mascotas/m1/historial', 'ADMIN_CLINICA'],
     ['/superadmin/clinicas', 'ADMIN_CLINICA'],
+    ['/superadmin/destacados', 'ADMIN_CLINICA'],
+    ['/superadmin/roles', 'VETERINARIO'],
+    ['/panel/productos/nuevo', 'VETERINARIO'],
+    ['/panel/productos/p1/editar', 'VETERINARIO'],
+    ['/panel/adopciones/nueva', 'CLIENTE'],
+    ['/panel/recomendaciones/nueva', 'CLIENTE'],
   ])('%s con el rol %s (ajeno) termina en /403', async (ruta, rol) => {
     renderConProviders(<AppRouter />, { ruta, usuario: usuarioDePrueba(rol) });
     expect(await titulo('Acceso no autorizado')).toBeInTheDocument();
@@ -193,6 +206,11 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     '/panel/recomendaciones',
     '/panel/password',
     '/superadmin/clinicas',
+    '/superadmin/destacados',
+    '/superadmin/roles',
+    '/panel/productos/nuevo',
+    '/panel/adopciones/nueva',
+    '/panel/recomendaciones/nueva',
     '/c/patitas-felices/reservar',
   ])(
     'sin sesión, %s lleva a /login?volver=<ruta>',

@@ -61,6 +61,7 @@ function ListaCargando() {
  */
 export default function MisCitas() {
   const [pestana, setPestana] = useState('proximas');
+  const esProximas = pestana === 'proximas';
   const [porCancelar, setPorCancelar] = useState(null);
   const [motivo, setMotivo] = useState('');
   const [conDiagnostico, setConDiagnostico] = useState(null); // cita COMPLETADA cuyo diagnóstico se está viendo
@@ -94,6 +95,10 @@ export default function MisCitas() {
     return { solicitudes: citas.filter(esSolicitud), resto: citas.filter((c) => !esSolicitud(c)) };
   }, [citas, pestana]);
 
+  // La primera cita confirmada (o en curso) se destaca como «Tu próxima cita»; el resto va debajo.
+  const proxima = esProximas ? (resto.find((c) => c.estado === 'CONFIRMADA' || c.estado === 'EN_CURSO') ?? null) : null;
+  const masCitas = proxima ? resto.filter((c) => c.id !== proxima.id) : resto;
+
   function abrirCancelacion(cita) {
     cancelacion.limpiar();
     setMotivo('');
@@ -116,8 +121,6 @@ export default function MisCitas() {
     setPestana(siguiente.id);
     document.getElementById(`pestana-${siguiente.id}`)?.focus();
   }
-
-  const esProximas = pestana === 'proximas';
 
   return (
     <>
@@ -196,15 +199,25 @@ export default function MisCitas() {
                 </ul>
               </section>
             )}
-            {resto.length > 0 && (
-              <section aria-labelledby={solicitudes.length > 0 ? 'titulo-confirmadas' : undefined}>
-                {solicitudes.length > 0 && (
+            {proxima && (
+              <section aria-labelledby="titulo-proxima-cita">
+                <h2 id="titulo-proxima-cita" className="mb-3 font-marca text-lg font-semibold text-primary">
+                  Tu próxima cita
+                </h2>
+                <ul className="flex flex-col gap-3">
+                  <TarjetaCita cita={proxima} destacada onCancelar={abrirCancelacion} onActualizar={refetch} onVerHistoria={setConDiagnostico} />
+                </ul>
+              </section>
+            )}
+            {masCitas.length > 0 && (
+              <section aria-labelledby={solicitudes.length > 0 || proxima ? 'titulo-confirmadas' : undefined}>
+                {(solicitudes.length > 0 || proxima) && (
                   <h2 id="titulo-confirmadas" className="mb-3 text-base font-semibold text-gray-900">
-                    Próximas citas
+                    {proxima ? 'Más citas' : 'Próximas citas'}
                   </h2>
                 )}
                 <ul className="flex flex-col gap-3">
-                  {resto.map((c) => (
+                  {masCitas.map((c) => (
                     <TarjetaCita
                       key={c.id}
                       cita={c}

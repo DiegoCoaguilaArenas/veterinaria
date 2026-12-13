@@ -35,6 +35,7 @@ const MODOS = [
   { valor: 'especial', etiqueta: 'Horario especial' },
 ];
 const VACIO = { semana: {}, excepciones: [] };
+const COLUMNAS_SEMANA = 'grid grid-cols-[1fr_auto] gap-x-4 md:grid-cols-[8rem_5rem_minmax(0,1fr)]';
 
 /**
  * Horario de atención (ADMIN_CLINICA y VETERINARIO). Dos partes:
@@ -136,22 +137,31 @@ export default function Horario() {
         <Card>
           <h2 className="mb-1 text-lg font-semibold text-gray-900">Semana tipo</h2>
           <p className="mb-4 text-sm text-gray-600">Se repite cada semana. Hasta dos bloques por día (por ejemplo, mañana y tarde).</p>
+          {/* Cuadrícula del Figma: Día · Atiende · Inicio · Fin. Los días sin marcar muestran los campos apagados. */}
+          <div aria-hidden="true" className={`${COLUMNAS_SEMANA} hidden border-b border-gray-100 pb-2 text-xs font-semibold text-gray-600 md:grid`}>
+            <span>Día</span>
+            <span className="text-center">Atiende</span>
+            <span>Inicio · Fin</span>
+          </div>
           <ul className="flex flex-col divide-y divide-gray-100">
             {DIAS_SEMANA.map((dia) => {
               const bloques = editor.semana[dia] ?? [];
               const activo = bloques.length > 0;
               return (
-                <li key={dia} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-6">
-                  <label className="flex min-h-[44px] w-40 shrink-0 cursor-pointer items-center gap-3 text-sm font-medium text-gray-800">
+                <li key={dia} className={`${COLUMNAS_SEMANA} items-start gap-y-1 py-3`}>
+                  <label htmlFor={`atiende-${dia}`} className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-gray-800">
+                    {NOMBRES_DIA[dia]}
+                  </label>
+                  <span className="flex min-h-[44px] items-center justify-end md:justify-center">
                     <input
+                      id={`atiende-${dia}`}
                       type="checkbox"
                       className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary"
                       checked={activo}
                       onChange={(e) => cambiarSemana(dia, e.target.checked ? [{ ...BLOQUE_POR_DEFECTO }] : [])}
                     />
-                    {NOMBRES_DIA[dia]}
-                  </label>
-                  <div className="min-w-0 flex-1">
+                  </span>
+                  <div className="col-span-2 min-w-0 md:col-span-1">
                     {activo ? (
                       <EditorBloques
                         nombre={NOMBRES_DIA[dia]}
@@ -160,7 +170,16 @@ export default function Horario() {
                         onChange={(nuevos) => cambiarSemana(dia, nuevos)}
                       />
                     ) : (
-                      <p className="flex min-h-[44px] items-center text-sm text-gray-500">{marcados === 0 ? 'Sin definir' : 'No atiende'}</p>
+                      <p className="flex min-h-[44px] items-center gap-2 text-sm text-gray-500">
+                        <span aria-hidden="true" className="inline-flex h-11 w-28 items-center rounded-xl bg-gray-100 px-3">
+                          —
+                        </span>
+                        <span aria-hidden="true">a</span>
+                        <span aria-hidden="true" className="inline-flex h-11 w-28 items-center rounded-xl bg-gray-100 px-3">
+                          —
+                        </span>
+                        <span className="sr-only">{marcados === 0 ? 'Sin definir' : 'No atiende'}</span>
+                      </p>
                     )}
                   </div>
                 </li>

@@ -60,7 +60,7 @@ beforeEach(() => {
 describe('Marca', () => {
   it('muestra los datos actuales de la clínica y el botón guardar deshabilitado sin cambios', () => {
     montar();
-    expect(screen.getByRole('heading', { level: 1, name: 'Marca de la clínica' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Configurar estilo' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Nombre de la clínica/)).toHaveValue('Patitas Felices');
     expect(screen.getByLabelText(/^Dirección/)).toHaveValue('Av. Primavera 123, Lima');
     expect(screen.getByLabelText(/^Teléfono/)).toHaveValue('999111222');

@@ -53,6 +53,8 @@ const SolicitudesAdopcion = lazy(() => import('../pages/staff/SolicitudesAdopcio
 const Equipo = lazy(() => import('../pages/staff/Equipo'));
 const Marca = lazy(() => import('../pages/staff/Marca'));
 const Clinicas = lazy(() => import('../pages/superadmin/Clinicas'));
+const Destacados = lazy(() => import('../pages/superadmin/Destacados'));
+const RolesPermisos = lazy(() => import('../pages/superadmin/RolesPermisos'));
 const NoAutorizado = lazy(() => import('../pages/errores/NoAutorizado'));
 const NoEncontrado = lazy(() => import('../pages/errores/NoEncontrado'));
 
@@ -259,6 +261,8 @@ export default function AppRouter() {
           }
         >
           <Route path="clinicas" element={<Clinicas />} />
+          <Route path="destacados" element={<Destacados />} />
+          <Route path="roles" element={<RolesPermisos />} />
         </Route>
       </Routes>
     </Suspense>

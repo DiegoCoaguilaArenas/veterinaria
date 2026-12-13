@@ -23,6 +23,7 @@ function mesYDia(iso) {
  * - PENDIENTE (una solicitud): «Esperando confirmación», o «Vista por la clínica» si hay `leidaEn`; si la hora ya pasó,
  *   «Sin respuesta». Su botón dice «Cancelar solicitud».
  * - RECHAZADA: muestra el motivo y el enlace «Volver a reservar» a la reserva de esa clínica (también en «Sin respuesta»).
+ * - `destacada`: la resalta (es «Tu próxima cita», la primera confirmada de la lista).
  * - `origen === 'CLINICA'`: insignia «Programada por la clínica» (la creó el personal; nace confirmada).
  * - "Cancelar": solo PENDIENTE o CONFIRMADA que aún no empezó (`onCancelar(cita)`).
  * - "Unirse a la videoconsulta": solo EN_CURSO con un `linkReunion` http(s) (el backend solo lo envía en ese estado).
@@ -30,7 +31,7 @@ function mesYDia(iso) {
  * - "Ver diagnóstico": solo COMPLETADA y si se pasa `onVerHistoria(cita)` (el backend solo entrega la historia
  *   al cliente cuando la cita está COMPLETADA; quien la use abre el panel de solo lectura).
  */
-export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHistoria, ahora = new Date() }) {
+export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHistoria, destacada = false, ahora = new Date() }) {
   const futura = new Date(cita.fechaHora).getTime() > ahora.getTime();
   const verHistoria = cita.estado === 'COMPLETADA' && Boolean(onVerHistoria);
   const esSolicitud = cita.estado === 'PENDIENTE';
@@ -45,7 +46,7 @@ export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHisto
   const fecha = mesYDia(cita.fechaHora);
 
   return (
-    <Card as="li" className="flex flex-col gap-3">
+    <Card as="li" className={`flex flex-col gap-3 ${destacada ? 'border-primary/30 bg-primary/5 ring-1 ring-primary/15' : ''}`}>
       <div className="flex items-start gap-3">
         {fecha ? (
           <span aria-hidden="true" className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-primary leading-none text-primary-foreground">
