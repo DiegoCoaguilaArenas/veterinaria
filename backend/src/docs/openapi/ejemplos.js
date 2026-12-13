@@ -52,6 +52,12 @@ const CREDENCIALES_SEED = Object.freeze({
     password: PASSWORD_SEED,
     descripcion: 'Super administrador de la plataforma (sin clínica)',
   },
+  EDITOR_CONTENIDO: {
+    rol: ROLES.EDITOR_CONTENIDO,
+    email: 'editor@vetsaas.test',
+    password: PASSWORD_SEED,
+    descripcion: 'Editor de contenido de la plataforma (banners y clínicas destacadas; sin clínica)',
+  },
   ADMIN_CLINICA: {
     rol: ROLES.ADMIN_CLINICA,
     email: 'admin.patitas@vetsaas.test',

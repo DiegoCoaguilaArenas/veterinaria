@@ -174,9 +174,9 @@ describe('prisma/seed.js (PrismaClient simulado en memoria)', () => {
   const serviciosDe = (clinica) => mockDb.servicio.filter((s) => s.clinicaId === clinica.id);
 
   describe('idempotencia', () => {
-    it('ejecutarlo dos veces deja las mismas cantidades (8 usuarios, 2 clínicas, 5 especialidades, 13 servicios, 1 mascota, 13 productos, 8 mascotas en adopción con 15 fotos, 1 pedido de 2 ítems, 1 solicitud, 1 favorito y 14 recomendaciones)', () => {
+    it('ejecutarlo dos veces deja las mismas cantidades (9 usuarios, 2 clínicas, 5 especialidades, 13 servicios, 1 mascota, 13 productos, 8 mascotas en adopción con 15 fotos, 1 pedido de 2 ítems, 1 solicitud, 1 favorito y 14 recomendaciones)', () => {
       expect(conteoTras1).toEqual({
-        usuario: 8,
+        usuario: 9,
         clinica: 2,
         clinicaEspecialidad: 5,
         servicio: 13,

@@ -3,6 +3,7 @@ import ServicioIcon from '../ServicioIcon';
 import Skeleton from '../ui/Skeleton';
 import { duracion, precio } from '../../utils/formato';
 import { ConsejosDeLaClinica, ProductosDeLaClinica } from './AdelantosClinica';
+import { InfoDeLaClinica, ResenasDeLaClinica } from './InfoYResenas';
 import { EnlaceComoLlegar, EnlaceReserva, EnlaceTelefono, EstadoCatalogo, FUENTE_MONO, LogoClinica } from './piezas';
 import { useFichaClinica } from './useFichaClinica';
 
@@ -194,8 +195,10 @@ export default function FichaMosaico({ pestanas = null }) {
           </EstadoCatalogo>
         </section>
 
+        <InfoDeLaClinica clinicaId={clinica?.id} variante="MOSAICO" />
         <ConsejosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="MOSAICO" />
         <ProductosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} variante="MOSAICO" />
+        <ResenasDeLaClinica clinicaId={clinica?.id} variante="MOSAICO" />
       </div>
     </div>
   );

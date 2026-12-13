@@ -130,6 +130,7 @@ const CLINICAS = [
 ];
 
 const SUPER_ADMIN = { nombre: 'Super Administrador', email: 'superadmin@vetsaas.test' };
+const EDITOR_CONTENIDO = { nombre: 'Editora de Contenido', email: 'editor@vetsaas.test' };
 const CLIENTE = {
   nombre: 'María Quispe',
   email: 'cliente@vetsaas.test',
@@ -149,6 +150,7 @@ async function sembrar(db) {
   const mascotasAdopcion = {};
 
   crearUsuario(db, 'SUPER_ADMIN', { ...SUPER_ADMIN });
+  crearUsuario(db, 'EDITOR_CONTENIDO', { ...EDITOR_CONTENIDO });
 
   for (const def of CLINICAS) {
     const clinica = crearClinica(db, {

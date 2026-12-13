@@ -95,6 +95,7 @@ const CLINICAS = [
 ];
 
 const SUPER_ADMIN = { nombre: 'Super Administrador', email: 'superadmin@vetsaas.test' };
+const EDITOR_CONTENIDO = { nombre: 'Editora de Contenido', email: 'editor@vetsaas.test' };
 const CLIENTE = {
   nombre: 'María Quispe',
   email: 'cliente@vetsaas.test',
@@ -259,6 +260,8 @@ async function main() {
 
   // 1) SUPER_ADMIN (global)
   const superAdmin = await upsertUsuario({ ...SUPER_ADMIN, rol: 'SUPER_ADMIN' }, passwordHash);
+  // 1b) EDITOR_CONTENIDO (global, sin clínica): gestiona banners y clínicas destacadas del inicio
+  await upsertUsuario({ ...EDITOR_CONTENIDO, rol: 'EDITOR_CONTENIDO' }, passwordHash);
   anotar(superAdmin.rol, '(global)', superAdmin.nombre, superAdmin.email);
 
   // 2) Clínicas, su personal y su catálogo

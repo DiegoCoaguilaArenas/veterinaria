@@ -28,6 +28,7 @@ enum Rol {
   ADMIN_CLINICA
   VETERINARIO
   CLIENTE
+  EDITOR_CONTENIDO
 
   @@map("rol")
 }
@@ -176,9 +177,100 @@ model Clinica {
   favoritos        FavoritoClinica[]
   horarios         HorarioVeterinario[]
   recomendaciones  Recomendacion[]
+  fichaInformativa FichaInformativa?
+  destacada        ClinicaDestacada?
+  resenas          Resena[]
 
   @@index([estado, latitud, longitud])
   @@map("clinicas")
+}
+
+/// Ficha informativa de una clínica: la edita el SUPER_ADMIN y se ve en su página pública. Una fila por clínica (la crea el
+/// primer PUT); sin fila, la API devuelve los cinco campos en null.
+model FichaInformativa {
+  id           String   @id @default(uuid()) @db.Uuid
+  clinicaId    String   @unique @map("clinica_id") @db.Uuid
+  descripcion  String?  @db.VarChar(600)
+  sitioWeb     String?  @map("sitio_web") @db.VarChar(255)
+  facebook     String?  @db.VarChar(255)
+  instagram    String?  @db.VarChar(255)
+  horarioTexto String?  @map("horario_texto") @db.VarChar(150)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Cascade)
+
+  @@map("fichas_informativas")
+}
+
+/// Invitación para crear una cuenta de la plataforma (SUPER_ADMIN o EDITOR_CONTENIDO). Del token solo se guarda el hash (SHA-256).
+model Invitacion {
+  id          String    @id @default(uuid()) @db.Uuid
+  nombre      String    @db.VarChar(100)
+  /// En minúsculas y sin espacios.
+  email       String    @db.VarChar(254)
+  rol         Rol
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
+  expiraEn    DateTime  @map("expira_en") @db.Timestamptz(3)
+  aceptadaEn  DateTime? @map("aceptada_en") @db.Timestamptz(3)
+  creadaPorId String    @map("creada_por_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  creadaPor Usuario @relation(fields: [creadaPorId], references: [id], onDelete: Restrict)
+
+  @@index([email])
+  @@map("invitaciones")
+}
+
+/// Reseña de un cliente sobre una cita COMPLETADA (una por cita). La popularidad de la clínica se calcula con estas filas.
+model Resena {
+  id           String   @id @default(uuid()) @db.Uuid
+  clinicaId    String   @map("clinica_id") @db.Uuid
+  clienteId    String   @map("cliente_id") @db.Uuid
+  citaId       String   @unique @map("cita_id") @db.Uuid
+  /// 1 a 5 (CHECK en la migración).
+  calificacion Int
+  comentario   String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  cliente Usuario @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  cita    Cita    @relation(fields: [citaId], references: [id], onDelete: Restrict)
+
+  @@index([clinicaId, createdAt])
+  @@index([clienteId])
+  @@map("resenas")
+}
+
+/// Banner de la portada de inicio (lo gestiona el SUPER_ADMIN o el EDITOR_CONTENIDO). `enlace` es una ruta interna ("/clinicas") o una
+/// URL http(s); `estilo` es una clave del catálogo del frontend (PRIMARIO, ACENTO, NEUTRO; validada por la API, no es enum).
+model Banner {
+  id            String   @id @default(uuid()) @db.Uuid
+  titulo        String   @db.VarChar(80)
+  texto         String?  @db.VarChar(200)
+  etiquetaBoton String?  @map("etiqueta_boton") @db.VarChar(30)
+  enlace        String?  @db.VarChar(255)
+  estilo        String   @default("PRIMARIO") @db.VarChar(12)
+  orden         Int      @default(0)
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([activo, orden])
+  @@map("banners")
+}
+
+/// Clínica destacada a mano en el inicio; `orden` es su posición. Sin filas, el inicio usa la selección automática.
+model ClinicaDestacada {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicaId String   @unique @map("clinica_id") @db.Uuid
+  orden     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinica Clinica @relation(fields: [clinicaId], references: [id], onDelete: Cascade)
+
+  @@index([orden])
+  @@map("clinicas_destacadas")
 }
 
 /// Especialidad de una clínica (máx. 5 por clínica, validado en la API). `etiqueta` es una clave del
@@ -244,6 +336,8 @@ model Usuario {
   favoritos            FavoritoClinica[]
   horarios             HorarioVeterinario[]
   recomendaciones      Recomendacion[]
+  resenas              Resena[]
+  invitacionesCreadas  Invitacion[]
 
   @@index([clinicaId, rol, activo])
   @@map("usuarios")
@@ -299,6 +393,7 @@ model Cita {
   veterinario     Usuario          @relation("VeterinarioCitas", fields: [veterinarioId], references: [id], onDelete: Restrict)
   mascota         Mascota          @relation(fields: [mascotaId], references: [id], onDelete: Restrict)
   historiaClinica HistoriaClinica?
+  resena          Resena?
 
   @@index([clinicaId, fechaHora])
   @@index([veterinarioId, fechaHora, fechaFin])

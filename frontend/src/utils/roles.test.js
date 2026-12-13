@@ -7,6 +7,7 @@ describe('rutaInicio', () => {
     ['ADMIN_CLINICA', '/panel/agenda'],
     ['VETERINARIO', '/panel/agenda'],
     ['CLIENTE', '/cuenta/citas'],
+    ['EDITOR_CONTENIDO', '/superadmin/destacados'],
   ])('%s -> %s', (rol, ruta) => {
     expect(rutaInicio({ rol })).toBe(ruta);
   });
@@ -17,8 +18,8 @@ describe('rutaInicio', () => {
     expect(rutaInicio({ rol: 'OTRO' })).toBe('/');
   });
 
-  it('ROLES expone los cuatro roles del backend', () => {
-    expect(Object.values(ROLES).sort()).toEqual(['ADMIN_CLINICA', 'CLIENTE', 'SUPER_ADMIN', 'VETERINARIO']);
+  it('ROLES expone los cinco roles del backend', () => {
+    expect(Object.values(ROLES).sort()).toEqual(['ADMIN_CLINICA', 'CLIENTE', 'EDITOR_CONTENIDO', 'SUPER_ADMIN', 'VETERINARIO']);
   });
 });
 

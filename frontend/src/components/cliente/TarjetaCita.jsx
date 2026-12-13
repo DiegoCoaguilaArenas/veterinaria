@@ -1,5 +1,6 @@
-import { CalendarClock, ClipboardList, PawPrint, RefreshCw, Stethoscope, Video } from 'lucide-react';
+import { CalendarClock, ClipboardList, PawPrint, RefreshCw, Star, Stethoscope, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Estrellas from '../resenas/Estrellas';
 import ServicioIcon from '../ServicioIcon';
 import Badge from '../ui/Badge';
 import Button, { claseBoton } from '../ui/Button';
@@ -23,6 +24,7 @@ function mesYDia(iso) {
  * - PENDIENTE (una solicitud): «Esperando confirmación», o «Vista por la clínica» si hay `leidaEn`; si la hora ya pasó,
  *   «Sin respuesta». Su botón dice «Cancelar solicitud».
  * - RECHAZADA: muestra el motivo y el enlace «Volver a reservar» a la reserva de esa clínica (también en «Sin respuesta»).
+ * - `onCalificar(cita)`: en una COMPLETADA muestra «Calificar» (o «Editar reseña» si llega `resena`, la del cliente).
  * - `destacada`: la resalta (es «Tu próxima cita», la primera confirmada de la lista).
  * - `origen === 'CLINICA'`: insignia «Programada por la clínica» (la creó el personal; nace confirmada).
  * - "Cancelar": solo PENDIENTE o CONFIRMADA que aún no empezó (`onCancelar(cita)`).
@@ -31,9 +33,10 @@ function mesYDia(iso) {
  * - "Ver diagnóstico": solo COMPLETADA y si se pasa `onVerHistoria(cita)` (el backend solo entrega la historia
  *   al cliente cuando la cita está COMPLETADA; quien la use abre el panel de solo lectura).
  */
-export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHistoria, destacada = false, ahora = new Date() }) {
+export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHistoria, resena = null, onCalificar, destacada = false, ahora = new Date() }) {
   const futura = new Date(cita.fechaHora).getTime() > ahora.getTime();
   const verHistoria = cita.estado === 'COMPLETADA' && Boolean(onVerHistoria);
+  const calificable = cita.estado === 'COMPLETADA' && Boolean(onCalificar);
   const esSolicitud = cita.estado === 'PENDIENTE';
   const cancelable = (esSolicitud || cita.estado === 'CONFIRMADA') && futura;
   const sinRespuesta = esSolicitud && !futura;
@@ -143,7 +146,13 @@ export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHisto
         </p>
       )}
 
-      {(enlace || esperaEnlace || cancelable || verHistoria || volverAReservar) && (
+      {resena && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-gray-700">
+          Tu calificación: <Estrellas valor={resena.calificacion} />
+        </p>
+      )}
+
+      {(enlace || esperaEnlace || cancelable || verHistoria || calificable || volverAReservar) && (
         <div className="flex flex-wrap gap-2">
           {verHistoria && (
             <Button
@@ -154,6 +163,17 @@ export default function TarjetaCita({ cita, onCancelar, onActualizar, onVerHisto
               onClick={() => onVerHistoria(cita)}
             >
               Ver diagnóstico
+            </Button>
+          )}
+          {calificable && (
+            <Button
+              variante={resena ? 'secundario' : 'primario'}
+              tamano="sm"
+              icono={Star}
+              aria-label={resena ? `Editar tu reseña de ${cita.servicio?.nombre ?? 'la cita'}` : `Calificar la cita de ${nombreMascota}`}
+              onClick={() => onCalificar(cita)}
+            >
+              {resena ? 'Editar reseña' : 'Calificar'}
             </Button>
           )}
           {enlace && (

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CalendarX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TarjetaCita from '../../components/cliente/TarjetaCita';
+import ResenaForm from '../../components/resenas/ResenaForm';
 import HistoriaPanel from '../../components/historia/HistoriaPanel';
 import Alert from '../../components/ui/Alert';
 import Button, { claseBoton } from '../../components/ui/Button';
@@ -16,6 +17,7 @@ import Textarea from '../../components/ui/Textarea';
 import { useFetch } from '../../hooks/useFetch';
 import { useMutation } from '../../hooks/useMutation';
 import { cancelarCita, listarCitas } from '../../services/citaService';
+import { listarMisResenas } from '../../services/resenaService';
 import { rangoPasado, rangoProximo } from '../../utils/fecha';
 import { fechaHora } from '../../utils/formato';
 
@@ -65,6 +67,12 @@ export default function MisCitas() {
   const [porCancelar, setPorCancelar] = useState(null);
   const [motivo, setMotivo] = useState('');
   const [conDiagnostico, setConDiagnostico] = useState(null); // cita COMPLETADA cuyo diagnóstico se está viendo
+  const [porCalificar, setPorCalificar] = useState(null); // cita COMPLETADA que se está calificando
+
+  // Las reseñas solo hacen falta en el historial (allí están las citas completadas). Si fallan, no se ofrece calificar.
+  const misResenas = useFetch((signal) => listarMisResenas({ signal }), [], { enabled: !esProximas });
+  const resenaDe = (cita) => misResenas.data?.find((r) => r.citaId === cita.id) ?? null;
+  const puedeCalificar = Array.isArray(misResenas.data);
 
   const { data, loading, error, refetch } = useFetch(
     (signal) => listarCitas(rangoDe(pestana, new Date()), { signal }),
@@ -224,6 +232,8 @@ export default function MisCitas() {
                       onCancelar={abrirCancelacion}
                       onActualizar={refetch}
                       onVerHistoria={setConDiagnostico}
+                      resena={resenaDe(c)}
+                      onCalificar={puedeCalificar ? setPorCalificar : undefined}
                     />
                   ))}
                 </ul>
@@ -277,6 +287,16 @@ export default function MisCitas() {
           </>
         )}
       </Modal>
+
+      <ResenaForm
+        cita={porCalificar}
+        resena={porCalificar ? resenaDe(porCalificar) : null}
+        onCerrar={() => setPorCalificar(null)}
+        onGuardada={() => {
+          setPorCalificar(null);
+          misResenas.refetch();
+        }}
+      />
 
       <ConfirmDialog
         abierto={Boolean(porCancelar)}

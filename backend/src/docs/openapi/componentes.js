@@ -24,6 +24,8 @@ const tienda = require('./componentesTienda');
 const adopcion = require('./componentesAdopcion');
 const disponibilidad = require('./componentesDisponibilidad');
 const recomendaciones = require('./componentesRecomendaciones');
+const fichaInformativa = require('./componentesFicha');
+const contenido = require('./componentesContenido');
 const {
   MAX_DIAS_ADELANTE,
   ANTELACION_MINIMA_MIN,
@@ -1583,7 +1585,7 @@ const responses = {
 };
 
 
-Object.assign(schemas, tienda.schemas, adopcion.schemas, disponibilidad.schemas, recomendaciones.schemas);
-Object.assign(parameters, tienda.parameters, adopcion.parameters, disponibilidad.parameters, recomendaciones.parameters);
+Object.assign(schemas, tienda.schemas, adopcion.schemas, disponibilidad.schemas, recomendaciones.schemas, fichaInformativa.schemas, contenido.schemas);
+Object.assign(parameters, tienda.parameters, adopcion.parameters, disponibilidad.parameters, recomendaciones.parameters, fichaInformativa.parameters, contenido.parameters);
 
 module.exports = { securitySchemes, schemas, parameters, responses };

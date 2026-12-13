@@ -29,6 +29,9 @@ vi.mock('../services/productoService');
 vi.mock('../services/veterinarioService');
 vi.mock('../services/disponibilidadService');
 vi.mock('../services/recomendacionService');
+vi.mock('../services/bannerService');
+vi.mock('../services/resenaService');
+vi.mock('../services/plataformaService');
 
 const CLINICA = {
   id: 'clinica-1',
@@ -130,8 +133,12 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     ['/panel/password', 'VETERINARIO', 'Contraseña'],
     ['/panel/marca', 'ADMIN_CLINICA', 'Configurar estilo'],
     ['/superadmin/clinicas', 'SUPER_ADMIN', 'Clínicas'],
-    ['/superadmin/destacados', 'SUPER_ADMIN', 'Destacados del inicio'],
-    ['/superadmin/roles', 'SUPER_ADMIN', 'Roles y permisos'],
+    ['/superadmin/destacados', 'SUPER_ADMIN', 'Destacados y popularidad'],
+    ['/superadmin/ficha', 'SUPER_ADMIN', 'Ficha informativa'],
+    ['/superadmin/banners', 'SUPER_ADMIN', 'Banners'],
+    ['/superadmin/usuarios', 'SUPER_ADMIN', 'Usuarios y permisos'],
+    ['/superadmin/destacados', 'EDITOR_CONTENIDO', 'Destacados y popularidad'],
+    ['/superadmin/banners', 'EDITOR_CONTENIDO', 'Banners'],
     ['/panel/productos/nuevo', 'ADMIN_CLINICA', 'Nuevo producto'],
     ['/panel/adopciones/nueva', 'ADMIN_CLINICA', 'Publicar una mascota'],
     ['/panel/adopciones/nueva', 'VETERINARIO', 'Publicar una mascota'],
@@ -177,7 +184,12 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     ['/cuenta/mascotas/m1/historial', 'ADMIN_CLINICA'],
     ['/superadmin/clinicas', 'ADMIN_CLINICA'],
     ['/superadmin/destacados', 'ADMIN_CLINICA'],
-    ['/superadmin/roles', 'VETERINARIO'],
+    ['/superadmin/usuarios', 'VETERINARIO'],
+    ['/superadmin/clinicas', 'EDITOR_CONTENIDO'],
+    ['/superadmin/ficha', 'EDITOR_CONTENIDO'],
+    ['/superadmin/usuarios', 'EDITOR_CONTENIDO'],
+    ['/panel/agenda', 'EDITOR_CONTENIDO'],
+    ['/cuenta/citas', 'EDITOR_CONTENIDO'],
     ['/panel/productos/nuevo', 'VETERINARIO'],
     ['/panel/productos/p1/editar', 'VETERINARIO'],
     ['/panel/adopciones/nueva', 'CLIENTE'],
@@ -207,7 +219,9 @@ describe('AppRouter: todas las rutas del plan son navegables', () => {
     '/panel/password',
     '/superadmin/clinicas',
     '/superadmin/destacados',
-    '/superadmin/roles',
+    '/superadmin/ficha',
+    '/superadmin/banners',
+    '/superadmin/usuarios',
     '/panel/productos/nuevo',
     '/panel/adopciones/nueva',
     '/panel/recomendaciones/nueva',

@@ -7,7 +7,7 @@ import ClinicaLayout from '../layouts/ClinicaLayout';
 import PublicLayout from '../layouts/PublicLayout';
 import StaffLayout from '../layouts/StaffLayout';
 import SuperAdminLayout from '../layouts/SuperAdminLayout';
-import { ROLES } from '../utils/roles';
+import { ROLES, ROLES_PLATAFORMA } from '../utils/roles';
 import ProtectedRoute from './ProtectedRoute';
 import SoloInvitados from './SoloInvitados';
 
@@ -54,7 +54,10 @@ const Equipo = lazy(() => import('../pages/staff/Equipo'));
 const Marca = lazy(() => import('../pages/staff/Marca'));
 const Clinicas = lazy(() => import('../pages/superadmin/Clinicas'));
 const Destacados = lazy(() => import('../pages/superadmin/Destacados'));
-const RolesPermisos = lazy(() => import('../pages/superadmin/RolesPermisos'));
+const FichaInformativa = lazy(() => import('../pages/superadmin/FichaInformativa'));
+const Banners = lazy(() => import('../pages/superadmin/Banners'));
+const Usuarios = lazy(() => import('../pages/superadmin/Usuarios'));
+const Invitacion = lazy(() => import('../pages/auth/Invitacion'));
 const NoAutorizado = lazy(() => import('../pages/errores/NoAutorizado'));
 const NoEncontrado = lazy(() => import('../pages/errores/NoEncontrado'));
 
@@ -93,6 +96,11 @@ export default function AppRouter() {
         >
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
+        </Route>
+
+        {/* Invitación a la plataforma: pública (el enlace es la credencial), con o sin sesión */}
+        <Route element={<AuthLayout />}>
+          <Route path="/invitacion/:token" element={<Invitacion />} />
         </Route>
 
         {/* Clínica: la marca sale del slug de la URL */}
@@ -255,14 +263,38 @@ export default function AppRouter() {
         <Route
           path="/superadmin"
           element={
-            <ProtectedRoute roles={[SUPER_ADMIN]}>
+            <ProtectedRoute roles={ROLES_PLATAFORMA}>
               <SuperAdminLayout />
             </ProtectedRoute>
           }
         >
-          <Route path="clinicas" element={<Clinicas />} />
+          {/* El editor de contenido solo entra a destacados y banners */}
+          <Route
+            path="clinicas"
+            element={
+              <ProtectedRoute roles={[SUPER_ADMIN]}>
+                <Clinicas />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ficha"
+            element={
+              <ProtectedRoute roles={[SUPER_ADMIN]}>
+                <FichaInformativa />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="usuarios"
+            element={
+              <ProtectedRoute roles={[SUPER_ADMIN]}>
+                <Usuarios />
+              </ProtectedRoute>
+            }
+          />
           <Route path="destacados" element={<Destacados />} />
-          <Route path="roles" element={<RolesPermisos />} />
+          <Route path="banners" element={<Banners />} />
         </Route>
       </Routes>
     </Suspense>

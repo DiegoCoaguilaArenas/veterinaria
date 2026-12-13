@@ -33,7 +33,8 @@ const {
 const E = require('../ejemplos');
 
 const { ADMIN_CLINICA, VETERINARIO, CLIENTE } = ROLES;
-const TODOS_LOS_ROLES = Object.values(ROLES);
+// Los cuatro roles con citas: el EDITOR_CONTENIDO (contenido del inicio) no tiene citas y el servicio lo rechaza con 403.
+const TODOS_LOS_ROLES = Object.values(ROLES).filter((rol) => rol !== ROLES.EDITOR_CONTENIDO);
 const ROLES_CREAR = [CLIENTE, ADMIN_CLINICA, VETERINARIO];
 const ROLES_CAMBIAR_ESTADO = [CLIENTE, ADMIN_CLINICA, VETERINARIO];
 const ROLES_INICIAR_VIRTUAL = [VETERINARIO];

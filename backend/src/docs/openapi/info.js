@@ -216,6 +216,24 @@ const tags = [
       'Texto plano, sin autor en la vista pública, y no reemplazan una consulta veterinaria.',
   },
   {
+    name: 'Inicio',
+    description:
+      'Contenido de la portada: banners y clínicas destacadas. Los gestionan el SUPER_ADMIN y el EDITOR_CONTENIDO; el inicio los lee sin token. ' +
+      'Si no hay clínicas fijadas a mano, el inicio usa la selección automática.',
+  },
+  {
+    name: 'Reseñas',
+    description:
+      'Calificaciones (1 a 5, con comentario opcional) que el CLIENTE da a sus citas COMPLETADAS, una por cita. De ellas salen el promedio de cada clínica y el ranking ' +
+      'de popularidad, que son públicos; los comentarios se muestran con el autor abreviado.',
+  },
+  {
+    name: 'Plataforma',
+    description:
+      'Cuentas sin clínica (SUPER_ADMIN y EDITOR_CONTENIDO) que el SUPER_ADMIN crea por invitación: un token de un solo uso (solo se guarda su hash) que vale 7 días ' +
+      'y que la persona invitada usa para elegir su contraseña.',
+  },
+  {
     name: 'Historia clínica',
     description:
       'Diagnóstico, receta y observaciones de cada cita (una historia por cita) y el historial clínico de una mascota. ' +

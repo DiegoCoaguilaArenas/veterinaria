@@ -1,6 +1,6 @@
 # Clinipet — Backend (API REST)
 
-API REST de una plataforma SaaS **multi-clínica veterinaria**: cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas, y los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica. Incluye autenticación con JWT, control de acceso por rol, **mascotas** de los clientes, **clínicas** (marca blanca con **logo subido** y **3 plantillas de ficha**, **especialidades**, alta y suspensión por el superadministrador, búsqueda pública de clínicas **cercanas** y **por necesidad**), **equipo de veterinarios** gestionado por el administrador de cada clínica, **cambio de contraseña**, catálogo público de servicios y de veterinarios, reserva y gestión de citas (presenciales y virtuales con enlace de videollamada) con **solicitudes de reserva** (bandeja del veterinario) y **citas programadas por el personal** para sus **pacientes**, **historia clínica** de cada cita y historial de cada mascota, **asistente virtual (chatbot) de preguntas frecuentes** por REST y en tiempo real con Socket.io, endurecimiento de seguridad (`helmet`, límite de intentos fallidos, registros `pino`) horario de atención por veterinario (semana tipo y fechas especiales, con aviso de fuera de horario para el personal), **recomendaciones por especie** y documentación interactiva con Swagger UI (**100 operaciones**).
+API REST de una plataforma SaaS **multi-clínica veterinaria**: cada clínica es un inquilino (*tenant*) con su propio personal, catálogo de servicios y citas, y los clientes (dueños de mascotas) son globales y pueden reservar en cualquier clínica. Incluye autenticación con JWT, control de acceso por rol, **mascotas** de los clientes, **clínicas** (marca blanca con **logo subido** y **3 plantillas de ficha**, **especialidades**, alta y suspensión por el superadministrador, búsqueda pública de clínicas **cercanas** y **por necesidad**), **equipo de veterinarios** gestionado por el administrador de cada clínica, **cambio de contraseña**, catálogo público de servicios y de veterinarios, reserva y gestión de citas (presenciales y virtuales con enlace de videollamada) con **solicitudes de reserva** (bandeja del veterinario) y **citas programadas por el personal** para sus **pacientes**, **historia clínica** de cada cita y historial de cada mascota, **asistente virtual (chatbot) de preguntas frecuentes** por REST y en tiempo real con Socket.io, endurecimiento de seguridad (`helmet`, límite de intentos fallidos, registros `pino`) horario de atención por veterinario (semana tipo y fechas especiales, con aviso de fuera de horario para el personal), **recomendaciones por especie** y documentación interactiva con Swagger UI (**123 operaciones**).
 
 > Este README describe **lo que está implementado hoy**. Lo que falta está en [Alcance y límites actuales](#alcance-y-límites-actuales).
 
@@ -169,7 +169,7 @@ Cada clínica tiene además su propio catálogo de servicios (6 y 7 servicios, c
 
 ## Documentación de la API (Swagger UI)
 
-Con el servidor en marcha, abre **<http://localhost:3000/api/docs>**. Ahí están las 100 operaciones (74 rutas) agrupadas en 18 temas (Sistema, Autenticación, Clínicas, Veterinarios, Servicios, Catálogo público, Mascotas, Citas, Pacientes, Productos, Pedidos, Adopciones, Solicitudes de adopción, Favoritos, Disponibilidad, Recomendaciones, Historia clínica, Chatbot), con el rol que exige cada una, ejemplos de petición y **un ejemplo de respuesta por cada código de error** posible. El documento crudo (OpenAPI 3.0.3, sin el envoltorio `{ success, data }`) está en <http://localhost:3000/api/docs.json>.
+Con el servidor en marcha, abre **<http://localhost:3000/api/docs>**. Ahí están las 123 operaciones (92 rutas) agrupadas en 21 temas (Sistema, Autenticación, Clínicas, Veterinarios, Servicios, Catálogo público, Mascotas, Citas, Pacientes, Productos, Pedidos, Adopciones, Solicitudes de adopción, Favoritos, Disponibilidad, Recomendaciones, Historia clínica, Chatbot, Inicio, Reseñas, Plataforma), con el rol que exige cada una, ejemplos de petición y **un ejemplo de respuesta por cada código de error** posible. El documento crudo (OpenAPI 3.0.3, sin el envoltorio `{ success, data }`) está en <http://localhost:3000/api/docs.json>.
 
 ### Probar un endpoint protegido paso a paso
 
@@ -197,11 +197,11 @@ No hace falta Prisma Studio para ningún identificador. Los UUID de los ejemplos
 
 ## Probar con Postman
 
-El repositorio incluye una **colección de Postman con tests automáticos** (633 requests en 23 carpetas) que recorre la API completa (las 100 operaciones) con los usuarios del seed. Está en `backend/postman/` y se genera con un script (no se edita a mano):
+El repositorio incluye una **colección de Postman con tests automáticos** (713 requests en 25 carpetas) que recorre la API completa (las 123 operaciones) con los usuarios del seed. Está en `backend/postman/` y se genera con un script (no se edita a mano):
 
 | Archivo | Para qué sirve |
 |---|---|
-| `postman/Clinipet.postman_collection.json` | La colección (esquema v2.1.0): 23 carpetas con sus requests, tests y guardias |
+| `postman/Clinipet.postman_collection.json` | La colección (esquema v2.1.0): 25 carpetas con sus requests, tests y guardias |
 | `postman/Clinipet-Local.postman_environment.json` | El entorno **Clinipet - Local** (`baseUrl`, correos del seed y contraseña; no hay ningún id que rellenar) |
 | `postman/generar-coleccion.js` | Genera los dos JSON anteriores (`npm run postman:build`) |
 | `postman/servidor-prueba.js` y `postman/probar-con-fake.js` | Ejecutan la colección **sin PostgreSQL**, contra la API real sobre un Prisma falso, con el chat de Socket.io montado en el mismo servidor (`npm run postman:test`) |
@@ -235,7 +235,7 @@ No hay que copiar ningún identificador: el **`mascotaId`** (la mascota *Firulai
 
 | Carpeta | Requests | Contenido |
 |---|---|---|
-| `00 Sistema` | 2 | `/health` (inicializa la pasada) y `/docs.json` (74 rutas, 100 operaciones) |
+| `00 Sistema` | 2 | `/health` (inicializa la pasada) y `/docs.json` (92 rutas, 123 operaciones) |
 | `01 Autenticación` | 16 | Registro (éxito, duplicado, inválido, rol no permitido), login de los 7 usuarios que usa la colección, credenciales erróneas (mismo mensaje exista o no el correo), `/auth/me` y, al final, `GET /mascotas` del cliente (`01.16`), que guarda `mascotaId` |
 | `02 Servicios (CRUD)` | 22 | Ciclo completo como administrador: crear, validaciones, filtros, `PUT`, activar/desactivar, `DELETE` y reserva con servicio inactivo |
 | `03 Aislamiento entre clínicas` | 6 | El administrador de otra clínica recibe 404 al leer, modificar, desactivar o borrar |
@@ -286,11 +286,11 @@ npx -p newman -p newman-reporter-htmlextra newman run postman/Clinipet.postman_c
 
 ### Validación sin base de datos (`npm run postman:test`)
 
-Ejecuta la colección con Newman contra un servidor que usa **la API real sobre el Prisma falso en memoria** de las pruebas. Escucha en el puerto **3100** (nunca en el 3000), así que no interfiere con tu API de desarrollo ni toca tu base de datos. Hace **una pasada completa** que debe terminar con 0 fallos, con los 633 requests ejecutados y ninguno saltado. Ese servidor reutiliza el entorno de `tests/setup/env.js`: límite de intentos fallidos muy alto (`LOGIN_MAX_INTENTOS=100000`) y logos en memoria (`STORAGE_DRIVER=memoria`). Antes de Newman ejecuta `postman/probar-chat.js` (el chat por Socket.io, 5 mensajes del cupo del cliente del seed) sobre el mismo servidor; si el chat falla, el resultado global también es de fallo.
+Ejecuta la colección con Newman contra un servidor que usa **la API real sobre el Prisma falso en memoria** de las pruebas. Escucha en el puerto **3100** (nunca en el 3000), así que no interfiere con tu API de desarrollo ni toca tu base de datos. Hace **una pasada completa** que debe terminar con 0 fallos, con los 713 requests ejecutados y ninguno saltado. Ese servidor reutiliza el entorno de `tests/setup/env.js`: límite de intentos fallidos muy alto (`LOGIN_MAX_INTENTOS=100000`) y logos en memoria (`STORAGE_DRIVER=memoria`). Antes de Newman ejecuta `postman/probar-chat.js` (el chat por Socket.io, 5 mensajes del cupo del cliente del seed) sobre el mismo servidor; si el chat falla, el resultado global también es de fallo.
 
 Opciones: `npm run postman:test -- --repetir=3` repite la pasada sobre el mismo servidor (comprueba la idempotencia: la segunda pasada convive con las mascotas, las clínicas suspendidas y las citas que dejó la primera), `--pausa=65` espera entre pasadas `--puerto=3200` cambia el puerto. La repetición también prueba las carpetas `12` y `13`: cada pasada da de alta **otro** veterinario (correo con el identificador de la pasada), así que el de la pasada anterior —inactivo— no estorba, y la cita de la historia queda `COMPLETADA`, con lo que no bloquea el horario de la veterinaria 1. `npm run postman:fake` arranca solo el servidor de prueba (imprime su URL): sirve para probar la colección desde la interfaz de Postman sin PostgreSQL (en el entorno, `baseUrl = http://localhost:3100/api`; no hay que rellenar nada más).
 
-Para cambiar la colección se edita `postman/generar-coleccion.js` (nunca el JSON) y se regeneran los archivos con `npm run postman:build`. La prueba `tests/unit/postman.coleccion.test.js` (parte de `npm test`) falla si el JSON versionado no coincide con el generador, si alguna de las 100 operaciones de la API se queda sin request o si los usuarios del entorno dejan de coincidir con el seed.
+Para cambiar la colección se edita `postman/generar-coleccion.js` (nunca el JSON) y se regeneran los archivos con `npm run postman:build`. La prueba `tests/unit/postman.coleccion.test.js` (parte de `npm test`) falla si el JSON versionado no coincide con el generador, si alguna de las 123 operaciones de la API se queda sin request o si los usuarios del entorno dejan de coincidir con el seed.
 
 ### Límites
 
@@ -336,7 +336,7 @@ Si prefieres una colección mínima, sin escenarios, Postman puede generarla des
 
 Prefijo común: `/api`. Las rutas con `:id` (y `:clinicaId`) esperan un UUID; `:slug` es el identificador legible de una clínica (`patitas-felices`). Todas las respuestas son JSON con el formato `{ "success": true, "data": ..., "message": "...", "meta": ... }` (`meta` solo en algunos listados: citas, solicitudes, clínicas, veterinarios, historial clínico y búsquedas públicas; el borrado devuelve 204 sin cuerpo; el logo se devuelve como imagen) o, si hay error, `{ "success": false, "message": "...", "error": { "code": "...", "details": ... } }`: decide siempre por `error.code`.
 
-La API tiene **100 operaciones en 74 rutas**: **21 públicas**, **79 protegidas** (de ellas **72 restringidas a uno o varios roles** y 7 abiertas a cualquier usuario autenticado). La lista sale del spec OpenAPI (`src/docs/openapi`), que las pruebas de paridad mantienen sincronizado con las rutas reales de Express.
+La API tiene **123 operaciones en 92 rutas**: **28 públicas**, **95 protegidas** (de ellas **90 restringidas a uno o varios roles** y 5 abiertas a cualquier usuario autenticado). La lista sale del spec OpenAPI (`src/docs/openapi`), que las pruebas de paridad mantienen sincronizado con las rutas reales de Express.
 
 | # | Método y ruta | Quién puede | Qué hace |
 |---|---|---|---|
@@ -438,6 +438,22 @@ La API tiene **100 operaciones en 74 rutas**: **21 públicas**, **79 protegidas*
 | 96 | `POST /chatbot/mensajes` | Los 4 roles | Envía un mensaje (`texto` de 1 a 500 caracteres, `clinicaSlug?`) y devuelve la respuesta del asistente con **200**. Máximo **20 mensajes por usuario y minuto** (429 `DEMASIADOS_MENSAJES`), compartidos con el chat en tiempo real. Es el respaldo REST del socket |
 
 Reglas transversales: `Authorization: Bearer <token>`; el **tenant** (clínica) sale siempre del usuario autenticado, nunca del cuerpo ni de la URL; un recurso de otra clínica responde 404 (no se revela que existe); lo mismo ocurre con una mascota de otro dueño; el `linkReunion` lo ve siempre el personal, pero el CLIENTE solo cuando la cita está `EN_CURSO`. El `SUPER_ADMIN` opera de forma global sobre las clínicas (listar, crear, suspender) y no puede gestionar servicios, veterinarios ni mascotas, ni usar `/clinicas/mia`, ni leer historias clínicas (son datos sensibles: 403). Lo que un usuario no puede ver responde 404 y no 403 (un veterinario de otra clínica, una historia ajena). El detalle completo (campos, límites, códigos de error por operación) está en Swagger UI.
+
+### Ficha informativa, inicio, reseñas y plataforma
+
+| Método y ruta | Quién puede | Qué hace |
+|---|---|---|
+| `GET /public/clinicas/:clinicaId/ficha-informativa` | Público | Descripción, horario general, web y redes de una clínica activa |
+| `GET` y `PUT /clinicas/:id/ficha-informativa` | `SUPER_ADMIN` | Leer y reemplazar esa ficha (texto plano y enlaces http/https) |
+| `GET /public/banners` | Público | Banners activos (máximo 10) |
+| `GET /public/clinicas/destacadas` | Público | Las destacadas a mano que sigan activas o, sin ninguna, las primeras por nombre |
+| `GET` y `POST /banners`, `PATCH` y `DELETE /banners/:id` | `SUPER_ADMIN`, `EDITOR_CONTENIDO` | Gestión de banners |
+| `GET` y `PUT /destacados/clinicas` | `SUPER_ADMIN`, `EDITOR_CONTENIDO` | Lista ordenada de destacadas (máximo 8) |
+| `POST /resenas`, `GET /resenas/mias`, `PATCH` y `DELETE /resenas/:id` | `CLIENTE` | Una reseña (1 a 5) por cita propia `COMPLETADA` |
+| `GET /public/clinicas/:clinicaId/resenas`, `GET /public/clinicas/populares` | Público | Reseñas con autor abreviado y ranking por promedio |
+| `GET /plataforma/usuarios`, `PATCH /plataforma/usuarios/:id/estado` | `SUPER_ADMIN` | Cuentas de la plataforma; activar y desactivar (no la propia) |
+| `POST /plataforma/invitaciones`, `DELETE /plataforma/invitaciones/:id` | `SUPER_ADMIN` | Invitar (el token se devuelve una sola vez, vale 7 días) y revocar |
+| `GET /public/invitaciones/:token`, `POST /public/invitaciones/:token/aceptar` | Público | Consultar la invitación y crear la cuenta con contraseña |
 
 ### Alta de un veterinario y cambio de contraseña
 
@@ -636,14 +652,14 @@ Estado verificado el 2026-11-28:
 
 | Qué | Resultado |
 |---|---|
-| Jest (`npm test`) | 69 suites, 8550 tests |
+| Jest (`npm test`) | 73 suites, 9362 tests |
 | Cobertura (`npm run test:cov`) | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | `npm run lint` | 0 avisos |
-| Newman (`npm run postman:test`) | 633 requests, 0 fallos (contra la API simulada; el 2026-12-04, con 628, también contra el compose con PostgreSQL real) |
+| Newman (`npm run postman:test`) | 713 requests, 0 fallos (contra la API simulada; el 2026-12-04, con 628, también contra el compose con PostgreSQL real) |
 | `npm run chat:test` | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; `horarios.restricciones.db.test.js` y `recomendaciones.restricciones.db.test.js`, el 2026-11-27) |
 
-`npm test` no necesita base de datos ni red. Además de la lógica de negocio (incluidos las solicitudes, los pacientes, la búsqueda, el logo, los veterinarios, el cambio de contraseña, la historia clínica y el chatbot, con su capa Socket.io contra un servidor efímero real en `127.0.0.1`), comprueba que **la documentación Swagger no se desincroniza del código**: el spec es válido, cada ruta de Express está documentada (y al revés, 100 operaciones en 74 rutas), los límites del spec coinciden con los esquemas Zod, el catálogo de errores coincide con el código fuente y las respuestas reales cumplen el contrato documentado (incluidas las imágenes y el multipart del logo).
+`npm test` no necesita base de datos ni red. Además de la lógica de negocio (incluidos las solicitudes, los pacientes, la búsqueda, el logo, los veterinarios, el cambio de contraseña, la historia clínica y el chatbot, con su capa Socket.io contra un servidor efímero real en `127.0.0.1`), comprueba que **la documentación Swagger no se desincroniza del código**: el spec es válido, cada ruta de Express está documentada (y al revés, 123 operaciones en 92 rutas), los límites del spec coinciden con los esquemas Zod, el catálogo de errores coincide con el código fuente y las respuestas reales cumplen el contrato documentado (incluidas las imágenes y el multipart del logo).
 
 La colección Postman (`backend/postman/`) tiene su propia validación sin base de datos (`npm run postman:test`, que incluye la prueba del chat) y el chat en tiempo real una prueba de humo propia (`npm run chat:test`) y una prueba en `npm test` que la mantiene al día respecto al código y al seed. La suite opcional `tests/db` ejecuta la concurrencia de reservas y de aceptación de solicitudes, las restricciones y el driver `bd` contra una PostgreSQL real: **borra todos los datos de la base que use** (solo acepta bases con `test` en el nombre y Prisma exige consentimiento explícito si la lanza un agente de IA). Cómo leer los resultados, qué garantiza cada archivo, la cobertura, `tests/db` y las mutaciones manuales de verificación están en **[`tests/README.md`](tests/README.md)**.
 
@@ -660,7 +676,7 @@ backend/
     schema.prisma         modelo de datos: 17 entidades (clínicas, especialidades, usuarios, servicios, mascotas, citas,
                           historias clínicas, archivos, productos, pedidos, ítems de pedido, mascotas en adopción, fotos, solicitudes de adopción,
                           favoritos, horarios de veterinario y recomendaciones) y 14 enums
-    migrations/           5 migraciones (init, solicitudes_busqueda_logo, tienda_adopcion, horarios_veterinario y recomendaciones; con 5, 3 y 1 CHECK a mano;
+    migrations/           9 migraciones (init, solicitudes_busqueda_logo, tienda_adopcion, horarios_veterinario, recomendaciones, ficha_informativa, inicio_contenido, resenas e invitaciones; con 5, 3 y 1 CHECK a mano;
                           las dos últimas NO se aplicaron en PostgreSQL real)
     seed.js               datos de desarrollo (idempotente)
     crear-superadmin.js   crea el primer SUPER_ADMIN real (npm run prisma:superadmin)
@@ -733,7 +749,7 @@ Cada módulo sigue el mismo patrón: `routes` (middlewares y validación) → `c
 
 ## Alcance y límites actuales
 
-Esta entrega cubre autenticación (con cambio de contraseña y límite de intentos fallidos), mascotas, clínicas (marca con logo subido y plantilla, especialidades, alta y suspensión, búsqueda de cercanas y por necesidad), gestión del equipo de veterinarios, servicios, catálogo público, citas (solicitudes con bandeja, citas programadas por el personal y videollamada de las citas virtuales), pacientes, historia clínica, la tienda con pedidos, la adopción con fotos y solicitudes, los favoritos, el horario por veterinario, las recomendaciones por especie y el asistente virtual (REST y Socket.io): 100 operaciones REST. **Todavía no están implementados:**
+Esta entrega cubre autenticación (con cambio de contraseña y límite de intentos fallidos), mascotas, clínicas (marca con logo subido y plantilla, especialidades, alta y suspensión, búsqueda de cercanas y por necesidad), gestión del equipo de veterinarios, servicios, catálogo público, citas (solicitudes con bandeja, citas programadas por el personal y videollamada de las citas virtuales), pacientes, historia clínica, la tienda con pedidos, la adopción con fotos y solicitudes, los favoritos, el horario por veterinario, las recomendaciones por especie y el asistente virtual (REST y Socket.io) y la ficha informativa de cada clínica, contenido del inicio (banners y destacadas), reseñas de clientes e invitaciones a la plataforma con el rol Editor de contenido: 123 operaciones REST. **Todavía no están implementados:**
 
 - **Del chatbot:** no guarda las conversaciones (el historial vive solo en el navegador); es un **motor de reglas por palabras clave**, sin IA generativa ni consejo médico; solo en **español**; **sin chat con una persona** (no hay soporte humano) y sin horario general de la clínica (la base de datos no lo guarda; sí el de cada veterinario, y el asistente indica que las horas libres se ven al reservar). Con **varias instancias** del backend el límite de mensajes y el conteo de conexiones son por proceso (sin adaptador de Redis); el límite por IP antes de autenticar queda para el proxy, que además debe reenviar `Upgrade` en `/socket.io` (ver [Despliegue](#despliegue)).
 - **De la búsqueda por necesidad:** es un diccionario fijo de 18 etiquetas (sin modelo de lenguaje, sin corrección ortográfica ni búsqueda difusa) y una sugerencia de especialidad, no un diagnóstico.

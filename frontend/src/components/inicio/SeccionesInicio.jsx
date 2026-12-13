@@ -1,11 +1,13 @@
-import { ArrowRight, Lightbulb, PawPrint, ShoppingBag, Stethoscope } from 'lucide-react';
+import { ArrowRight, Lightbulb, PawPrint, ShoppingBag, Star, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import BannerInicio from './BannerInicio';
 import FotoMascota from '../adopcion/FotoMascota';
 import { TarjetaClinicaGeneral, TarjetaConsejo, TarjetaProductoGeneral } from '../plataforma/TarjetasGenerales';
 import { claseBoton } from '../ui/Button';
 import { useFetch } from '../../hooks/useFetch';
 import { listarAdopcionesPublicas } from '../../services/adopcionService';
-import { listarClinicasPublicas } from '../../services/clinicaService';
+import { listarBannersPublicos } from '../../services/bannerService';
+import { listarClinicasDestacadas, listarClinicasPopulares } from '../../services/clinicaService';
 import { listarProductosGenerales } from '../../services/productoService';
 import { listarRecomendacionesGenerales } from '../../services/recomendacionService';
 import { distanciaLegible, edadLegible } from '../../utils/adopcion';
@@ -68,8 +70,51 @@ function Seccion({ id, eyebrow, titulo, enlace, children }) {
 // Cada sección con datos se oculta sola si no hay nada que mostrar o si la consulta falla: el inicio nunca queda roto.
 const datosDe = (resultado) => (Array.isArray(resultado.data?.data) ? resultado.data.data : []);
 
+// Los endpoints del contenido del inicio devuelven el arreglo directamente (sin paginación).
+const lista = (resultado) => (Array.isArray(resultado.data) ? resultado.data : []);
+
+/** Banners activos que publicó la administración (sin ninguno, la sección no existe). */
+export function BannersInicio() {
+  const banners = lista(useFetch((signal) => listarBannersPublicos({ signal }), []));
+  if (banners.length === 0) return null;
+  return (
+    <section aria-label="Anuncios" className="mb-8 flex flex-col gap-4">
+      {banners.map((b) => (
+        <BannerInicio key={b.id} banner={b} />
+      ))}
+    </section>
+  );
+}
+
+/** Ranking de popularidad según las reseñas de los clientes (sin reseñas no se muestra). */
+export function ClinicasPopulares() {
+  const populares = lista(useFetch((signal) => listarClinicasPopulares({ limite: 3 }, { signal }), []));
+  if (populares.length === 0) return null;
+  return (
+    <Seccion id="populares-titulo" eyebrow="Lo que opinan las familias" titulo="Las veterinarias mejor valoradas">
+      <ol className="grid gap-4 md:grid-cols-3">
+        {populares.map((p) => (
+          <li key={p.clinica.id}>
+            <Link to={`/c/${p.clinica.slug}`} className="flex h-full flex-col gap-2 rounded-2xl border border-gray-200 bg-white p-5 hover:bg-gray-50">
+              <span className="font-marca text-lg font-semibold text-gray-900">{p.clinica.nombre}</span>
+              <span className="text-sm text-gray-600">{p.clinica.direccion}</span>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700">
+                <Star size={16} aria-hidden="true" className="fill-current" />
+                {p.promedio.toFixed(1)}
+                <span className="font-normal text-gray-600">
+                  ({p.total} {p.total === 1 ? 'reseña' : 'reseñas'})
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </Seccion>
+  );
+}
+
 export function ClinicasDestacadas() {
-  const clinicas = datosDe(useFetch((signal) => listarClinicasPublicas({ limite: 3 }, { signal }), []));
+  const clinicas = lista(useFetch((signal) => listarClinicasDestacadas({ limite: 3 }, { signal }), []));
   if (clinicas.length === 0) return null;
   return (
     <Seccion id="clinicas-titulo" eyebrow="Cerca de ti" titulo="Su salud empieza con una buena elección" enlace={{ to: '/clinicas', texto: 'Ver más veterinarias' }}>

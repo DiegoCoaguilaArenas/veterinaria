@@ -29,6 +29,10 @@ const solicitudesAdopcion = require('./rutas/solicitudesAdopcion');
 const favoritos = require('./rutas/favoritos');
 const disponibilidad = require('./rutas/disponibilidad');
 const recomendaciones = require('./rutas/recomendaciones');
+const fichaInformativa = require('./rutas/fichaInformativa');
+const inicio = require('./rutas/inicio');
+const resenas = require('./rutas/resenas');
+const plataforma = require('./rutas/plataforma');
 const veterinarios = require('./rutas/veterinarios');
 const historias = require('./rutas/historias');
 const chatbot = require('./rutas/chatbot');
@@ -53,6 +57,13 @@ const OPERACIONES_PUBLICAS = Object.freeze([
   'GET /public/clinicas/{clinicaId}/veterinarios',
   'GET /public/clinicas/{clinicaId}/veterinarios/{id}/disponibilidad',
   'GET /public/clinicas/{clinicaId}/recomendaciones',
+  'GET /public/clinicas/{clinicaId}/ficha-informativa',
+  'GET /public/banners',
+  'GET /public/clinicas/destacadas',
+  'GET /public/clinicas/{clinicaId}/resenas',
+  'GET /public/clinicas/populares',
+  'GET /public/invitaciones/{token}',
+  'POST /public/invitaciones/{token}/aceptar',
   'GET /public/clinicas/{clinicaId}/logo',
   'GET /public/clinicas/{clinicaId}/productos',
   'GET /public/clinicas/{clinicaId}/productos/{id}/imagen',
@@ -93,6 +104,10 @@ function crearEspecificacion({ serverUrl = '/api' } = {}) {
       ...favoritos,
       ...disponibilidad,
       ...recomendaciones,
+      ...fichaInformativa,
+      ...inicio,
+      ...resenas,
+      ...plataforma,
       ...historias,
       ...chatbot,
     },

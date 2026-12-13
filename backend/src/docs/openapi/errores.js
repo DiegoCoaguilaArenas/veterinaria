@@ -282,6 +282,51 @@ const CATALOGO_ERRORES = {
     mensaje: 'Solo su autor o el administrador de la clínica pueden modificar esta recomendación',
     cuando: 'Un VETERINARIO intenta modificar o borrar una recomendación escrita por otro (el administrador sí puede con cualquiera de su clínica)',
   },
+  BANNER_NO_ENCONTRADO: {
+    status: [404],
+    mensaje: 'El banner no existe',
+    cuando: 'El banner no existe (o ya se eliminó)',
+  },
+  RESENA_NO_ENCONTRADA: {
+    status: [404],
+    mensaje: 'La reseña no existe',
+    cuando: 'La reseña no existe o es de otro cliente (no se distingue)',
+  },
+  RESENA_DUPLICADA: {
+    status: [409],
+    mensaje: 'Ya calificaste esta cita',
+    cuando: 'La cita ya tiene una reseña (solo hay una por cita; se puede editar con PATCH)',
+  },
+  CITA_NO_COMPLETADA: {
+    status: [422],
+    mensaje: 'Solo puedes calificar una cita que ya se completó',
+    cuando: 'El cliente intenta reseñar una cita que no está COMPLETADA',
+  },
+  INVITACION_NO_ENCONTRADA: {
+    status: [404],
+    mensaje: 'La invitación no existe o ya se usó',
+    cuando: 'El token no corresponde a ninguna invitación pendiente (no existe, se revocó o ya se aceptó)',
+  },
+  INVITACION_EXPIRADA: {
+    status: [410],
+    mensaje: 'La invitación venció: pide una nueva',
+    cuando: 'La invitación pasó su fecha de vencimiento (7 días)',
+  },
+  INVITACION_PENDIENTE: {
+    status: [409],
+    mensaje: 'Ya hay una invitación pendiente para ese correo',
+    cuando: 'Ya existe una invitación vigente para ese correo (revócala antes de crear otra)',
+  },
+  USUARIO_NO_ENCONTRADO: {
+    status: [404],
+    mensaje: 'La cuenta no existe',
+    cuando: 'La cuenta no existe o no es una cuenta de la plataforma (SUPER_ADMIN o EDITOR_CONTENIDO)',
+  },
+  AUTOACCION_NO_PERMITIDA: {
+    status: [422],
+    mensaje: 'No puedes desactivar tu propia cuenta',
+    cuando: 'El superadministrador intenta desactivar su propia cuenta',
+  },
   HORARIO_AJENO: {
     status: [403],
     mensaje: 'Solo puedes gestionar tu propio horario',

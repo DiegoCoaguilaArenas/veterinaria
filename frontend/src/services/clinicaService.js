@@ -109,6 +109,27 @@ export const listarClinicasPublicas = (params = {}, config = {}) =>
 export const listarVeterinariosPublicos = (clinicaId, config = {}) =>
   api.get(`/public/clinicas/${clinicaId}/veterinarios`, config).then(unwrap);
 
+/**
+ * Público: ficha informativa de una clínica ACTIVA -> { descripcion, sitioWeb, facebook, instagram, horarioTexto } (cada uno string | null).
+ * El SUPER_ADMIN usa la versión de administración (también clínicas suspendidas) y la guarda con `guardarFichaInformativa`.
+ */
+export const obtenerFichaInformativa = (clinicaId, config = {}) =>
+  api.get(`/public/clinicas/${clinicaId}/ficha-informativa`, config).then(unwrap);
+export const obtenerFichaInformativaAdmin = (clinicaId, config = {}) =>
+  api.get(`/clinicas/${clinicaId}/ficha-informativa`, config).then(unwrap);
+
+/** SUPER_ADMIN: REEMPLAZA la ficha completa (lo que no se envía queda en null; "" también lo vacía). Textos planos y enlaces http(s). */
+export const guardarFichaInformativa = (clinicaId, ficha) =>
+  api.put(`/clinicas/${clinicaId}/ficha-informativa`, ficha).then(unwrap);
+
+/** Público: clínicas del inicio — las fijadas a mano que sigan activas (en su orden) o, sin ninguna, las primeras por nombre. params: { limite }. */
+export const listarClinicasDestacadas = (params = {}, config = {}) =>
+  api.get('/public/clinicas/destacadas', { ...config, params }).then(unwrap);
+
+/** Público: ranking de popularidad -> [{ clinica: ClinicaPublica, promedio, total }] (solo clínicas activas con reseñas). params: { limite }. */
+export const listarClinicasPopulares = (params = {}, config = {}) =>
+  api.get('/public/clinicas/populares', { ...config, params }).then(unwrap);
+
 /** SUPER_ADMIN: todas las clínicas, `params.estado` = 'ACTIVA' | 'SUSPENDIDA' -> { data, meta: { total } }. */
 export const listarClinicas = (params = {}, config = {}) =>
   api.get('/clinicas', { ...config, params }).then(unwrapConMeta);

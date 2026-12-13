@@ -8,16 +8,23 @@ export const ROLES = Object.freeze({
   ADMIN_CLINICA: 'ADMIN_CLINICA',
   VETERINARIO: 'VETERINARIO',
   CLIENTE: 'CLIENTE',
+  // Cuenta de la plataforma (sin clínica) que solo gestiona el contenido del inicio: banners y clínicas destacadas.
+  EDITOR_CONTENIDO: 'EDITOR_CONTENIDO',
 });
 
 /** Roles que operan dentro de una clínica (panel `/panel`). */
 export const ROLES_STAFF = Object.freeze([ROLES.ADMIN_CLINICA, ROLES.VETERINARIO]);
+
+/** Roles de la administración de la plataforma (`/superadmin`): el SUPER_ADMIN lo gestiona todo y el EDITOR_CONTENIDO solo el inicio. */
+export const ROLES_PLATAFORMA = Object.freeze([ROLES.SUPER_ADMIN, ROLES.EDITOR_CONTENIDO]);
 
 /** Pantalla de inicio tras iniciar sesión, según el rol del usuario. Sin usuario o rol desconocido: `/`. */
 export function rutaInicio(usuario) {
   switch (usuario?.rol) {
     case ROLES.SUPER_ADMIN:
       return '/superadmin/clinicas';
+    case ROLES.EDITOR_CONTENIDO:
+      return '/superadmin/destacados';
     case ROLES.ADMIN_CLINICA:
     case ROLES.VETERINARIO:
       return '/panel/agenda';

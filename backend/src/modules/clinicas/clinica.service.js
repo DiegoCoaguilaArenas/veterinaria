@@ -507,6 +507,7 @@ async function cambiarEstado(id, estado) {
 }
 
 module.exports = {
+  SELECT_PUBLICA,
   serializeClinica,
   serializeClinicaPublica,
   serializeClinicaCercana,

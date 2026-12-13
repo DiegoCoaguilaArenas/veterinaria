@@ -9,6 +9,7 @@ import PageHeader from '../ui/PageHeader';
 import Skeleton from '../ui/Skeleton';
 import { duracion, precio } from '../../utils/formato';
 import { ConsejosDeLaClinica, ProductosDeLaClinica } from './AdelantosClinica';
+import { InfoDeLaClinica, ResenasDeLaClinica } from './InfoYResenas';
 import { EnlaceComoLlegar, EnlaceReserva, EnlaceTelefono, EstadoCatalogo, LogoClinica } from './piezas';
 import { useFichaClinica } from './useFichaClinica';
 
@@ -128,8 +129,10 @@ export default function FichaClasica({ pestanas = null }) {
         </EstadoCatalogo>
       </section>
 
+      <InfoDeLaClinica clinicaId={clinica?.id} />
       <ConsejosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} />
       <ProductosDeLaClinica clinicaId={clinica?.id} slug={clinica?.slug} />
+      <ResenasDeLaClinica clinicaId={clinica?.id} />
 
       <section aria-labelledby="titulo-contactar" className="mt-10 flex flex-col gap-4 rounded-2xl bg-primary p-8 text-primary-foreground sm:flex-row sm:items-center sm:justify-between">
         <div>

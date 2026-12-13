@@ -12,6 +12,7 @@ import FichaEditorial from './FichaEditorial';
 import FichaMosaico from './FichaMosaico';
 
 vi.mock('../../services/clinicaService');
+vi.mock('../../services/resenaService');
 vi.mock('../../services/servicioService');
 // La plantilla Consultorio adelanta los consejos y los productos de la clínica: sin datos, pero sin salir a la red.
 vi.mock('../../services/productoService');

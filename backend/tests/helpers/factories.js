@@ -268,6 +268,53 @@ function crearRecomendacion(db, clinicaId, autorId, over = {}) {
   });
 }
 
+/** Ficha informativa de una clínica (los cinco campos, con valores de ejemplo salvo que se sobrescriban). */
+function crearFichaInformativa(db, clinicaId, over = {}) {
+  return db.$insert('fichaInformativa', {
+    clinicaId,
+    descripcion: 'Clínica familiar con más de diez años de experiencia.',
+    sitioWeb: 'https://clinica.example.pe',
+    facebook: null,
+    instagram: null,
+    horarioTexto: 'Lunes a sábado de 9:00 a 19:00',
+    ...over,
+  });
+}
+
+/** Banner del inicio (activo, estilo PRIMARIO y orden 0 por defecto). */
+function crearBanner(db, over = {}) {
+  const n = siguiente();
+  return db.$insert('banner', { titulo: `Banner ${n}`, ...over });
+}
+
+/** Clínica fijada a mano en el inicio, en la posición `orden`. */
+function crearClinicaDestacada(db, clinicaId, orden = 0) {
+  return db.$insert('clinicaDestacada', { clinicaId, orden });
+}
+
+/** Reseña de un cliente sobre una cita (la cita debe existir; la clínica es la de la cita). */
+function crearResena(db, { clinicaId, clienteId, citaId, calificacion = 5, ...resto }) {
+  return db.$insert('resena', { clinicaId, clienteId, citaId, calificacion, ...resto });
+}
+
+/** Invitación vigente (vence en 7 días); devuelve la fila y el token en claro del que sale su hash. */
+function crearInvitacion(db, creadaPorId, over = {}) {
+  const { hashToken, nuevoToken } = require('../../src/modules/plataforma/plataforma.rules');
+  const n = siguiente();
+  const token = over.token ?? nuevoToken();
+  const { token: _omitido, ...resto } = over;
+  const fila = db.$insert('invitacion', {
+    nombre: `Invitada ${n}`,
+    email: `invitada${n}@vet.test`,
+    rol: 'EDITOR_CONTENIDO',
+    tokenHash: hashToken(token),
+    expiraEn: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    creadaPorId,
+    ...resto,
+  });
+  return { fila, token };
+}
+
 module.exports = {
   PASSWORD,
   HASH_DEMO,
@@ -289,4 +336,9 @@ module.exports = {
   crearFavoritoClinica,
   crearHorario,
   crearRecomendacion,
+  crearFichaInformativa,
+  crearBanner,
+  crearClinicaDestacada,
+  crearResena,
+  crearInvitacion,
 };

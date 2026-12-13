@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import {
   AdopcionDestacada,
   Atajos,
+  BannersInicio,
   ClinicasDestacadas,
+  ClinicasPopulares,
   ConsejosDestacados,
   ProductosDestacados,
 } from '../../components/inicio/SeccionesInicio';
@@ -11,7 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 
 /**
  * Inicio de la plataforma (`/`, diseño «index principal»): presentación con buscador, atajos a las secciones generales y
- * lo último de todas las clínicas (veterinarias, consejos, productos y mascotas en adopción). Cada sección con datos
+ * las veterinarias destacadas y las mejor valoradas, y lo último de todas las clínicas (consejos, productos y adopción). Arriba, los banners de la administración. Cada sección con datos
  * se oculta sola si no hay nada que mostrar. La invitación a crear cuenta solo aparece sin sesión.
  */
 export default function Inicio() {
@@ -27,10 +29,12 @@ export default function Inicio() {
 
   return (
     <>
+      <BannersInicio />
       <Portada />
       <Atajos />
       <PasosConfianza />
       <ClinicasDestacadas />
+      <ClinicasPopulares />
       <ConsejosDestacados />
       <ProductosDestacados />
       <AdopcionDestacada />

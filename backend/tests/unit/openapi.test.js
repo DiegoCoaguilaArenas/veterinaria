@@ -109,6 +109,33 @@ const {
   clinicaIdParamsSchema: clinicaIdRecomendacionesSchema,
 } = require('../../src/modules/recomendaciones/recomendacion.schema');
 const {
+  guardarFichaSchema,
+  idParamsSchema: idFichaSchema,
+  clinicaIdParamsSchema: clinicaIdFichaSchema,
+} = require('../../src/modules/fichaInformativa/ficha.schema');
+const {
+  crearBannerSchema,
+  actualizarBannerSchema,
+  destacadasSchema,
+  destacadasPublicasQuerySchema,
+  idParamsSchema: idBannerSchema,
+} = require('../../src/modules/inicio/inicio.schema');
+const {
+  crearResenaSchema,
+  actualizarResenaSchema,
+  listarResenasQuerySchema,
+  popularesQuerySchema,
+  idParamsSchema: idResenaSchema,
+  clinicaIdParamsSchema: clinicaIdResenasSchema,
+} = require('../../src/modules/resenas/resena.schema');
+const {
+  crearInvitacionSchema,
+  estadoUsuarioSchema,
+  aceptarInvitacionSchema,
+  idParamsSchema: idPlataformaSchema,
+  tokenParamsSchema,
+} = require('../../src/modules/plataforma/plataforma.schema');
+const {
   guardarHorarioSchema,
   veterinarioIdParamsSchema: idHorarioSchema,
   publicaParamsSchema: disponibilidadPublicaParamsSchema,
@@ -211,6 +238,34 @@ const OPERACIONES_DISPONIBILIDAD = [
   'GET /public/clinicas/{clinicaId}/veterinarios/{id}/disponibilidad',
 ];
 
+/** Ficha informativa, contenido del inicio, reseñas con popularidad y cuentas de la plataforma (23 operaciones, 7 públicas). */
+const OPERACIONES_CONTENIDO = [
+  'GET /public/clinicas/{clinicaId}/ficha-informativa',
+  'GET /clinicas/{id}/ficha-informativa',
+  'PUT /clinicas/{id}/ficha-informativa',
+  'GET /public/banners',
+  'GET /public/clinicas/destacadas',
+  'GET /banners',
+  'POST /banners',
+  'PATCH /banners/{id}',
+  'DELETE /banners/{id}',
+  'GET /destacados/clinicas',
+  'PUT /destacados/clinicas',
+  'GET /public/clinicas/{clinicaId}/resenas',
+  'GET /public/clinicas/populares',
+  'POST /resenas',
+  'GET /resenas/mias',
+  'PATCH /resenas/{id}',
+  'DELETE /resenas/{id}',
+  'GET /plataforma/usuarios',
+  'PATCH /plataforma/usuarios/{id}/estado',
+  'POST /plataforma/invitaciones',
+  'DELETE /plataforma/invitaciones/{id}',
+  'GET /public/invitaciones/{token}',
+  'POST /public/invitaciones/{token}/aceptar',
+];
+const PUBLICAS_CONTENIDO = OPERACIONES_CONTENIDO.filter((clave) => clave.includes(' /public/'));
+
 const OPERACIONES_ESPERADAS = [
   'GET /health',
   'POST /auth/register',
@@ -271,10 +326,12 @@ const OPERACIONES_ESPERADAS = [
   ...OPERACIONES_DISPONIBILIDAD,
   ...OPERACIONES_RECOMENDACIONES,
   ...OPERACIONES_GENERALES,
+  ...OPERACIONES_CONTENIDO,
 ];
 
 const PUBLICAS_ESPERADAS = [
   ...OPERACIONES_GENERALES,
+  ...PUBLICAS_CONTENIDO,
   'GET /health',
   'POST /auth/register',
   'POST /auth/login',
@@ -420,6 +477,9 @@ describe('cabecera del documento', () => {
       'Favoritos',
       'Disponibilidad',
       'Recomendaciones',
+      'Inicio',
+      'Reseñas',
+      'Plataforma',
       'Historia clínica',
       'Chatbot',
     ]);
@@ -485,12 +545,12 @@ describe('cabecera del documento', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('inventario de operaciones', () => {
-  it('documenta exactamente 74 paths y 100 operaciones', () => {
-    expect(Object.keys(spec.paths)).toHaveLength(74);
-    expect(operaciones).toHaveLength(100);
+  it('documenta exactamente 92 paths y 123 operaciones', () => {
+    expect(Object.keys(spec.paths)).toHaveLength(92);
+    expect(operaciones).toHaveLength(123);
   });
 
-  it('las 100 operaciones son exactamente las implementadas en el backend', () => {
+  it('las 123 operaciones son exactamente las implementadas en el backend', () => {
     expect(ordenar(operaciones.map((o) => o.clave))).toEqual(ordenar(OPERACIONES_ESPERADAS));
   });
 
@@ -505,7 +565,7 @@ describe('inventario de operaciones', () => {
     for (const { op } of operaciones) expect(op.operationId).toMatch(/^[a-z][A-Za-z0-9]*$/);
   });
 
-  it('OPERACIONES_PUBLICAS son las 21 públicas y solo ellas llevan `security: []`', () => {
+  it('OPERACIONES_PUBLICAS son las 28 públicas y solo ellas llevan `security: []`', () => {
     expect(ordenar(OPERACIONES_PUBLICAS)).toEqual(ordenar(PUBLICAS_ESPERADAS));
     const conSeguridadVacia = operaciones.filter((o) => Array.isArray(o.op.security) && o.op.security.length === 0);
     expect(ordenar(conSeguridadVacia.map((o) => o.clave))).toEqual(ordenar(PUBLICAS_ESPERADAS));
@@ -615,7 +675,7 @@ describe.each(operaciones.map((o) => [o.clave, o]))('operación %s', (_clave, { 
     const exitos = Object.keys(op.responses).filter((s) => Number(s) < 300);
     expect(exitos).toHaveLength(1);
     for (const s of Object.keys(op.responses)) {
-      expect([200, 201, 204, 400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503]).toContain(Number(s));
+      expect([200, 201, 204, 400, 401, 403, 404, 409, 410, 413, 415, 422, 429, 500, 503]).toContain(Number(s));
     }
   });
 
@@ -667,6 +727,10 @@ describe.each(operaciones.map((o) => [o.clave, o]))('operación %s', (_clave, { 
       // {slug} es la única excepción: es un texto con `pattern`, no un UUID.
       if (p.name === 'slug') {
         expect(p.schema).toMatchObject({ type: 'string', pattern: SLUG_RE.source });
+        expect(p.schema.format).toBeUndefined();
+      } else if (p.name === 'token') {
+        // El token de una invitación es base64url (no un UUID).
+        expect(p.schema).toMatchObject({ type: 'string', pattern: '^[A-Za-z0-9_-]{20,64}$' });
         expect(p.schema.format).toBeUndefined();
       } else {
         expect(p.schema).toMatchObject({ type: 'string', format: 'uuid' });
@@ -936,6 +1000,15 @@ describe('paridad con los esquemas Zod', () => {
     ['PUT /disponibilidad/veterinarios/{id}', guardarHorarioSchema],
     ['POST /recomendaciones', crearRecomendacionSchema],
     ['PATCH /recomendaciones/{id}', actualizarRecomendacionSchema],
+    ['PUT /clinicas/{id}/ficha-informativa', guardarFichaSchema],
+    ['POST /banners', crearBannerSchema],
+    ['PATCH /banners/{id}', actualizarBannerSchema],
+    ['PUT /destacados/clinicas', destacadasSchema],
+    ['POST /resenas', crearResenaSchema],
+    ['PATCH /resenas/{id}', actualizarResenaSchema],
+    ['POST /plataforma/invitaciones', crearInvitacionSchema],
+    ['PATCH /plataforma/usuarios/{id}/estado', estadoUsuarioSchema],
+    ['POST /public/invitaciones/{token}/aceptar', aceptarInvitacionSchema],
   ];
 
   const QUERIES = [
@@ -960,6 +1033,9 @@ describe('paridad con los esquemas Zod', () => {
     ['GET /public/clinicas/{clinicaId}/veterinarios/{id}/disponibilidad', disponibilidadPublicaQuerySchema],
     ['GET /recomendaciones', listarRecomendacionesQuerySchema],
     ['GET /public/clinicas/{clinicaId}/recomendaciones', listarRecomendacionesPublicasQuerySchema],
+    ['GET /public/clinicas/destacadas', destacadasPublicasQuerySchema],
+    ['GET /public/clinicas/{clinicaId}/resenas', listarResenasQuerySchema],
+    ['GET /public/clinicas/populares', popularesQuerySchema],
   ];
 
   const PARAMETROS_RUTA = [
@@ -994,6 +1070,18 @@ describe('paridad con los esquemas Zod', () => {
     ['PATCH /recomendaciones/{id}', idRecomendacionSchema],
     ['DELETE /recomendaciones/{id}', idRecomendacionSchema],
     ['GET /public/clinicas/{clinicaId}/recomendaciones', clinicaIdRecomendacionesSchema],
+    ['GET /public/clinicas/{clinicaId}/ficha-informativa', clinicaIdFichaSchema],
+    ['GET /clinicas/{id}/ficha-informativa', idFichaSchema],
+    ['PUT /clinicas/{id}/ficha-informativa', idFichaSchema],
+    ['PATCH /banners/{id}', idBannerSchema],
+    ['DELETE /banners/{id}', idBannerSchema],
+    ['PATCH /resenas/{id}', idResenaSchema],
+    ['DELETE /resenas/{id}', idResenaSchema],
+    ['GET /public/clinicas/{clinicaId}/resenas', clinicaIdResenasSchema],
+    ['PATCH /plataforma/usuarios/{id}/estado', idPlataformaSchema],
+    ['DELETE /plataforma/invitaciones/{id}', idPlataformaSchema],
+    ['GET /public/invitaciones/{token}', tokenParamsSchema],
+    ['POST /public/invitaciones/{token}/aceptar', tokenParamsSchema],
     ['GET /productos/{id}', idProductoSchema],
     ['PUT /productos/{id}', idProductoSchema],
     ['PATCH /productos/{id}', idProductoSchema],
@@ -1225,7 +1313,7 @@ describe('enums y reglas de negocio importados del código', () => {
     for (const { op } of operaciones) for (const r of op['x-roles'] || []) expect(roles.has(r)).toBe(true);
   });
 
-  it('los roles restringidos son exactamente los esperados (70 operaciones con x-roles restringido)', () => {
+  it('los roles restringidos son exactamente los esperados (88 operaciones con x-roles restringido)', () => {
     const restringidas = operaciones.filter((o) => o.op['x-roles'] && o.op['x-roles'].length < Object.keys(ROLES).length);
     expect(ordenar(restringidas.map((o) => o.clave))).toEqual(
       ordenar([
@@ -1256,6 +1344,24 @@ describe('enums y reglas de negocio importados del código', () => {
         'GET /clinicas',
         'POST /clinicas',
         'PATCH /clinicas/{id}/estado',
+        'GET /clinicas/{id}/ficha-informativa',
+        'PUT /clinicas/{id}/ficha-informativa',
+        'GET /citas',
+        'GET /citas/{id}',
+        'GET /banners',
+        'POST /banners',
+        'PATCH /banners/{id}',
+        'DELETE /banners/{id}',
+        'GET /destacados/clinicas',
+        'PUT /destacados/clinicas',
+        'POST /resenas',
+        'GET /resenas/mias',
+        'PATCH /resenas/{id}',
+        'DELETE /resenas/{id}',
+        'GET /plataforma/usuarios',
+        'PATCH /plataforma/usuarios/{id}/estado',
+        'POST /plataforma/invitaciones',
+        'DELETE /plataforma/invitaciones/{id}',
         'GET /veterinarios',
         'POST /veterinarios',
         'GET /veterinarios/{id}',
@@ -1303,7 +1409,7 @@ describe('enums y reglas de negocio importados del código', () => {
         'DELETE /recomendaciones/{id}',
       ])
     );
-    expect(restringidas).toHaveLength(72);
+    expect(restringidas).toHaveLength(90);
     for (const clave of OPERACIONES_FAVORITOS) expect(porClave[clave].op['x-roles']).toEqual([ROLES.CLIENTE]);
     expect(porClave['PUT /clinicas/mia/especialidades'].op['x-roles']).toEqual([ROLES.ADMIN_CLINICA]);
     for (const clave of ['POST /clinicas/mia/logo', 'DELETE /clinicas/mia/logo']) {
@@ -2484,9 +2590,9 @@ describe('logo de la clínica y plantilla de la ficha', () => {
     });
   });
 
-  it('con la tienda, la adopción y los favoritos hay 100 operaciones en total y 21 públicas', () => {
-    expect(operaciones).toHaveLength(100);
-    expect(OPERACIONES_PUBLICAS).toHaveLength(21);
+  it('con el contenido del inicio, las reseñas y la plataforma hay 123 operaciones en total y 28 públicas', () => {
+    expect(operaciones).toHaveLength(123);
+    expect(OPERACIONES_PUBLICAS).toHaveLength(28);
     expect(Object.keys(spec.paths)).toEqual(expect.arrayContaining(['/clinicas/mia/logo', '/public/clinicas/{clinicaId}/logo']));
   });
 });

@@ -5147,3 +5147,282 @@ describe('contrato: catálogo público general', () => {
     });
   });
 });
+
+// =================================================================================================
+// Ficha informativa, contenido del inicio, reseñas con popularidad y cuentas de la plataforma
+// =================================================================================================
+
+describe('contrato: Ficha informativa', () => {
+  const { crearFichaInformativa } = require('../helpers/factories');
+  const COMPLETA = { descripcion: 'Clínica familiar.', sitioWeb: 'https://clinica.example.pe', facebook: null, instagram: null, horarioTexto: 'Lunes a sábado' };
+
+  describe('GET /public/clinicas/{clinicaId}/ficha-informativa', () => {
+    it('200 con los cinco campos; 400 y 404 (suspendida)', async () => {
+      crearFichaInformativa(db, esc.clinicas.A.id);
+      const cuerpo = conforme('GET', '/public/clinicas/{clinicaId}/ficha-informativa', await pedir('get', `/api/public/clinicas/${esc.clinicas.A.id}/ficha-informativa`), 200);
+      expect(Object.keys(cuerpo.data)).toHaveLength(5);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/clinicas/{clinicaId}/ficha-informativa', await pedir('get', '/api/public/clinicas/x/ficha-informativa'), 400));
+      expect(conforme('GET', '/public/clinicas/{clinicaId}/ficha-informativa', await pedir('get', `/api/public/clinicas/${esc.clinicas.S.id}/ficha-informativa`), 404).error.code).toBe('CLINICA_NO_ENCONTRADA');
+    });
+  });
+
+  describe('GET /clinicas/{id}/ficha-informativa', () => {
+    it('200 también de una suspendida; 400, 401, 403 y 404', async () => {
+      conforme('GET', '/clinicas/{id}/ficha-informativa', await pedir('get', `/api/clinicas/${esc.clinicas.S.id}/ficha-informativa`, esc.usuarios.superAdmin), 200);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/clinicas/{id}/ficha-informativa', await pedir('get', '/api/clinicas/x/ficha-informativa', esc.usuarios.superAdmin), 400));
+      expect(conforme('GET', '/clinicas/{id}/ficha-informativa', await pedir('get', `/api/clinicas/${esc.clinicas.A.id}/ficha-informativa`), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('GET', '/clinicas/{id}/ficha-informativa', await pedir('get', `/api/clinicas/${esc.clinicas.A.id}/ficha-informativa`, esc.usuarios.adminA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('GET', '/clinicas/{id}/ficha-informativa', await pedir('get', '/api/clinicas/0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b/ficha-informativa', esc.usuarios.superAdmin), 404).error.code).toBe('CLINICA_NO_ENCONTRADA');
+    });
+  });
+
+  describe('PUT /clinicas/{id}/ficha-informativa', () => {
+    it('200 con la ficha guardada; 400 (HTML), 401, 403 y 404', async () => {
+      const ruta = `/api/clinicas/${esc.clinicas.A.id}/ficha-informativa`;
+      expect(conforme('PUT', '/clinicas/{id}/ficha-informativa', await pedir('put', ruta, esc.usuarios.superAdmin, COMPLETA), 200).data).toEqual(COMPLETA);
+      validarContraComponente('ErrorValidacion', conforme('PUT', '/clinicas/{id}/ficha-informativa', await pedir('put', ruta, esc.usuarios.superAdmin, { descripcion: '<b>x</b>' }), 400));
+      expect(conforme('PUT', '/clinicas/{id}/ficha-informativa', await pedir('put', ruta, undefined, COMPLETA), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('PUT', '/clinicas/{id}/ficha-informativa', await pedir('put', ruta, esc.usuarios.adminA, COMPLETA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('PUT', '/clinicas/{id}/ficha-informativa', await pedir('put', '/api/clinicas/0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b/ficha-informativa', esc.usuarios.superAdmin, COMPLETA), 404).error.code).toBe('CLINICA_NO_ENCONTRADA');
+    });
+  });
+});
+
+describe('contrato: Inicio (banners y clínicas destacadas)', () => {
+  const { crearBanner, crearClinicaDestacada } = require('../helpers/factories');
+  const editor = () => crearUsuario(db, 'EDITOR_CONTENIDO', { email: 'editor.contrato@vet.test' });
+
+  describe('GET /public/banners', () => {
+    it('200 con los activos, sin token', async () => {
+      crearBanner(db, { titulo: 'Visible' });
+      crearBanner(db, { titulo: 'Oculto', activo: false });
+      const cuerpo = conforme('GET', '/public/banners', await pedir('get', '/api/public/banners'), 200);
+      expect(cuerpo.data.map((b) => b.titulo)).toEqual(['Visible']);
+      sinCamposSinDocumentar('Banner', cuerpo.data[0]);
+    });
+  });
+
+  describe('GET /public/clinicas/destacadas', () => {
+    it('200 con ClinicaPublica; 400 con un límite fuera de rango', async () => {
+      crearClinicaDestacada(db, esc.clinicas.B.id, 0);
+      const cuerpo = conforme('GET', '/public/clinicas/destacadas', await pedir('get', '/api/public/clinicas/destacadas'), 200);
+      expect(cuerpo.data.map((c) => c.slug)).toEqual(['clinica-sur']);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/clinicas/destacadas', await pedir('get', '/api/public/clinicas/destacadas?limite=99'), 400));
+    });
+  });
+
+  describe('GET /banners', () => {
+    it('200 todos; 401 y 403', async () => {
+      crearBanner(db, { activo: false });
+      conforme('GET', '/banners', await pedir('get', '/api/banners', editor()), 200);
+      expect(conforme('GET', '/banners', await pedir('get', '/api/banners'), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('GET', '/banners', await pedir('get', '/api/banners', esc.usuarios.adminA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+    });
+  });
+
+  describe('POST /banners', () => {
+    it('201 con el banner; 400 (enlace peligroso), 401 y 403', async () => {
+      const cuerpo = conforme('POST', '/banners', await pedir('post', '/api/banners', esc.usuarios.superAdmin, { titulo: 'Vacunación', enlace: '/clinicas', estilo: 'ACENTO' }), 201);
+      sinCamposSinDocumentar('Banner', cuerpo.data);
+      validarContraComponente('ErrorValidacion', conforme('POST', '/banners', await pedir('post', '/api/banners', esc.usuarios.superAdmin, { titulo: 'Vacunación', enlace: 'javascript:alert(1)' }), 400));
+      expect(conforme('POST', '/banners', await pedir('post', '/api/banners', undefined, { titulo: 'Vacunación' }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('POST', '/banners', await pedir('post', '/api/banners', esc.usuarios.cliente1, { titulo: 'Vacunación' }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+    });
+  });
+
+  describe('PATCH /banners/{id}', () => {
+    it('200; 400, 401, 403 y 404 BANNER_NO_ENCONTRADO', async () => {
+      const b = crearBanner(db);
+      conforme('PATCH', '/banners/{id}', await pedir('patch', `/api/banners/${b.id}`, editor(), { activo: false }), 200);
+      validarContraComponente('ErrorValidacion', conforme('PATCH', '/banners/{id}', await pedir('patch', `/api/banners/${b.id}`, esc.usuarios.superAdmin, {}), 400));
+      expect(conforme('PATCH', '/banners/{id}', await pedir('patch', `/api/banners/${b.id}`, undefined, { activo: true }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('PATCH', '/banners/{id}', await pedir('patch', `/api/banners/${b.id}`, esc.usuarios.adminA, { activo: true }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('PATCH', '/banners/{id}', await pedir('patch', '/api/banners/0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b', esc.usuarios.superAdmin, { activo: true }), 404).error.code).toBe('BANNER_NO_ENCONTRADO');
+    });
+  });
+
+  describe('DELETE /banners/{id}', () => {
+    it('204; 400, 401, 403 y 404', async () => {
+      const b = crearBanner(db);
+      expect(conforme('DELETE', '/banners/{id}', await pedir('delete', `/api/banners/${b.id}`, esc.usuarios.superAdmin), 204)).toEqual({});
+      validarContraComponente('ErrorValidacion', conforme('DELETE', '/banners/{id}', await pedir('delete', '/api/banners/x', esc.usuarios.superAdmin), 400));
+      expect(conforme('DELETE', '/banners/{id}', await pedir('delete', `/api/banners/${b.id}`), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('DELETE', '/banners/{id}', await pedir('delete', `/api/banners/${b.id}`, esc.usuarios.vetA1), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('DELETE', '/banners/{id}', await pedir('delete', `/api/banners/${b.id}`, esc.usuarios.superAdmin), 404).error.code).toBe('BANNER_NO_ENCONTRADO');
+    });
+  });
+
+  describe('GET /destacados/clinicas', () => {
+    it('200 con la lista manual; 401 y 403', async () => {
+      crearClinicaDestacada(db, esc.clinicas.A.id, 0);
+      const cuerpo = conforme('GET', '/destacados/clinicas', await pedir('get', '/api/destacados/clinicas', editor()), 200);
+      expect(cuerpo.data).toHaveLength(1);
+      expect(conforme('GET', '/destacados/clinicas', await pedir('get', '/api/destacados/clinicas'), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('GET', '/destacados/clinicas', await pedir('get', '/api/destacados/clinicas', esc.usuarios.adminA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+    });
+  });
+
+  describe('PUT /destacados/clinicas', () => {
+    it('200 con la lista guardada; 400 (repetidas), 401, 403 y 422 (clínica suspendida)', async () => {
+      const cuerpo = conforme('PUT', '/destacados/clinicas', await pedir('put', '/api/destacados/clinicas', esc.usuarios.superAdmin, { clinicaIds: [esc.clinicas.B.id, esc.clinicas.A.id] }), 200);
+      expect(cuerpo.data.map((d) => d.clinica.slug)).toEqual(['clinica-sur', 'clinica-norte']);
+      validarContraComponente('ErrorValidacion', conforme('PUT', '/destacados/clinicas', await pedir('put', '/api/destacados/clinicas', esc.usuarios.superAdmin, { clinicaIds: [esc.clinicas.A.id, esc.clinicas.A.id] }), 400));
+      expect(conforme('PUT', '/destacados/clinicas', await pedir('put', '/api/destacados/clinicas', undefined, { clinicaIds: [] }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('PUT', '/destacados/clinicas', await pedir('put', '/api/destacados/clinicas', esc.usuarios.cliente1, { clinicaIds: [] }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('PUT', '/destacados/clinicas', await pedir('put', '/api/destacados/clinicas', editor(), { clinicaIds: [esc.clinicas.S.id] }), 422).error.code).toBe('CLINICA_NO_DISPONIBLE');
+    });
+  });
+});
+
+describe('contrato: Reseñas', () => {
+  const { crearResena } = require('../helpers/factories');
+  const citaCompletada = (estado = 'COMPLETADA') =>
+    citaDirecta({ estado, fechaHora: enDias(-2, 10, 0), mascotaId: esc.mascotas.firulais.id });
+  const resena = (c, over = {}) => crearResena(db, { clinicaId: c.clinicaId, clienteId: esc.usuarios.cliente1.id, citaId: c.id, ...over });
+
+  describe('POST /resenas', () => {
+    it('201 con la reseña; 400, 401, 403, 404, 409 y 422', async () => {
+      const c = citaCompletada();
+      const cuerpo = conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.cliente1, { citaId: c.id, calificacion: 5, comentario: 'Genial' }), 201);
+      sinCamposSinDocumentar('ResenaPropia', cuerpo.data);
+      validarContraComponente('ErrorValidacion', conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.cliente1, { citaId: c.id, calificacion: 9 }), 400));
+      expect(conforme('POST', '/resenas', await pedir('post', '/api/resenas', undefined, { citaId: c.id, calificacion: 5 }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.adminA, { citaId: c.id, calificacion: 5 }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.cliente1, { citaId: '0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b', calificacion: 5 }), 404).error.code).toBe('CITA_NO_ENCONTRADA');
+      expect(conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.cliente1, { citaId: c.id, calificacion: 4 }), 409).error.code).toBe('RESENA_DUPLICADA');
+      const pendiente = citaCompletada('PENDIENTE');
+      expect(conforme('POST', '/resenas', await pedir('post', '/api/resenas', esc.usuarios.cliente1, { citaId: pendiente.id, calificacion: 4 }), 422).error.code).toBe('CITA_NO_COMPLETADA');
+    });
+  });
+
+  describe('GET /resenas/mias', () => {
+    it('200 con las del cliente; 401 y 403', async () => {
+      resena(citaCompletada());
+      expect(conforme('GET', '/resenas/mias', await pedir('get', '/api/resenas/mias', esc.usuarios.cliente1), 200).data).toHaveLength(1);
+      expect(conforme('GET', '/resenas/mias', await pedir('get', '/api/resenas/mias'), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('GET', '/resenas/mias', await pedir('get', '/api/resenas/mias', esc.usuarios.vetA1), 403).error.code).toBe('ROL_NO_PERMITIDO');
+    });
+  });
+
+  describe('PATCH /resenas/{id}', () => {
+    it('200; 400, 401, 403 y 404', async () => {
+      const r = resena(citaCompletada());
+      conforme('PATCH', '/resenas/{id}', await pedir('patch', `/api/resenas/${r.id}`, esc.usuarios.cliente1, { calificacion: 3 }), 200);
+      validarContraComponente('ErrorValidacion', conforme('PATCH', '/resenas/{id}', await pedir('patch', `/api/resenas/${r.id}`, esc.usuarios.cliente1, {}), 400));
+      expect(conforme('PATCH', '/resenas/{id}', await pedir('patch', `/api/resenas/${r.id}`, undefined, { calificacion: 3 }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('PATCH', '/resenas/{id}', await pedir('patch', `/api/resenas/${r.id}`, esc.usuarios.adminA, { calificacion: 3 }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('PATCH', '/resenas/{id}', await pedir('patch', `/api/resenas/${r.id}`, esc.usuarios.cliente2, { calificacion: 3 }), 404).error.code).toBe('RESENA_NO_ENCONTRADA');
+    });
+  });
+
+  describe('DELETE /resenas/{id}', () => {
+    it('204; 400, 401, 403 y 404', async () => {
+      const r = resena(citaCompletada());
+      expect(conforme('DELETE', '/resenas/{id}', await pedir('delete', `/api/resenas/${r.id}`, esc.usuarios.cliente1), 204)).toEqual({});
+      validarContraComponente('ErrorValidacion', conforme('DELETE', '/resenas/{id}', await pedir('delete', '/api/resenas/x', esc.usuarios.cliente1), 400));
+      expect(conforme('DELETE', '/resenas/{id}', await pedir('delete', `/api/resenas/${r.id}`), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('DELETE', '/resenas/{id}', await pedir('delete', `/api/resenas/${r.id}`, esc.usuarios.adminA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('DELETE', '/resenas/{id}', await pedir('delete', `/api/resenas/${r.id}`, esc.usuarios.cliente1), 404).error.code).toBe('RESENA_NO_ENCONTRADA');
+    });
+  });
+
+  describe('GET /public/clinicas/{clinicaId}/resenas', () => {
+    it('200 con resumen y reseñas con meta; 400 y 404', async () => {
+      resena(citaCompletada(), { comentario: 'Bien' });
+      const cuerpo = conforme('GET', '/public/clinicas/{clinicaId}/resenas', await pedir('get', `/api/public/clinicas/${esc.clinicas.A.id}/resenas`), 200);
+      expect(cuerpo.data.resumen.total).toBe(1);
+      sinCamposSinDocumentar('ResenasClinica', cuerpo.data);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/clinicas/{clinicaId}/resenas', await pedir('get', `/api/public/clinicas/${esc.clinicas.A.id}/resenas?limite=99`), 400));
+      expect(conforme('GET', '/public/clinicas/{clinicaId}/resenas', await pedir('get', `/api/public/clinicas/${esc.clinicas.S.id}/resenas`), 404).error.code).toBe('CLINICA_NO_ENCONTRADA');
+    });
+  });
+
+  describe('GET /public/clinicas/populares', () => {
+    it('200 con el ranking; 400 con un límite fuera de rango', async () => {
+      resena(citaCompletada());
+      const cuerpo = conforme('GET', '/public/clinicas/populares', await pedir('get', '/api/public/clinicas/populares'), 200);
+      expect(cuerpo.data[0]).toMatchObject({ promedio: 5, total: 1 });
+      sinCamposSinDocumentar('ClinicaPopular', cuerpo.data[0]);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/clinicas/populares', await pedir('get', '/api/public/clinicas/populares?limite=0'), 400));
+    });
+  });
+});
+
+describe('contrato: Plataforma (cuentas e invitaciones)', () => {
+  const { crearInvitacion } = require('../helpers/factories');
+  const sa = () => esc.usuarios.superAdmin;
+  const NUEVA = { nombre: 'Luis Herrera', email: 'luis@clinipet.test', rol: 'EDITOR_CONTENIDO' };
+
+  describe('GET /plataforma/usuarios', () => {
+    it('200 con cuentas e invitaciones; 401 y 403', async () => {
+      crearInvitacion(db, sa().id);
+      const cuerpo = conforme('GET', '/plataforma/usuarios', await pedir('get', '/api/plataforma/usuarios', sa()), 200);
+      expect(cuerpo.data.invitaciones).toHaveLength(1);
+      sinCamposSinDocumentar('PlataformaUsuarios', cuerpo.data);
+      expect(conforme('GET', '/plataforma/usuarios', await pedir('get', '/api/plataforma/usuarios'), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('GET', '/plataforma/usuarios', await pedir('get', '/api/plataforma/usuarios', esc.usuarios.adminA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+    });
+  });
+
+  describe('POST /plataforma/invitaciones', () => {
+    it('201 con la invitación y su token; 400, 401, 403 y 409', async () => {
+      const cuerpo = conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', sa(), NUEVA), 201);
+      expect(cuerpo.data.token).toHaveLength(43);
+      validarContraComponente('ErrorValidacion', conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', sa(), { ...NUEVA, rol: 'CLIENTE' }), 400));
+      expect(conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', undefined, NUEVA), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', esc.usuarios.adminA, NUEVA), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', sa(), NUEVA), 409).error.code).toBe('INVITACION_PENDIENTE');
+      expect(conforme('POST', '/plataforma/invitaciones', await pedir('post', '/api/plataforma/invitaciones', sa(), { ...NUEVA, email: sa().email }), 409).error.code).toBe('EMAIL_DUPLICADO');
+    });
+  });
+
+  describe('DELETE /plataforma/invitaciones/{id}', () => {
+    it('204; 400, 401, 403 y 404', async () => {
+      const { fila } = crearInvitacion(db, sa().id);
+      expect(conforme('DELETE', '/plataforma/invitaciones/{id}', await pedir('delete', `/api/plataforma/invitaciones/${fila.id}`, sa()), 204)).toEqual({});
+      validarContraComponente('ErrorValidacion', conforme('DELETE', '/plataforma/invitaciones/{id}', await pedir('delete', '/api/plataforma/invitaciones/x', sa()), 400));
+      expect(conforme('DELETE', '/plataforma/invitaciones/{id}', await pedir('delete', `/api/plataforma/invitaciones/${fila.id}`), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('DELETE', '/plataforma/invitaciones/{id}', await pedir('delete', `/api/plataforma/invitaciones/${fila.id}`, esc.usuarios.cliente1), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('DELETE', '/plataforma/invitaciones/{id}', await pedir('delete', `/api/plataforma/invitaciones/${fila.id}`, sa()), 404).error.code).toBe('INVITACION_NO_ENCONTRADA');
+    });
+  });
+
+  describe('PATCH /plataforma/usuarios/{id}/estado', () => {
+    it('200; 400, 401, 403, 404 y 422 (la propia cuenta)', async () => {
+      const editora = crearUsuario(db, 'EDITOR_CONTENIDO', { email: 'editora.contrato@vet.test' });
+      const ruta = `/api/plataforma/usuarios/${editora.id}/estado`;
+      expect(conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', ruta, sa(), { activo: false }), 200).data.activo).toBe(false);
+      validarContraComponente('ErrorValidacion', conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', ruta, sa(), { activo: 'no' }), 400));
+      expect(conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', ruta, undefined, { activo: true }), 401).error.code).toBe('TOKEN_INVALIDO');
+      expect(conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', ruta, esc.usuarios.adminA, { activo: true }), 403).error.code).toBe('ROL_NO_PERMITIDO');
+      expect(conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', `/api/plataforma/usuarios/${esc.usuarios.cliente1.id}/estado`, sa(), { activo: false }), 404).error.code).toBe('USUARIO_NO_ENCONTRADO');
+      expect(conforme('PATCH', '/plataforma/usuarios/{id}/estado', await pedir('patch', `/api/plataforma/usuarios/${sa().id}/estado`, sa(), { activo: false }), 422).error.code).toBe('AUTOACCION_NO_PERMITIDA');
+    });
+  });
+
+  describe('GET /public/invitaciones/{token}', () => {
+    it('200 con a quién va dirigida; 400, 404 y 410', async () => {
+      const { token } = crearInvitacion(db, sa().id);
+      const cuerpo = conforme('GET', '/public/invitaciones/{token}', await pedir('get', `/api/public/invitaciones/${token}`), 200);
+      sinCamposSinDocumentar('InvitacionConsulta', cuerpo.data);
+      validarContraComponente('ErrorValidacion', conforme('GET', '/public/invitaciones/{token}', await pedir('get', '/api/public/invitaciones/corto'), 400));
+      expect(conforme('GET', '/public/invitaciones/{token}', await pedir('get', `/api/public/invitaciones/${'A'.repeat(43)}`), 404).error.code).toBe('INVITACION_NO_ENCONTRADA');
+      const vencida = crearInvitacion(db, sa().id, { expiraEn: new Date(Date.now() - 1000) });
+      expect(conforme('GET', '/public/invitaciones/{token}', await pedir('get', `/api/public/invitaciones/${vencida.token}`), 410).error.code).toBe('INVITACION_EXPIRADA');
+    });
+  });
+
+  describe('POST /public/invitaciones/{token}/aceptar', () => {
+    it('201 con la cuenta creada; 400, 404, 409 y 410', async () => {
+      const { token } = crearInvitacion(db, sa().id, { email: 'nueva@clinipet.test' });
+      const cuerpo = conforme('POST', '/public/invitaciones/{token}/aceptar', await pedir('post', `/api/public/invitaciones/${token}/aceptar`, undefined, { password: PASSWORD }), 201);
+      expect(cuerpo.data.usuario).toMatchObject({ email: 'nueva@clinipet.test', clinicaId: null });
+      validarContraComponente('ErrorValidacion', conforme('POST', '/public/invitaciones/{token}/aceptar', await pedir('post', `/api/public/invitaciones/${token}/aceptar`, undefined, { password: 'corta' }), 400));
+      expect(conforme('POST', '/public/invitaciones/{token}/aceptar', await pedir('post', `/api/public/invitaciones/${token}/aceptar`, undefined, { password: PASSWORD }), 404).error.code).toBe('INVITACION_NO_ENCONTRADA');
+      const duplicada = crearInvitacion(db, sa().id, { email: esc.usuarios.cliente1.email });
+      expect(conforme('POST', '/public/invitaciones/{token}/aceptar', await pedir('post', `/api/public/invitaciones/${duplicada.token}/aceptar`, undefined, { password: PASSWORD }), 409).error.code).toBe('EMAIL_DUPLICADO');
+      const vencida = crearInvitacion(db, sa().id, { expiraEn: new Date(Date.now() - 1000) });
+      expect(conforme('POST', '/public/invitaciones/{token}/aceptar', await pedir('post', `/api/public/invitaciones/${vencida.token}/aceptar`, undefined, { password: PASSWORD }), 410).error.code).toBe('INVITACION_EXPIRADA');
+    });
+  });
+});

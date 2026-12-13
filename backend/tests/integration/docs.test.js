@@ -14,6 +14,7 @@ const app = require('../../src/app');
 const { api, esperarExito, esperarError } = require('../helpers/http');
 const { bearer } = require('../helpers/auth');
 const { crearEscenario } = require('../helpers/escenario');
+const { crearUsuario } = require('../helpers/factories');
 const { congelarReloj, restaurarReloj } = require('../helpers/reloj');
 const { listarRutas, normalizarRuta } = require('../helpers/rutasExpress');
 const { crearEspecificacion, OPERACIONES_PUBLICAS } = require('../../src/docs/openapi');
@@ -24,6 +25,8 @@ beforeEach(() => {
   congelarReloj();
   db.$reset();
   esc = crearEscenario(db);
+  // El EDITOR_CONTENIDO (cuenta de la plataforma sin clínica) no forma parte del escenario base: muchas pruebas cuentan sus usuarios.
+  esc.usuarios.editor = crearUsuario(db, 'EDITOR_CONTENIDO', { nombre: 'Editor Contenido', email: 'editor@vet.test' });
 });
 afterEach(() => restaurarReloj());
 
@@ -82,6 +85,7 @@ const USUARIO_DE_ROL = Object.freeze({
   [ROLES.ADMIN_CLINICA]: 'adminA',
   [ROLES.VETERINARIO]: 'vetA1',
   [ROLES.CLIENTE]: 'cliente1',
+  [ROLES.EDITOR_CONTENIDO]: 'editor',
 });
 const TODOS_LOS_ROLES = Object.values(ROLES);
 
@@ -133,8 +137,8 @@ function appAislada(entorno) {
 // ---------------------------------------------------------------------------------------------
 
 describe('paridad entre las rutas de Express y el spec', () => {
-  it('guardián: Express registra exactamente 100 rutas (sin contar /api/docs*)', () => {
-    expect(rutasExpress).toHaveLength(100);
+  it('guardián: Express registra exactamente 123 rutas (sin contar /api/docs*)', () => {
+    expect(rutasExpress).toHaveLength(123);
     // Si el helper dejara de ver los routers anidados (cambio de internos de Express) esto avisa.
     expect(clavesExpress).toEqual(
       expect.arrayContaining([
@@ -208,8 +212,8 @@ describe('paridad entre las rutas de Express y el spec', () => {
     }
   });
 
-  it('el spec documenta exactamente 100 operaciones', () => {
-    expect(operaciones).toHaveLength(100);
+  it('el spec documenta exactamente 123 operaciones', () => {
+    expect(operaciones).toHaveLength(123);
   });
 
   it('listarRutas no devuelve rutas duplicadas ni las de la propia documentación', () => {
@@ -239,8 +243,8 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
   const conXRoles = operaciones.filter((o) => Array.isArray(o.op['x-roles']));
   const restringidas = conXRoles.filter((o) => o.op['x-roles'].length < TODOS_LOS_ROLES.length);
 
-  it('guardián: 72 operaciones tienen x-roles restringido y todas usan roles con usuario en el escenario', () => {
-    expect(restringidas).toHaveLength(72);
+  it('guardián: 90 operaciones tienen x-roles restringido y todas usan roles con usuario en el escenario', () => {
+    expect(restringidas).toHaveLength(90);
     for (const { op } of conXRoles) for (const rol of op['x-roles']) expect(USUARIO_DE_ROL[rol]).toBeDefined();
   });
 
@@ -252,7 +256,7 @@ describe('roles: x-roles del spec frente a authorize de la app', () => {
   );
 
   it('cada operación restringida deja fuera al menos un rol', () => {
-    expect(new Set(noPermitidos.map(([, o]) => o.clave)).size).toBe(72);
+    expect(new Set(noPermitidos.map(([, o]) => o.clave)).size).toBe(90);
   });
 
   it('las 13 restringidas de mascotas y clínicas (FASE 2, especialidades y logo) están entre las restringidas', () => {
@@ -433,10 +437,19 @@ describe('operaciones públicas y protegidas (sin token)', () => {
     'GET /public/adopciones': { status: 200 },
     'GET /public/adopciones/{id}': { status: 404, code: 'MASCOTA_ADOPCION_NO_ENCONTRADA' },
     'GET /public/adopciones/{id}/fotos/{fotoId}': { status: 404, code: 'FOTO_NO_ENCONTRADA' },
+    // Ficha informativa, banners, destacadas, reseñas, popularidad e invitaciones: públicas (404 o 200, nunca 401).
+    'GET /public/clinicas/{clinicaId}/ficha-informativa': { status: 404, code: 'CLINICA_NO_ENCONTRADA' },
+    'GET /public/banners': { status: 200 },
+    'GET /public/clinicas/destacadas': { status: 200 },
+    'GET /public/clinicas/{clinicaId}/resenas': { status: 404, code: 'CLINICA_NO_ENCONTRADA' },
+    'GET /public/clinicas/populares': { status: 200 },
+    // El UUID de `pedir` cumple el formato del token pero no es de ninguna invitación.
+    'GET /public/invitaciones/{token}': { status: 404, code: 'INVITACION_NO_ENCONTRADA' },
+    'POST /public/invitaciones/{token}/aceptar': { status: 400, code: 'VALIDATION_ERROR' },
   };
 
-  it('guardián: 21 operaciones son públicas', () => {
-    expect(OPERACIONES_PUBLICAS).toHaveLength(21);
+  it('guardián: 28 operaciones son públicas', () => {
+    expect(OPERACIONES_PUBLICAS).toHaveLength(28);
   });
 
   it('el caso esperado de cada operación pública está definido (y no sobra ninguno)', () => {
@@ -458,8 +471,8 @@ describe('operaciones públicas y protegidas (sin token)', () => {
 
   const protegidas = operaciones.filter((o) => !OPERACIONES_PUBLICAS.includes(o.clave));
 
-  it('guardián: 79 operaciones son protegidas (100 menos las 21 públicas)', () => {
-    expect(protegidas).toHaveLength(79);
+  it('guardián: 95 operaciones son protegidas (123 menos las 28 públicas)', () => {
+    expect(protegidas).toHaveLength(95);
   });
 
   it('las 10 operaciones nuevas (veterinarios, historia clínica y cambio de contraseña) son todas protegidas', () => {
@@ -494,7 +507,7 @@ describe('GET /api/docs.json', () => {
     expect(res.body.openapi).toBe('3.0.3');
     expect(res.body).not.toHaveProperty('success');
     expect(res.body).not.toHaveProperty('data');
-    expect(Object.keys(res.body.paths)).toHaveLength(74);
+    expect(Object.keys(res.body.paths)).toHaveLength(92);
   });
 
   it('sirve exactamente el spec de crearEspecificacion con servers[0].url = "/api" (DOCS_SERVER_URL por defecto)', async () => {
@@ -610,8 +623,8 @@ describe('documentación desactivada (DOCS_ENABLED)', () => {
       esperarError(await request(sinDocs).post('/api/auth/login').send({}), 400, 'VALIDATION_ERROR');
     });
 
-    it('listarRutas ve las mismas 100 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
-      expect(listarRutas(sinDocs)).toHaveLength(100);
+    it('listarRutas ve las mismas 123 rutas con y sin documentación (esta no es una ruta de negocio)', () => {
+      expect(listarRutas(sinDocs)).toHaveLength(123);
     });
 
     it('las rutas nuevas (veterinarios, historia clínica y cambio de contraseña) siguen montadas sin documentación', async () => {

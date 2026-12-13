@@ -9,6 +9,7 @@ import { renderConProviders, usuarioDePrueba } from '../test/utils';
 import ClinicaLayout from './ClinicaLayout';
 
 vi.mock('../services/clinicaService');
+vi.mock('../services/resenaService');
 vi.mock('../services/favoritoService');
 vi.mock('socket.io-client', async () => {
   const { crearIoFalso } = await import('../test/socketFalso');

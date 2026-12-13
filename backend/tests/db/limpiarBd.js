@@ -8,6 +8,11 @@
 
 // Todas las tablas del schema (nombres de @@map). CASCADE cubre el orden de las FK.
 const TABLAS = [
+  'resenas',
+  'invitaciones',
+  'clinicas_destacadas',
+  'banners',
+  'fichas_informativas',
   'recomendaciones',
   'horarios_veterinario',
   'favoritos_clinicas',

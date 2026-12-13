@@ -20,6 +20,7 @@ const S = require('./lib/scripts');
 const { FIXTURES, rutaFixture, asegurarFixtures } = require('./lib/fixtures');
 const horarios = require('./lib/horarios');
 const recomendaciones = require('./lib/recomendaciones');
+const contenido = require('./lib/contenido');
 
 const ESQUEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
 const ID_COLECCION = '6f1d3c52-8a4e-4b7a-9d1c-5e2b7a0c4d11';
@@ -255,14 +256,14 @@ function carpetaSistema() {
       status: 200,
       nota: 'Requiere DOCS_ENABLED=true (por defecto activo fuera de producción).',
       tests: S.prueba(
-        'Es un OpenAPI 3.0.3 con 74 rutas y las 100 operaciones documentadas',
+        'Es un OpenAPI 3.0.3 con 92 rutas y las 123 operaciones documentadas',
         'pm.expect(json.openapi).to.equal("3.0.3");',
-        'pm.expect(Object.keys(json.paths)).to.have.lengthOf(74);',
+        'pm.expect(Object.keys(json.paths)).to.have.lengthOf(92);',
         'const metodos = ["get", "post", "put", "patch", "delete"];',
         'const operaciones = Object.keys(json.paths).reduce(function (n, ruta) {',
         '  return n + metodos.filter(function (m) { return json.paths[ruta][m]; }).length;',
         '}, 0);',
-        'pm.expect(operaciones).to.equal(100);'
+        'pm.expect(operaciones).to.equal(123);'
       ),
     }),
   ];
@@ -6223,6 +6224,7 @@ function armar() {
     construirCarpeta('20', 'Favoritos y vencidos', FAVORITOS_DESCRIPCION, carpetaFavoritos(), contadores),
     construirCarpeta('21', 'Horarios de veterinarios', horarios.DESCRIPCION, horarios.carpetaHorarios({ req, S }), contadores),
     construirCarpeta('22', 'Recomendaciones por especie', recomendaciones.DESCRIPCION, recomendaciones.carpetaRecomendaciones({ req, S }), contadores),
+    construirCarpeta('23', 'Inicio, reseñas y plataforma', contenido.DESCRIPCION, contenido.carpetaContenido({ req, S }), contadores),
   ];
 
   const coleccion = {

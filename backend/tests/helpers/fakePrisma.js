@@ -13,7 +13,7 @@
  *
  * API pública (los métodos con `$` no chocan con los modelos):
  *   usuario | clinica | clinicaEspecialidad | servicio | mascota | cita | historiaClinica | archivo |
- *   producto | pedido | pedidoItem | mascotaAdopcion | fotoAdopcion | solicitudAdopcion | favoritoClinica | horarioVeterinario | recomendacion
+ *   producto | pedido | pedidoItem | mascotaAdopcion | fotoAdopcion | solicitudAdopcion | favoritoClinica | horarioVeterinario | recomendacion | fichaInformativa | banner | clinicaDestacada | resena | invitacion
  *                      -> delegados Prisma (objetos ESTABLES: se puede hacer
  *                      jest.spyOn(db.cita, 'updateMany') y el espía lo ve la app).
  *   $reset()           vacía las tablas, `$calls` y los fallos pendientes de $failNext.
@@ -155,7 +155,7 @@ class FakeDecimal {
 // Esquema (espejo de prisma/schema.prisma)
 // ---------------------------------------------------------------------------
 
-const ROLES = ['SUPER_ADMIN', 'ADMIN_CLINICA', 'VETERINARIO', 'CLIENTE'];
+const ROLES = ['SUPER_ADMIN', 'ADMIN_CLINICA', 'VETERINARIO', 'CLIENTE', 'EDITOR_CONTENIDO'];
 const ESTADOS_CLINICA = ['ACTIVA', 'SUSPENDIDA'];
 const MODALIDADES = ['PRESENCIAL', 'VIRTUAL'];
 const ESTADOS_CITA = ['PENDIENTE', 'CONFIRMADA', 'EN_CURSO', 'COMPLETADA', 'CANCELADA', 'NO_ASISTIO', 'RECHAZADA'];
@@ -197,7 +197,7 @@ const MODELOS = {
       updatedAt: campoFecha(),
     },
     relaciones: {},
-    noSoportadas: ['usuarios', 'servicios', 'citas', 'especialidades', 'productos', 'pedidos', 'mascotasAdopcion', 'favoritos', 'horarios', 'recomendaciones'],
+    noSoportadas: ['usuarios', 'servicios', 'citas', 'especialidades', 'productos', 'pedidos', 'mascotasAdopcion', 'favoritos', 'horarios', 'recomendaciones', 'fichaInformativa', 'destacada', 'resenas'],
     unicos: [['slug']],
   },
   clinicaEspecialidad: {
@@ -247,7 +247,7 @@ const MODELOS = {
       updatedAt: campoFecha(),
     },
     relaciones: { clinica: { modelo: 'clinica', fk: 'clinicaId' } },
-    noSoportadas: ['mascotas', 'citasComoVeterinario', 'pedidos', 'solicitudesAdopcion', 'favoritos', 'horarios', 'recomendaciones'],
+    noSoportadas: ['mascotas', 'citasComoVeterinario', 'pedidos', 'solicitudesAdopcion', 'favoritos', 'horarios', 'recomendaciones', 'resenas', 'invitacionesCreadas'],
     unicos: [['email']],
   },
   mascota: {
@@ -295,7 +295,7 @@ const MODELOS = {
       veterinario: { modelo: 'usuario', fk: 'veterinarioId' },
       mascota: { modelo: 'mascota', fk: 'mascotaId' },
     },
-    noSoportadas: ['historiaClinica'], // relación inversa (a-uno opcional): sin soporte
+    noSoportadas: ['historiaClinica', 'resena'], // relaciones inversas (a-uno opcional): sin soporte
     unicos: [],
   },
   historiaClinica: {
@@ -509,6 +509,89 @@ Object.assign(MODELOS, {
     },
     noSoportadas: [],
     unicos: [],
+  },
+  fichaInformativa: {
+    tabla: 'fichas_informativas',
+    campos: {
+      id: campoId(),
+      clinicaId: campo('uuid'),
+      descripcion: textoOpc(),
+      sitioWeb: textoOpc(),
+      facebook: textoOpc(),
+      instagram: textoOpc(),
+      horarioTexto: textoOpc(),
+      updatedAt: campoFecha(),
+    },
+    relaciones: { clinica: { modelo: 'clinica', fk: 'clinicaId' } },
+    noSoportadas: [],
+    unicos: [['clinicaId']],
+  },
+  invitacion: {
+    tabla: 'invitaciones',
+    campos: {
+      id: campoId(),
+      nombre: texto(),
+      email: texto(),
+      rol: campo('enum', { valores: ROLES }),
+      tokenHash: texto(),
+      expiraEn: campo('date'),
+      aceptadaEn: campo('date', { opcional: true }),
+      creadaPorId: campo('uuid'),
+      createdAt: campoFecha(),
+    },
+    relaciones: { creadaPor: { modelo: 'usuario', fk: 'creadaPorId' } },
+    noSoportadas: [],
+    unicos: [['tokenHash']],
+  },
+  resena: {
+    tabla: 'resenas',
+    campos: {
+      id: campoId(),
+      clinicaId: campo('uuid'),
+      clienteId: campo('uuid'),
+      citaId: campo('uuid'),
+      calificacion: campo('int'),
+      comentario: textoOpc(),
+      createdAt: campoFecha(),
+      updatedAt: campoFecha(),
+    },
+    relaciones: {
+      clinica: { modelo: 'clinica', fk: 'clinicaId' },
+      cliente: { modelo: 'usuario', fk: 'clienteId' },
+      cita: { modelo: 'cita', fk: 'citaId' },
+    },
+    noSoportadas: [],
+    unicos: [['citaId']],
+  },
+  banner: {
+    tabla: 'banners',
+    campos: {
+      id: campoId(),
+      titulo: texto(),
+      texto: textoOpc(),
+      etiquetaBoton: textoOpc(),
+      enlace: textoOpc(),
+      estilo: campo('string', { defecto: 'PRIMARIO' }),
+      orden: campo('int', { defecto: 0 }),
+      activo: campo('bool', { defecto: true }),
+      createdAt: campoFecha(),
+      updatedAt: campoFecha(),
+    },
+    relaciones: {},
+    noSoportadas: [],
+    unicos: [],
+  },
+  clinicaDestacada: {
+    tabla: 'clinicas_destacadas',
+    campos: {
+      id: campoId(),
+      clinicaId: campo('uuid'),
+      orden: campo('int'),
+      createdAt: campoFecha(),
+    },
+    relaciones: { clinica: { modelo: 'clinica', fk: 'clinicaId' } },
+    noSoportadas: [],
+    unicos: [['clinicaId']],
   },
 });
 

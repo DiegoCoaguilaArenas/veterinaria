@@ -82,10 +82,15 @@ describe('esquema Prisma: la migración nueva refleja el esquema y sus CHECK man
 
   it('es UNA sola migración nueva, posterior a las dos primeras (después vienen horarios y recomendaciones)', () => {
     const todas = fs.readdirSync(migraciones).filter((d) => /^\d{14}_/.test(d)).sort();
-    expect(todas).toHaveLength(5);
+    expect(todas).toHaveLength(9);
     expect(todas[2]).toBe(nombre);
     expect(todas[3]).toMatch(/_horarios_veterinario$/);
     expect(todas[4]).toMatch(/_recomendaciones$/);
+    // Después: ficha informativa, contenido del inicio (rol de editor, banners y destacadas), reseñas e invitaciones.
+    expect(todas[5]).toMatch(/_ficha_informativa$/);
+    expect(todas[6]).toMatch(/_inicio_contenido$/);
+    expect(todas[7]).toMatch(/_resenas$/);
+    expect(todas[8]).toMatch(/_invitaciones$/);
   });
 
   it.each([

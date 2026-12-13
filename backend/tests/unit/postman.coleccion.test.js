@@ -85,7 +85,7 @@ describe('Colección Postman (backend/postman)', () => {
 
   test('las carpetas son las esperadas y siguen el orden de ejecución', () => {
     const nombres = coleccion.item.map((carpeta) => carpeta.name.split(' ')[0]);
-    expect(nombres).toEqual(['00', '01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22']);
+    expect(nombres).toEqual(['00', '01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23']);
     for (const carpeta of coleccion.item) expect(carpeta.item.length).toBeGreaterThan(0);
   });
 
@@ -562,7 +562,7 @@ describe('Colección Postman (backend/postman)', () => {
     for (const [ruta, metodos] of Object.entries(spec.paths)) {
       for (const metodo of Object.keys(metodos)) operaciones.push(`${metodo.toUpperCase()} ${normalizar(ruta)}`);
     }
-    expect(operaciones).toHaveLength(100);
+    expect(operaciones).toHaveLength(123);
     const sinRequest = operaciones.filter((op) => !cubiertas.has(op));
     // Si falla, el diff muestra las operaciones del spec que ningún request de la colección ejercita.
     expect(sinRequest).toEqual([]);
