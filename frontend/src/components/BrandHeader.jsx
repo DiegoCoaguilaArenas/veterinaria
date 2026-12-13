@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTenant } from '../context/TenantProvider';
+import { ANCHO_CLINICA } from '../utils/plantillas';
 import { logoDeClinica } from '../utils/tema';
 
 function iniciales(nombre = '') {
@@ -27,7 +28,7 @@ export default function BrandHeader({ children }) {
 
   return (
     <header className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+      <div className={`${ANCHO_CLINICA} flex items-center gap-3 py-3`}>
         {logo && !logoRoto ? (
           <img
             src={logo}

@@ -11,7 +11,7 @@ import { CarritoProvider } from '../context/CarritoProvider';
 import { TenantProvider, useTenant } from '../context/TenantProvider';
 import { useAuth } from '../context/AuthContext';
 import { rutaInicio } from '../utils/roles';
-import { normalizarPlantilla } from '../utils/plantillas';
+import { ANCHO_CLINICA, normalizarPlantilla } from '../utils/plantillas';
 
 // El asistente (y socket.io-client) se carga aparte: no engorda el chunk inicial.
 const ChatWidget = lazy(() => import('../components/chat/ChatWidget'));
@@ -25,7 +25,7 @@ function Cabecera() {
 
   // Sin clínica (cargando o con error) y con la plantilla Consultorio (CLASICA, la del diseño) se muestra la cabecera de la plataforma;
   // las plantillas Cercana y Panel conservan la cabecera con la marca de la clínica.
-  if (loading || error || !clinica || normalizarPlantilla(clinica.plantilla) === 'CLASICA') return <CabeceraPlataforma />;
+  if (loading || error || !clinica || normalizarPlantilla(clinica.plantilla) === 'CLASICA') return <CabeceraPlataforma ancho={ANCHO_CLINICA} />;
 
   return (
     <BrandHeader>
@@ -53,7 +53,7 @@ function Cabecera() {
 function Pie() {
   const { clinica } = useTenant();
   if (!clinica || normalizarPlantilla(clinica.plantilla) !== 'CLASICA') return null;
-  return <PiePlataforma />;
+  return <PiePlataforma ancho={ANCHO_CLINICA} />;
 }
 
 /** Carrito de la clínica actual: se crea cuando ya se conoce su id y cambia solo al cambiar de clínica. */
@@ -73,7 +73,7 @@ export default function ClinicaLayout() {
     <TenantProvider slug={slug}>
       <SaltarAlContenido />
       <Cabecera />
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none sm:px-6">
+      <main id="contenido" tabIndex={-1} className={`${ANCHO_CLINICA} py-8 focus:outline-none`}>
         <TenantGate>
           <Suspense
             fallback={

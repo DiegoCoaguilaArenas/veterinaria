@@ -68,7 +68,7 @@ export default function FichaMosaico({ pestanas = null }) {
   const resumen = resumenCatalogo(servicios);
 
   return (
-    <div className="grid gap-3 pb-24 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:pb-0">
+    <div className="grid gap-3 pb-24 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:pb-0">
       <aside aria-label="Resumen y reserva" className="order-first flex flex-col gap-3 lg:order-last lg:sticky lg:top-4">
         <div className="flex items-center gap-3 rounded-xl bg-primary p-4 text-primary-foreground lg:flex-col lg:items-start lg:gap-4 lg:p-5">
           <LogoClinica ficha={ficha} className="h-14 w-14 rounded-lg lg:h-20 lg:w-20 lg:rounded-xl" textoClase="text-xl lg:text-2xl" />
@@ -131,7 +131,7 @@ export default function FichaMosaico({ pestanas = null }) {
             <h2 id="titulo-especialidades" className="text-sm font-semibold text-gray-900">
               Especialidades
             </h2>
-            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
               {especialidades.map((e) => (
                 <li
                   key={e.clave}

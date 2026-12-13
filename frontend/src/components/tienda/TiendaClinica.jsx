@@ -22,9 +22,9 @@ const RETARDO_BUSQUEDA_MS = 350;
 
 // Cuadrícula según la plantilla: una columna a 375 px y más columnas al crecer (la densidad cambia con la plantilla).
 const REJILLAS = {
-  CLASICA: 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4',
-  EDITORIAL: 'grid gap-x-8 gap-y-10 sm:grid-cols-2',
-  MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4',
+  CLASICA: 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5',
+  EDITORIAL: 'grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+  MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5',
 };
 
 function Esqueleto({ variante }) {
@@ -239,7 +239,7 @@ export default function TiendaClinica({ variante = 'CLASICA' }) {
 
       {carrito.unidades > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3 lg:px-7">
             <p className="text-sm text-gray-800">
               <span className="font-semibold">
                 {carrito.unidades} {carrito.unidades === 1 ? 'producto' : 'productos'}

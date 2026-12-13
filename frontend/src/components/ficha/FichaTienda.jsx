@@ -10,7 +10,7 @@ export default function FichaTienda() {
   const plantilla = normalizarPlantilla(identidad.clinica?.plantilla);
 
   return (
-    <div className={plantilla === 'EDITORIAL' ? 'mx-auto max-w-3xl' : plantilla === 'MOSAICO' ? '' : 'mx-auto max-w-6xl'}>
+    <div>
       <EncabezadoPestana plantilla={plantilla} identidad={identidad} />
       <PestanasClinica slug={identidad.slug} className="mb-5" />
       <TiendaClinica variante={plantilla} />

@@ -15,7 +15,7 @@ export default function FichaAdopcion() {
   const serif = plantilla === 'EDITORIAL' ? { fontFamily: FUENTE_SERIF } : undefined;
 
   return (
-    <div className={plantilla === 'MOSAICO' ? '' : 'mx-auto max-w-3xl'}>
+    <div>
       <EncabezadoPestana plantilla={plantilla} identidad={identidad} />
       <PestanasClinica slug={identidad.slug} className="mb-5" />
       <section aria-labelledby="titulo-adopcion">
@@ -23,7 +23,7 @@ export default function FichaAdopcion() {
           Mascotas en adopción de {identidad.nombre}
         </h2>
         <p className="mb-4 text-sm text-gray-700">Animales que esperan un hogar. Elige uno y envía tu solicitud: la clínica te contactará.</p>
-        <CatalogoAdopcion clinicaId={identidad.clinica?.id} variante={plantilla} />
+        <CatalogoAdopcion clinicaId={identidad.clinica?.id} variante={plantilla} amplio />
       </section>
     </div>
   );

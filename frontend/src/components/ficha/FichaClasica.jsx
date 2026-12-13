@@ -15,7 +15,7 @@ import { useFichaClinica } from './useFichaClinica';
 
 function CatalogoCargando() {
   return (
-    <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-4">
           <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
@@ -39,7 +39,7 @@ export default function FichaClasica({ pestanas = null }) {
   const { clinica, nombre, direccion, telefono, especialidades, servicios, etiquetaDe } = ficha;
 
   return (
-    <div className="mx-auto max-w-6xl pb-24 md:pb-0">
+    <div className="pb-24 md:pb-0">
       <section aria-label="Presentación de la clínica" className="mb-4 flex flex-col gap-6 rounded-3xl bg-gray-100 p-6 sm:p-8 md:flex-row md:items-center">
         <LogoClinica ficha={ficha} className="h-20 w-20 rounded-2xl sm:h-28 sm:w-28" textoClase="text-3xl" />
         <div className="min-w-0 flex-1">
@@ -57,7 +57,9 @@ export default function FichaClasica({ pestanas = null }) {
 
       {pestanas && <div className="mb-5">{pestanas}</div>}
 
-      <Card className="mb-4 flex flex-col gap-2 text-sm text-gray-700">
+      {/* En escritorio, contacto y especialidades comparten fila. */}
+      <div className="lg:mb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <Card className="mb-4 flex flex-col gap-2 text-sm text-gray-700 lg:mb-0">
         <h2 className="sr-only">Contacto y ubicación</h2>
         <p className="flex items-start gap-2">
           <MapPin size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
@@ -76,7 +78,7 @@ export default function FichaClasica({ pestanas = null }) {
       </Card>
 
       {especialidades.length > 0 && (
-        <section aria-labelledby="titulo-especialidades" className="mb-6">
+        <section aria-labelledby="titulo-especialidades" className="mb-6 lg:mb-0">
           <h2 id="titulo-especialidades" className="mb-2 text-lg font-semibold text-gray-900">
             Especialidades
           </h2>
@@ -89,6 +91,7 @@ export default function FichaClasica({ pestanas = null }) {
           </ul>
         </section>
       )}
+      </div>
 
       <section aria-labelledby="titulo-servicios">
         <h2 id="titulo-servicios" className="mb-3 font-marca text-2xl font-semibold text-primary">
@@ -96,7 +99,7 @@ export default function FichaClasica({ pestanas = null }) {
         </h2>
 
         <EstadoCatalogo ficha={ficha} esqueleto={<CatalogoCargando />}>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {servicios.map((s) => {
               const etiqueta = etiquetaDe(s);
               return (

@@ -308,6 +308,7 @@ El `.env` de la raíz es **distinto** de `backend/.env`: lo lee Compose, que con
 | `ADMIN_CLINICA` | `admin.wasi@vetsaas.test` | Clínica Veterinaria Wasi Mascotas (Cusco, `wasi-mascotas`, plantilla `EDITORIAL`) | `/panel/agenda` |
 | `VETERINARIO` | `vet1.wasi@vetsaas.test`, `vet2.wasi@vetsaas.test` | Wasi Mascotas | `/panel/agenda` |
 | `CLIENTE` | `cliente@vetsaas.test` | (global) · dueña de la mascota Firulais | `/cuenta/citas` |
+| `EDITOR_CONTENIDO` | `editor@vetsaas.test` | (global) · banners y destacadas | `/superadmin/destacados` |
 
 > **Solo desarrollo y demostración.** Son credenciales públicas en este repositorio. **El seed restablece la contraseña `Demo1234` en cada ejecución** (si cambias la de una de estas cuentas y vuelves a ejecutarlo, se sobrescribe). En un entorno real **no ejecutes el seed**: crea el primer superadministrador con `crear-superadmin` (ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md#crear-el-primer-super_admin-real)).
 

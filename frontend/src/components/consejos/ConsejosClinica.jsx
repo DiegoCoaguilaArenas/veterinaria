@@ -15,9 +15,9 @@ import { AVISO_CONSEJOS, CATEGORIAS_RECOMENDACION, ESPECIES } from '../../utils/
 const LIMITE = 12;
 
 const REJILLAS = {
-  CLASICA: 'grid gap-3 sm:grid-cols-2',
-  EDITORIAL: 'grid gap-x-10 gap-y-8 sm:grid-cols-2',
-  MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3',
+  CLASICA: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3',
+  EDITORIAL: 'grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3',
+  MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
 };
 
 const OPCIONES_ESPECIE = [{ valor: '', etiqueta: 'Todas' }, ...ESPECIES.map((e) => ({ valor: e.valor, etiqueta: e.etiqueta }))];
@@ -134,7 +134,7 @@ export default function ConsejosClinica({ clinicaId, variante = 'CLASICA' }) {
     <div className="flex flex-col gap-4">
       <Alert tipo="info">{AVISO_CONSEJOS}</Alert>
 
-      <div role="search" aria-label="Filtrar consejos" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div role="search" aria-label="Filtrar consejos" className="grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
         <Field id="consejos-especie" etiqueta="Tipo de animal">
           <Select opciones={OPCIONES_ESPECIE} value={especie} onChange={cambiar(setEspecie)} />
         </Field>

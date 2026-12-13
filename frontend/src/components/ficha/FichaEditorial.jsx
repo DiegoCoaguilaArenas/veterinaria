@@ -11,7 +11,7 @@ const serif = { fontFamily: FUENTE_SERIF };
 
 function CatalogoCargando() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-10">
+    <div aria-hidden="true" className="grid gap-10 lg:grid-cols-3">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex flex-col gap-3">
           <Skeleton className="h-3 w-24" />
@@ -26,7 +26,7 @@ function CatalogoCargando() {
 
 /**
  * Plantilla «Cercana» (EDITORIAL): portada a todo ancho con el color de la marca y un logo grande, titulares en
- * serifa, columna de lectura estrecha, mucho aire y densidad baja. Los servicios se cuentan como una lista narrativa
+ * serifa, mucho aire y densidad baja; en escritorio el contenido se reparte en columnas, como una revista. Los servicios se cuentan como una lista narrativa
  * (con su descripción completa) y el botón de reservar queda fijo abajo en el móvil.
  */
 export default function FichaEditorial({ pestanas = null }) {
@@ -50,7 +50,7 @@ export default function FichaEditorial({ pestanas = null }) {
         </h1>
       </header>
 
-      <div className="mx-auto max-w-2xl px-6 md:px-0">
+      <div className="px-6 md:px-4">
         {pestanas && <div className="pt-6">{pestanas}</div>}
 
         {/* Fijo abajo en móvil; desde md va en el flujo, bajo la portada. */}
@@ -63,7 +63,7 @@ export default function FichaEditorial({ pestanas = null }) {
             <h2 id="titulo-especialidades" style={serif} className="text-3xl font-semibold leading-tight text-gray-900">
               En qué nos especializamos
             </h2>
-            <ul className="mt-6 flex flex-col gap-4">
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {especialidades.map((e) => (
                 <li key={e.clave} className="flex items-center gap-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-primary/60 text-gray-900">
@@ -85,11 +85,11 @@ export default function FichaEditorial({ pestanas = null }) {
 
           <div className="mt-8">
             <EstadoCatalogo ficha={ficha} esqueleto={<CatalogoCargando />}>
-              <ul className="flex flex-col">
+              <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12 xl:grid-cols-3">
                 {servicios.map((s) => {
                   const etiqueta = etiquetaDe(s);
                   return (
-                    <li key={s.id} className="border-t border-gray-200 py-8 first:border-t-0 first:pt-0">
+                    <li key={s.id} className="border-t border-gray-200 py-8 first:border-t-0 first:pt-0 lg:border-t-2 lg:border-primary/30 lg:pt-5 lg:first:border-t-2 lg:first:pt-5">
                       {etiqueta && (
                         <p style={serif} className="mb-1 text-base italic text-gray-700">
                           {etiqueta}

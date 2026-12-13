@@ -294,7 +294,7 @@ export default function ReservaWizard() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader titulo="Reservar cita" descripcion={`Reserva en ${clinica.nombre}`} />
       <IndicadorPasos paso={paso} />
 

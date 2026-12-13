@@ -37,7 +37,7 @@ export function InfoDeLaClinica({ clinicaId, variante = 'CLASICA' }) {
         Sobre la clínica
       </h2>
       <div className={`flex flex-col gap-3 ${e.caja}`}>
-        {data.descripcion && <p className="whitespace-pre-line break-words text-gray-800">{data.descripcion}</p>}
+        {data.descripcion && <p className="max-w-4xl whitespace-pre-line break-words text-gray-800">{data.descripcion}</p>}
         {data.horarioTexto && (
           <p className="flex items-start gap-2 text-sm text-gray-800">
             <Clock size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
@@ -92,7 +92,7 @@ export function ResenasDeLaClinica({ clinicaId, variante = 'CLASICA' }) {
         <strong className="text-lg text-gray-900">{resumen.promedio.toFixed(1)}</strong>
         de 5 · {resumen.total} {resumen.total === 1 ? 'reseña' : 'reseñas'}
       </p>
-      <ul aria-label="Reseñas de clientes" className="flex flex-col gap-3">
+      <ul aria-label="Reseñas de clientes" className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {resenas.map((r) => (
           <li key={r.id} className={e.caja || 'border-t border-gray-200 py-4'}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

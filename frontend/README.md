@@ -107,6 +107,7 @@ Creados por `npm run prisma:seed` del backend (y disponibles en la API simulada)
 | `ADMIN_CLINICA` | `admin.wasi@vetsaas.test` | Clínica Veterinaria Wasi Mascotas (Cusco, `wasi-mascotas`) | `/panel/agenda` |
 | `VETERINARIO` | `vet1.wasi@vetsaas.test`, `vet2.wasi@vetsaas.test` | Wasi Mascotas | `/panel/agenda` |
 | `CLIENTE` | `cliente@vetsaas.test` | (global) · dueña de la mascota Firulais | `/cuenta/citas` |
+| `EDITOR_CONTENIDO` | `editor@vetsaas.test` | (global) · banners y destacadas | `/superadmin/destacados` |
 
 Los clientes nuevos se registran desde `/registro` (el backend solo permite crear clientes por esa vía).
 

@@ -33,3 +33,6 @@ const CLAVES = new Set(PLANTILLAS.map((p) => p.clave));
 export function normalizarPlantilla(valor) {
   return typeof valor === 'string' && CLAVES.has(valor) ? valor : PLANTILLA_POR_DEFECTO;
 }
+
+/** Ancho de las páginas de una clínica (cabecera, contenido y pie): aprovecha la pantalla del ordenador sin pegarse a los bordes. */
+export const ANCHO_CLINICA = 'mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-10';

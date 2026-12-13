@@ -17,15 +17,15 @@ const LIMITE = 12;
 
 const REJILLAS = {
   CLASICA: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3',
-  EDITORIAL: 'grid gap-x-8 gap-y-10 sm:grid-cols-2',
+  EDITORIAL: 'grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3',
   MOSAICO: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4',
 };
 
 const opciones = (lista, todos) => [{ valor: '', etiqueta: todos }, ...lista];
 
-function Esqueleto({ variante }) {
+function Esqueleto({ rejilla }) {
   return (
-    <div aria-hidden="true" className={REJILLAS[variante] ?? REJILLAS.CLASICA}>
+    <div aria-hidden="true" className={rejilla}>
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-col">
           <Skeleton className="h-28 w-28 shrink-0 rounded-lg sm:h-48 sm:w-full" />
@@ -45,9 +45,11 @@ function Esqueleto({ variante }) {
  * sexo, «Cerca de mí» (ordena por distancia con la ubicación del navegador, que solo se pide al pulsar el botón), paginación y
  * los estados cargando, error (con reintento) y vacío.
  * Props: `clinicaId` (limita a una clínica: la pestaña «Adopción» de su ficha; oculta «Cerca de mí» y el nombre de la clínica) y
- * `variante` (plantilla de la clínica, solo cambia el aspecto de las tarjetas).
+ * `variante` (plantilla de la clínica, solo cambia el aspecto de las tarjetas). `amplio`: dentro de la página de una clínica,
+ * que es más ancha que la general, admite una columna más en escritorio.
  */
-export default function CatalogoAdopcion({ clinicaId = null, variante = 'CLASICA' }) {
+export default function CatalogoAdopcion({ clinicaId = null, variante = 'CLASICA', amplio = false }) {
+  const rejilla = `${REJILLAS[variante] ?? REJILLAS.CLASICA}${amplio && variante !== 'MOSAICO' ? ' xl:grid-cols-4' : ''}`;
   const geo = useGeolocalizacion();
   const [especie, setEspecie] = useState('');
   const [tamano, setTamano] = useState('');
@@ -110,7 +112,7 @@ export default function CatalogoAdopcion({ clinicaId = null, variante = 'CLASICA
         <p role="status" className="sr-only">
           Cargando mascotas…
         </p>
-        <Esqueleto variante={variante} />
+        <Esqueleto rejilla={rejilla} />
       </>
     );
   } else if (mascotas.length === 0) {
@@ -137,7 +139,7 @@ export default function CatalogoAdopcion({ clinicaId = null, variante = 'CLASICA
   } else {
     contenido = (
       <>
-        <ul aria-label="Mascotas en adopción" aria-busy={loading} className={REJILLAS[variante] ?? REJILLAS.CLASICA}>
+        <ul aria-label="Mascotas en adopción" aria-busy={loading} className={rejilla}>
           {mascotas.map((m) => (
             <TarjetaAdopcion key={m.id} mascota={m} variante={variante} mostrarClinica={!clinicaId} />
           ))}
@@ -161,7 +163,7 @@ export default function CatalogoAdopcion({ clinicaId = null, variante = 'CLASICA
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="search" aria-label="Filtrar mascotas" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div role="search" aria-label="Filtrar mascotas" className="grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-3">
         <Field id="adopcion-especie" etiqueta="Especie">
           <Select opciones={opciones(ESPECIES, 'Todas')} value={especie} onChange={cambiar(setEspecie)} />
         </Field>

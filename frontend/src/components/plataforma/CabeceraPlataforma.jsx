@@ -21,12 +21,12 @@ const claseSeccion = ({ isActive }) =>
  * Cabecera de la plataforma (diseño «index principal»): marca, secciones generales y cuenta. Se usa en el inicio, en las páginas
  * generales y en la cuenta del cliente. `extra` (opcional) se pinta junto a los botones de cuenta (enlaces solo móviles).
  */
-export default function CabeceraPlataforma({ extra = null }) {
+export default function CabeceraPlataforma({ extra = null, ancho = 'mx-auto max-w-6xl px-4 sm:px-6' }) {
   const { usuario } = useAuth();
 
   return (
     <header className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-0 px-4 sm:px-6">
+      <div className={`${ancho} flex flex-wrap items-center gap-x-6 gap-y-0`}>
         <MarcaClinipet />
         <nav aria-label="Secciones" className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible lg:px-0 lg:pb-0">
           {SECCIONES.map(({ to, etiqueta }) => (

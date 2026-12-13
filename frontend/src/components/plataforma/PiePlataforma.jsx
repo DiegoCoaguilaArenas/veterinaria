@@ -4,12 +4,12 @@ import { useAuth } from '../../context/AuthContext';
 import { rutaInicio } from '../../utils/roles';
 
 /** Pie de la plataforma: marca, secciones y una línea de cierre (diseño «index principal»). */
-export default function PiePlataforma() {
+export default function PiePlataforma({ ancho = 'mx-auto max-w-6xl px-4 sm:px-6' }) {
   const { usuario } = useAuth();
   const enlace = 'inline-flex min-h-[44px] items-center text-sm text-gray-600 hover:text-primary hover:underline sm:min-h-0';
   return (
     <footer className="mt-12 border-t border-gray-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className={`${ancho} grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]`}>
         <div>
           <p className="font-marca text-xl font-semibold text-primary">Clinipet</p>
           <p className="mt-1 text-sm text-gray-600">Un mundo de cuidados para quienes hacen mejor el nuestro.</p>

@@ -155,6 +155,7 @@ Solo para la suite opcional con PostgreSQL real existe `DATABASE_URL_TEST` (se e
 | Rol | Correo | Clínica |
 |---|---|---|
 | `SUPER_ADMIN` | `superadmin@vetsaas.test` | (global) |
+| `EDITOR_CONTENIDO` | `editor@vetsaas.test` | (global) |
 | `ADMIN_CLINICA` | `admin.patitas@vetsaas.test` | Veterinaria Patitas Felices (Lima) |
 | `VETERINARIO` | `vet1.patitas@vetsaas.test` | Patitas Felices |
 | `VETERINARIO` | `vet2.patitas@vetsaas.test` | Patitas Felices |

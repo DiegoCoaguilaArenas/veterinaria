@@ -15,7 +15,7 @@ export default function FichaConsejos() {
   const serif = plantilla === 'EDITORIAL' ? { fontFamily: FUENTE_SERIF } : undefined;
 
   return (
-    <div className={plantilla === 'MOSAICO' ? '' : 'mx-auto max-w-3xl'}>
+    <div>
       <EncabezadoPestana plantilla={plantilla} identidad={identidad} />
       <PestanasClinica slug={identidad.slug} className="mb-5" />
       <section aria-labelledby="titulo-consejos">
