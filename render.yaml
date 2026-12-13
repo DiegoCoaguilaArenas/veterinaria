@@ -1,16 +1,11 @@
-# Blueprint de Render: PostgreSQL + API (Node) + sitio estático (SPA). Sin Docker.
+# Blueprint de Render: API (Node) + sitio estático (SPA). La base de datos PostgreSQL está en Neon. Sin Docker.
 # Guía paso a paso: docs/DESPLIEGUE.md
 #
-# Orden: 1) crear el Blueprint (despliega BD y API; el estático falla o queda sin API hasta fijar su variable)
+# Orden: 0) crear el proyecto en Neon y copiar su cadena de conexión DIRECTA (sin «-pooler»)
+#        1) crear el Blueprint y pegar esa cadena en DATABASE_URL (despliega la API; el estático queda sin API hasta fijar su variable)
 #        2) en vetsaas-web define VITE_API_URL = https://<url-de-la-api>.onrender.com/api y vuelve a desplegar
 #        3) en vetsaas-api define CORS_ORIGIN = URL EXACTA del sitio estático (sin barra final) y vuelve a desplegar
 # Las migraciones se aplican al arrancar la API (start:prod): el plan gratuito no tiene preDeployCommand.
-
-databases:
-  - name: vetsaas-db
-    plan: free
-    databaseName: vetsaas
-    postgresMajorVersion: "16"
 
 services:
   - type: web
@@ -18,6 +13,8 @@ services:
     runtime: node
     rootDir: backend
     plan: free
+    # Debe quedar cerca de la base de Neon (AWS us-east-1).
+    region: virginia
     buildCommand: npm ci && npx prisma generate
     startCommand: npm run start:prod
     healthCheckPath: /api/health
@@ -26,10 +23,9 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
+      # Cadena DIRECTA de Neon, terminada en ?sslmode=require. Se escribe en el panel de Render, nunca en este archivo.
       - key: DATABASE_URL
-        fromDatabase:
-          name: vetsaas-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       # URL del sitio estático, exactamente como la ve el navegador y sin barra final (p. ej. https://vetsaas-web.onrender.com).

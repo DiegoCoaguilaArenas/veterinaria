@@ -9,7 +9,7 @@ Esta guía explica cómo poner Clinipet en marcha con **Docker Compose** (local 
 1. [Visión general y qué está verificado](#1-visión-general-y-qué-está-verificado)
 2. [Docker local paso a paso](#2-docker-local-paso-a-paso)
 3. [Render paso a paso](#3-render-paso-a-paso)
-4. [Alternativa: base de datos en Neon](#4-alternativa-base-de-datos-en-neon)
+4. [Alternativa: base de datos en Neon](#4-la-base-de-datos-en-neon)
 5. [CORS y WebSocket entre dominios](#5-cors-y-websocket-entre-dominios)
 6. [Solución de problemas](#6-solución-de-problemas)
 7. [Checklist post-despliegue](#7-checklist-post-despliegue)
@@ -26,7 +26,7 @@ Esta guía explica cómo poner Clinipet en marcha con **Docker Compose** (local 
 | Opción | Piezas | Cómo se comunican |
 |---|---|---|
 | **Docker Compose** (`docker-compose.yml`) | `db` (PostgreSQL 16), `api` (Node 22 + Prisma + Socket.io) y `web` (nginx con la SPA). El servicio opcional `seed` (perfil `seed`) carga datos de demostración | Solo `web` publica un puerto (`WEB_PORT`, por defecto 8080). nginx sirve la SPA y hace *proxy* de `/api/` y `/socket.io/` hacia `http://api:3000`: **un único origen, sin CORS**. El frontend se compila con `VITE_API_URL=/api` |
-| **Render** (`render.yaml`) | Base de datos `vetsaas-db`, servicio web `vetsaas-api` (Node) y sitio estático `vetsaas-web` | **Dominios distintos**: el navegador llama a la API en otro dominio, así que `CORS_ORIGIN` debe coincidir con la URL del sitio estático |
+| **Render** (`render.yaml`) | Servicio web `vetsaas-api` (Node) y sitio estático `vetsaas-web`; la base de datos está en **Neon** | **Dominios distintos**: el navegador llama a la API en otro dominio, así que `CORS_ORIGIN` debe coincidir con la URL del sitio estático |
 
 La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que arranca**, tanto en Docker como en Render.
 
@@ -245,11 +245,10 @@ Con `STORAGE_DRIVER=bd` la copia de `pg_dump` incluye también los logos (tabla 
 
 ## 3. Render paso a paso
 
-Render despliega el proyecto con un único archivo, `render.yaml` (en la raíz), llamado *Blueprint*. Crea tres recursos:
+Render despliega el proyecto con un único archivo, `render.yaml` (en la raíz), llamado *Blueprint*. La base de datos se crea antes en Neon (sección 4) y el Blueprint crea dos recursos:
 
 | Recurso | Nombre | Qué es |
 |---|---|---|
-| Base de datos | `vetsaas-db` | PostgreSQL 16 (plan gratuito) |
 | Servicio web | `vetsaas-api` | Node 22, `rootDir: backend`, arranque con `npm run start:prod` (aplica migraciones y arranca la API), *health check* en `/api/health` |
 | Sitio estático | `vetsaas-web` | `rootDir: frontend`, compila con `npm run build` y publica `dist/`, con reescritura `/*` → `/index.html` (SPA) |
 
@@ -263,12 +262,12 @@ Render lee el repositorio de GitHub. Sigue los pasos de [«Cómo subir el proyec
 
 1. Entra en <https://dashboard.render.com> con tu cuenta (créala si no la tienes).
 2. **New → Blueprint**, conecta tu cuenta de GitHub, elige el repositorio y la rama `main`.
-3. Render lee `render.yaml` y muestra los tres recursos. Te pedirá el valor de las variables marcadas `sync: false`: **`CORS_ORIGIN`** (en `vetsaas-api`) y **`VITE_API_URL`** (en `vetsaas-web`). En este momento aún no conoces las URLs definitivas: pon valores **provisionales** (los corregirás en el paso 3.3):
+3. Render lee `render.yaml` y muestra los dos recursos. Te pedirá el valor de las variables marcadas `sync: false`: **`DATABASE_URL`** (la cadena directa de Neon, sección 4), **`CORS_ORIGIN`** (en `vetsaas-api`) y **`VITE_API_URL`** (en `vetsaas-web`). En este momento aún no conoces las URLs definitivas: pon valores **provisionales** (los corregirás en el paso 3.3):
    - `CORS_ORIGIN` → `https://vetsaas-web.onrender.com`
    - `VITE_API_URL` → `https://vetsaas-api.onrender.com/api`
-4. Confirma con **Apply** / **Deploy Blueprint**. Render crea la base de datos y empieza a construir. Es normal que el sitio estático arranque apuntando a una API que aún no existe en esa URL provisional: se corrige en el paso 3.3.
+4. Confirma con **Apply** / **Deploy Blueprint**. Render empieza a construir. Es normal que el sitio estático arranque apuntando a una API que aún no existe en esa URL provisional: se corrige en el paso 3.3.
 
-`JWT_SECRET` no lo escribes tú: el Blueprint lo genera (`generateValue: true`) y `DATABASE_URL` se toma de `vetsaas-db` (`fromDatabase`). El Blueprint ya fija además `STORAGE_DRIVER=bd` (el disco del plan gratuito es efímero), `TRUST_PROXY=1` (el balanceador de Render es un salto de proxy), `LOGIN_MAX_INTENTOS=5`, `LOGIN_VENTANA_MS=900000`, `LOG_LEVEL=info` y `DOCS_ENABLED=false`. **Nada de esto se ha probado en Render**: en particular, comprueba que el límite de intentos distingue a clientes distintos (`TRUST_PROXY`); si todos compartieran contador, sube el número de saltos.
+`JWT_SECRET` no lo escribes tú: el Blueprint lo genera (`generateValue: true`) y `DATABASE_URL` la escribes tú en el panel (no está en el repositorio). El Blueprint ya fija además `STORAGE_DRIVER=bd` (el disco del plan gratuito es efímero), `TRUST_PROXY=1` (el balanceador de Render es un salto de proxy), `LOGIN_MAX_INTENTOS=5`, `LOGIN_VENTANA_MS=900000`, `LOG_LEVEL=info` y `DOCS_ENABLED=false`. **Nada de esto se ha probado en Render**: en particular, comprueba que el límite de intentos distingue a clientes distintos (`TRUST_PROXY`); si todos compartieran contador, sube el número de saltos.
 
 ### 3.3. Orden de configuración: API, frontend y CORS
 
@@ -298,7 +297,7 @@ No tienes que hacer nada: el comando de arranque (`npm run start:prod`) ejecuta 
 
 El Shell de Render es de pago, así que el seed de demostración se ejecuta **desde tu máquina contra la base de datos de Render**. Hazlo **solo en una demo**: publica las contraseñas `Demo1234` y las restablece en cada ejecución (ver la advertencia de la [sección 2](#seed-opcional-solo-demo)). Para un uso real, crea solo el superadministrador (siguiente apartado).
 
-1. En el panel de `vetsaas-db` copia la **External Database URL** (la *Internal* solo sirve dentro de Render). Si no termina en `?sslmode=require`, añádelo: `postgresql://usuario:clave@host.oregon-postgres.render.com/vetsaas?sslmode=require`.
+1. En el panel de Neon copia la **cadena directa** (sin `-pooler`), que termina en `?sslmode=require`.
 2. La API ya debe haber arrancado al menos una vez (para que existan las tablas).
 3. En tu máquina, dentro de `backend/` (con `npm ci` ya ejecutado):
 
@@ -306,14 +305,14 @@ Bash:
 
 ```bash
 cd backend
-DATABASE_URL="<External Database URL>" npm run prisma:seed
+DATABASE_URL='<cadena directa de Neon>' npm run prisma:seed
 ```
 
 PowerShell:
 
 ```powershell
 cd backend
-$env:DATABASE_URL = "<External Database URL>"
+$env:DATABASE_URL = '<cadena directa de Neon>'
 npm run prisma:seed
 Remove-Item Env:DATABASE_URL        # vuelve a usar tu base local
 ```
@@ -322,13 +321,13 @@ Remove-Item Env:DATABASE_URL        # vuelve a usar tu base local
 
 ### 3.6. Crear el superadministrador en Render
 
-Igual que el seed, desde tu máquina y con la URL externa:
+Igual que el seed, desde tu máquina y con la cadena de Neon:
 
 Bash:
 
 ```bash
 cd backend
-DATABASE_URL="<External Database URL>" \
+DATABASE_URL='<cadena directa de Neon>' \
 SUPERADMIN_EMAIL="tu-correo@ejemplo.com" \
 SUPERADMIN_PASSWORD="UnaClaveLargaYPropia" \
 npm run prisma:superadmin
@@ -338,7 +337,7 @@ PowerShell:
 
 ```powershell
 cd backend
-$env:DATABASE_URL = "<External Database URL>"
+$env:DATABASE_URL = '<cadena directa de Neon>'
 $env:SUPERADMIN_EMAIL = "tu-correo@ejemplo.com"
 $env:SUPERADMIN_PASSWORD = "UnaClaveLargaYPropia"
 npm run prisma:superadmin
@@ -351,12 +350,11 @@ Remove-Item Env:DATABASE_URL, Env:SUPERADMIN_EMAIL, Env:SUPERADMIN_PASSWORD
 |---|---|
 | **La API se duerme** tras ~15 min sin tráfico y el **arranque en frío tarda ~50 s** | El cliente HTTP del frontend (Axios) tiene un **timeout de 15 s**: la primera petición tras el sueño puede fallar con «tiempo agotado». **Antes de una demo, «despierta» la API** abriendo `https://<tu-api>.onrender.com/api/health` y espera la respuesta; luego recarga la aplicación |
 | **Los WebSocket se cortan** al dormirse la API | El chat pasa a «Reconectando…» y, tras varios intentos, al «Modo de respaldo» (REST). Al despertar la API, el botón **Reconectar** del chat restablece el tiempo real |
-| **La base de datos gratuita caduca a los 30 días** de su creación | Pasado ese plazo Render la elimina (verifica el plazo vigente en la página de planes de Render, que puede cambiar). Haz copias (`pg_dump` con la URL externa) o usa **Neon** ([sección 4](#4-alternativa-base-de-datos-en-neon)) |
 | Horas gratuitas mensuales y recursos limitados | Suficiente para una demo, no para producción |
 
 ---
 
-## 4. Alternativa: base de datos en Neon
+## 4. La base de datos en Neon
 
 Neon ofrece un PostgreSQL gratuito sin la caducidad de 30 días de la base gratuita de Render (revisa sus condiciones vigentes). Para usarlo con Render:
 
@@ -367,22 +365,9 @@ Neon ofrece un PostgreSQL gratuito sin la caducidad de 30 días de la base gratu
    postgresql://usuario:clave@ep-xxxxxx.region.aws.neon.tech/neondb?sslmode=require
    ```
 
-3. En `render.yaml`, en la variable `DATABASE_URL` del servicio `vetsaas-api`, **sustituye** el bloque `fromDatabase` por `sync: false` (Render te pedirá el valor) y **elimina el bloque `databases` / `vetsaas-db`** para que Render no cree una base gratuita que no usarás:
+3. `render.yaml` ya está preparado para Neon: al crear el Blueprint, pega la cadena en `DATABASE_URL`. La API usa la región `virginia`; elige en Neon **AWS US East (N. Virginia)** para que queden juntas. Para el seed o el superadministrador, usa esa misma cadena como `DATABASE_URL` en tu máquina (apartados 3.5 y 3.6).
 
-   ```yaml
-   # antes
-   - key: DATABASE_URL
-     fromDatabase:
-       name: vetsaas-db
-       property: connectionString
-
-   # después
-   - key: DATABASE_URL
-     sync: false
-   ```
-
-   (Alternativa sin tocar el YAML: déjalo como está y, tras el despliegue, sobrescribe `DATABASE_URL` en *Environment* de `vetsaas-api` con la cadena de Neon; la base de Render quedará sin usar.)
-4. Pega la cadena de Neon como valor de `DATABASE_URL` y despliega. Para el seed o el superadministrador, usa esa misma cadena como `DATABASE_URL` en tu máquina (apartados 3.5 y 3.6).
+**Si cargas el seed en una demo pública:** crea además tu propio superadministrador (3.6), entra con él y, en «Usuarios y permisos», desactiva `superadmin@vetsaas.test` y `editor@vetsaas.test`, cuyas contraseñas son públicas.
 
 La API no requiere ningún cambio de código: Prisma entiende `sslmode=require` en la URL.
 

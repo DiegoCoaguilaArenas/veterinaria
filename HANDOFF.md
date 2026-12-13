@@ -95,7 +95,7 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 
 Lo pedido está hecho. Lo que queda, en el orden recomendado:
 
-1. **Desplegar** (Render + Neon, guía en `docs/DESPLIEGUE.md`). Es lo único grande que nunca se ha probado y necesita las cuentas del usuario. Aplicar las 9 migraciones y crear el superadministrador real con `crear-superadmin` (el seed publica la contraseña `Demo1234`: solo para una demo).
+1. **Desplegar** (Render + Neon, guía en `docs/DESPLIEGUE.md`). Es lo único grande que nunca se ha probado y necesita las cuentas del usuario. Aplicar las 9 migraciones y crear el superadministrador real con `crear-superadmin` (el seed publica la contraseña `Demo1234`: solo para una demo). **En curso:** `render.yaml` ya usa Neon (región `virginia`, `DATABASE_URL` se escribe en el panel de Render); el usuario está siguiendo los pasos.
 2. **Informe técnico final**, con las cifras actuales (123 operaciones en 92 rutas, 22 modelos, 9362 pruebas de backend, 2453 de frontend, 713 requests de Postman), los módulos nuevos, capturas nuevas y la URL del despliegue. Faltan carátula, integrantes y los marcadores `[[COMPLETAR]]`. Cambiar `docs/informe/datos.js` y regenerar **una sola vez**; luego abrir el Word y actualizar el índice (F9).
 3. **Créditos del `README.md`** (marcadores `[[...]]`) y decidir si el repositorio sigue público.
 4. **Revisar antes de entregar** los Word de las Sesiones 3, 4 y 5 (sus cifras son de su fecha).

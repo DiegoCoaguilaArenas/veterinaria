@@ -105,7 +105,7 @@ vetsaas/
 ├── .gitignore
 ├── docker-compose.yml           servicios db, api, web y seed (perfil seed)
 ├── .env.docker.example          plantilla de variables para Docker Compose (cópiala a .env)
-├── render.yaml                  Blueprint de Render (base de datos, API y sitio estático)
+├── render.yaml                  Blueprint de Render (API y sitio estático; base de datos en Neon)
 ├── .github/workflows/ci.yml     integración continua (backend, backend-db, backend-newman, frontend, docker-build)
 ├── backend/                     API REST (Express + Prisma + Socket.io)
 │   ├── Dockerfile · package.json · jest.config.js · jest.db.config.js · eslint.config.js
@@ -406,7 +406,7 @@ La suite `tests/db` se ejecutó contra una PostgreSQL 16 real desechable en la m
 Hay dos caminos, descritos paso a paso en **[`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md)**:
 
 1. **Docker Compose** (`docker-compose.yml`): `db` (PostgreSQL 16), `api` (Node 22 + Prisma, aplica las migraciones al arrancar) y `web` (nginx con la SPA y *proxy* a `/api` y `/socket.io`). Solo se publica el puerto de `web`.
-2. **Render** (`render.yaml`, un *Blueprint*): base de datos PostgreSQL, servicio web `vetsaas-api` (Node) y sitio estático `vetsaas-web`. Al estar en dominios distintos, `CORS_ORIGIN` debe ser exactamente la URL del sitio estático. Alternativa a la base gratuita de Render: Neon.
+2. **Render** (`render.yaml`, un *Blueprint*): servicio web `vetsaas-api` (Node) y sitio estático `vetsaas-web`, con la base de datos PostgreSQL en Neon. Al estar en dominios distintos, `CORS_ORIGIN` debe ser exactamente la URL del sitio estático.
 
 > **Estado:** las imágenes y el Compose se **construyeron y probaron en local** (web en el 8080, nginx con *proxy* de `/api/` y `/socket.io/`, migración aplicada sobre una base con datos, el logo persiste tras reiniciar la API con `STORAGE_DRIVER=bd` y el 429 del login llega a través de nginx). **Render y Neon no se han probado**; el flujo de GitHub Actions (`.github/workflows/ci.yml`) sí se ejecuta en GitHub y ha salido en verde. `docs/DESPLIEGUE.md` incluye el checklist para comprobar el despliegue real.
 
