@@ -653,7 +653,7 @@ Estado verificado el 2026-11-28:
 
 | Qué | Resultado |
 |---|---|
-| Jest (`npm test`) | 73 suites, 9362 tests |
+| Jest (`npm test`) | 74 suites, 9364 tests |
 | Cobertura (`npm run test:cov`) | 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas |
 | `npm run lint` | 0 avisos |
 | Newman (`npm run postman:test`) | 713 requests, 0 fallos (contra la API simulada; el 2026-12-04, con 628, también contra el compose con PostgreSQL real) |
@@ -772,4 +772,4 @@ Seguridad y despliegue:
 - Define siempre un `JWT_SECRET` propio, largo y aleatorio, y ajusta `CORS_ORIGIN` al dominio real del frontend. Detrás de un proxy fija `TRUST_PROXY` con el número de saltos correcto (1 con el nginx de Docker o con Render).
 - Los ejemplos de la documentación usan UUID ilustrativos; hay que sustituirlos por los de tu base de datos.
 - Las pruebas automáticas usan un Prisma falso en memoria; lo que solo puede comprobarse con PostgreSQL real (concurrencia, SQL, restricciones y el driver `bd`) está en la suite opcional `npm run test:integration` (9 suites, 80 tests, ejecutados en verde contra PostgreSQL 16 y en el CI de GitHub), descrita en `tests/README.md`.
-- **No probado:** el despliegue en Render y Neon, la subida de un **logo** desde un navegador real (solo `curl`, Newman y Jest; las imágenes de productos y mascotas sí se subieron desde el navegador), las mutaciones manuales sobre los candados de concurrencia de los módulos nuevos y `TRUST_PROXY=1` en Render. Docker Compose sí se construyó y probó en local (ver [`docs/DESPLIEGUE.md`](../docs/DESPLIEGUE.md)).
+- **No probado:** la subida de un **logo** desde un navegador real (solo `curl`, Newman y Jest; las imágenes de productos y mascotas sí se subieron desde el navegador), las mutaciones manuales sobre los candados de concurrencia de los módulos nuevos y `TRUST_PROXY=1` en Render. El despliegue en Render y Neon se hizo el 2026-12-13; Docker Compose se construyó y probó en local (ver [`docs/DESPLIEGUE.md`](../docs/DESPLIEGUE.md)).

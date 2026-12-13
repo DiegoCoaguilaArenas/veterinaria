@@ -36,7 +36,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 
 | Aspecto | Estado |
 |---|---|
-| Aplicación: 73 suites de Jest (9362 tests, cobertura 100 % de líneas y funciones, 99,98 % de sentencias y 99,4 % de ramas), 160 archivos de Vitest (2453 tests), lint de ambos lados en 0 avisos, Newman 713 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
+| Aplicación: 74 suites de Jest (9364 tests, cobertura 100 % de líneas y funciones, 99,98 % de sentencias y 99,4 % de ramas), 160 archivos de Vitest (2453 tests), lint de ambos lados en 0 avisos, Newman 713 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
 | Colección Postman completa (628 requests) contra el compose con PostgreSQL real | **Probado en local** (2026-12-04): 0 fallos, sobre una base vacía con el seed |
 | Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (en local; el job `backend-db` de CI la repite en GitHub, también en verde) |
 | **Construcción de las imágenes** (`backend/Dockerfile`, `frontend/Dockerfile`) y `docker compose up --build -d` | **Probado en local**: `db`, `api` y `web` quedan *healthy*; la imagen del frontend se compila en **Debian** (en Alpine fallaba el *parser* de Rollup con «Code is nested too deeply») |
@@ -46,7 +46,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 | Límite de intentos de login (429 `DEMASIADOS_INTENTOS`) a través de nginx | **Probado en local** con `TRUST_PROXY=1` |
 | Compilación del frontend (`VITE_API_URL=/api npm run build`) sin referencias a `localhost:3000` en `dist/` | Verificable sin Docker |
 | Sintaxis de `docker-compose.yml` y `render.yaml` | Verificable con un analizador YAML (y `docker compose config` en tu máquina) |
-| **Despliegue en Render y en Neon** (incluido `TRUST_PROXY=1` detrás del balanceador de Render) | **NO probado** |
+| **Despliegue en Render y en Neon** | **Probado** el 2026-12-13: web, API, migraciones en Neon, CORS, Socket.io (*handshake*), inicio de sesión e imágenes. No probado: el chat de extremo a extremo y `TRUST_PROXY=1` detrás del balanceador |
 | **Ejecución de GitHub Actions** (`.github/workflows/ci.yml`) | **Ejecutado en GitHub** (desde el 2026-12-01), con los cinco trabajos en verde en la última ejecución con código |
 | Horarios, recomendaciones, reserva del cliente y pestaña «Consejos» en el navegador | **Probado a mano en local** (`npm run dev`, 2026-11-27) |
 | Maquetación a 375 px de todas las pantallas y subida de logo en un navegador real | **NO probado** (a 375 px solo se revisaron algunas pantallas) |
@@ -252,7 +252,7 @@ Render despliega el proyecto con un único archivo, `render.yaml` (en la raíz),
 | Servicio web | `vetsaas-api` | Node 22, `rootDir: backend`, arranque con `npm run start:prod` (aplica migraciones y arranca la API), *health check* en `/api/health` |
 | Sitio estático | `vetsaas-web` | `rootDir: frontend`, compila con `npm run build` y publica `dist/`, con reescritura `/*` → `/index.html` (SPA) |
 
-> Los nombres de los menús de Render pueden cambiar con el tiempo; la guía describe la intención de cada paso. **Este despliegue no fue probado por el equipo de desarrollo** (ver [sección 1](#1-visión-general-y-qué-está-verificado)).
+> Los nombres de los menús de Render pueden cambiar con el tiempo; la guía describe la intención de cada paso. **Este despliegue se hizo el 2026-12-13** (ver [sección 1](#1-visión-general-y-qué-está-verificado)).
 
 ### 3.1. Subir el proyecto a GitHub
 
@@ -267,7 +267,7 @@ Render lee el repositorio de GitHub. Sigue los pasos de [«Cómo subir el proyec
    - `VITE_API_URL` → `https://vetsaas-api.onrender.com/api`
 4. Confirma con **Apply** / **Deploy Blueprint**. Render empieza a construir. Es normal que el sitio estático arranque apuntando a una API que aún no existe en esa URL provisional: se corrige en el paso 3.3.
 
-`JWT_SECRET` no lo escribes tú: el Blueprint lo genera (`generateValue: true`) y `DATABASE_URL` la escribes tú en el panel (no está en el repositorio). El Blueprint ya fija además `STORAGE_DRIVER=bd` (el disco del plan gratuito es efímero), `TRUST_PROXY=1` (el balanceador de Render es un salto de proxy), `LOGIN_MAX_INTENTOS=5`, `LOGIN_VENTANA_MS=900000`, `LOG_LEVEL=info` y `DOCS_ENABLED=false`. **Nada de esto se ha probado en Render**: en particular, comprueba que el límite de intentos distingue a clientes distintos (`TRUST_PROXY`); si todos compartieran contador, sube el número de saltos.
+`JWT_SECRET` no lo escribes tú: el Blueprint lo genera (`generateValue: true`) y `DATABASE_URL` la escribes tú en el panel (no está en el repositorio). El Blueprint ya fija además `STORAGE_DRIVER=bd` (el disco del plan gratuito es efímero), `TRUST_PROXY=1` (el balanceador de Render es un salto de proxy), `LOGIN_MAX_INTENTOS=5`, `LOGIN_VENTANA_MS=900000`, `LOG_LEVEL=info` y `DOCS_ENABLED=false`. **El límite de intentos no se ha probado en Render**: comprueba que el límite de intentos distingue a clientes distintos (`TRUST_PROXY`); si todos compartieran contador, sube el número de saltos.
 
 ### 3.3. Orden de configuración: API, frontend y CORS
 
@@ -305,7 +305,7 @@ Bash:
 
 ```bash
 cd backend
-DATABASE_URL='<cadena directa de Neon>' npm run prisma:seed
+DATABASE_URL='<cadena directa de Neon>' STORAGE_DRIVER=bd npm run prisma:seed
 ```
 
 PowerShell:
@@ -313,11 +313,14 @@ PowerShell:
 ```powershell
 cd backend
 $env:DATABASE_URL = '<cadena directa de Neon>'
+$env:STORAGE_DRIVER = 'bd'
 npm run prisma:seed
-Remove-Item Env:DATABASE_URL        # vuelve a usar tu base local
+Remove-Item Env:DATABASE_URL, Env:STORAGE_DRIVER        # vuelve a usar tu base local
 ```
 
-(`dotenv` no sobrescribe una variable que ya está definida en el proceso, así que esta `DATABASE_URL` prevalece sobre la de tu `backend/.env`.)
+(`dotenv` no sobrescribe una variable que ya está definida en el proceso, así que estas prevalecen sobre las de tu `backend/.env`.)
+
+**`STORAGE_DRIVER=bd` es obligatorio aquí.** Sin él, las imágenes de productos y mascotas se guardan en el disco de tu ordenador y la web desplegada responde 404 en todas. Si ya pasó, no hace falta repetir el seed: con la misma `DATABASE_URL` ejecuta `npm run prisma:migrar-imagenes`, que copia a la base lo que está en tu carpeta `uploads/` (se puede repetir y no borra nada).
 
 ### 3.6. Crear el superadministrador en Render
 
@@ -544,7 +547,7 @@ Si todos los puntos pasan, el despliegue está verificado **por ti**: anota la f
 - **Carrera de migraciones.** `prisma migrate deploy` se ejecuta en el arranque de cada instancia: con varias réplicas arrancando a la vez podrían competir. Con una instancia (lo previsto) es aceptable; para escalar, mueve las migraciones a un paso previo (*pre-deploy command* en un plan de pago de Render, o un servicio de migración aparte en Compose).
 - **Plan gratuito de Render:** arranque en frío (~50 s), sueño a los ~15 min, WebSocket cortados al dormirse y base de datos gratuita que caduca (30 días): adecuado para demostrar, no para operar.
 - **Logos en la base de datos:** cada logo (hasta 1 MiB) ocupa espacio en PostgreSQL y viaja en el `pg_dump`. Es aceptable para un logo por clínica; si hiciera falta almacenar muchos archivos, habría que añadir un driver de almacenamiento de objetos (el contrato de `backend/src/storage` lo permite sin tocar los servicios).
-- **Lo no probado:** el despliegue en Render y Neon (incluido `TRUST_PROXY=1` detrás del balanceador de Render), la subida de un logo desde un navegador real y la maquetación a 375 px de todas las pantallas. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
+- **Lo no probado:** `TRUST_PROXY=1` detrás del balanceador de Render, la subida de un logo desde un navegador real y la maquetación a 375 px de todas las pantallas. Hasta ejecutarlo, ese comportamiento solo está respaldado por la revisión del código y por pruebas automáticas (con un Prisma falso o, en `tests/db`, contra una PostgreSQL local desechable).
 - **Sin CSP en la SPA, sin copias automáticas, sin recuperación de contraseña por correo.**
 
 ---

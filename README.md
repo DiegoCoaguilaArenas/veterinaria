@@ -131,7 +131,7 @@ vetsaas/
     └── informe/                 generadores de los Word (informe técnico y Sesiones 02, 3, 4 y 5) con docx-js
 ```
 
-`docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` está escrito y revisado, pero **no se ha ejecutado** en Render (ver [Limitaciones](#limitaciones)); `.github/workflows/ci.yml` sí se ejecutó en GitHub Actions el 2026-12-01: dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
+`docker-compose.yml`, los `Dockerfile` y `frontend/nginx.conf` se construyeron y probaron en local con Docker Desktop. `render.yaml` se desplegó en Render, con la base en Neon, el 2026-12-13 (ver [Limitaciones](#limitaciones)); `.github/workflows/ci.yml` sí se ejecutó en GitHub Actions el 2026-12-01: dos ejecuciones, con los cinco trabajos en verde (lint y Jest, `tests/db` con PostgreSQL real, Newman y chat, frontend e imágenes Docker).
 
 ## Requisitos
 
@@ -389,7 +389,7 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 
 | Qué | Resultado (verificado el 2026-12-12) |
 |---|---|
-| Backend (Jest) | 73 suites, 9362 tests |
+| Backend (Jest) | 74 suites, 9364 tests |
 | Cobertura del backend | 100 % de líneas y funciones, 99,98 % de sentencias y 99,4 % de ramas |
 | Lint del backend | 0 errores y 0 avisos |
 | Newman (`postman:test`) | 713 requests en 25 carpetas, 0 fallos contra la API simulada (el 2026-12-04, con 628 requests, también contra el compose con PostgreSQL real) |
@@ -410,8 +410,10 @@ Hay dos caminos, descritos paso a paso en **[`docs/DESPLIEGUE.md`](docs/DESPLIEG
 
 > **Estado:** las imágenes y el Compose se **construyeron y probaron en local** (web en el 8080, nginx con *proxy* de `/api/` y `/socket.io/`, migración aplicada sobre una base con datos, el logo persiste tras reiniciar la API con `STORAGE_DRIVER=bd` y el 429 del login llega a través de nginx). **Render y Neon no se han probado**; el flujo de GitHub Actions (`.github/workflows/ci.yml`) sí se ejecuta en GitHub y ha salido en verde. `docs/DESPLIEGUE.md` incluye el checklist para comprobar el despliegue real.
 
-- URL pública de la API: `[[COMPLETAR: URL de la API desplegada]]`
-- URL pública de la aplicación: `[[COMPLETAR: URL de la aplicación desplegada]]`
+- URL pública de la API: <https://vetsaas-api.onrender.com> (salud en `/api/health`)
+- URL pública de la aplicación: <https://vetsaas-web-yobr.onrender.com>
+
+En el plan gratuito la API se duerme tras unos minutos sin uso: la primera petición puede tardar cerca de un minuto.
 
 ## Cómo subir el proyecto a GitHub
 

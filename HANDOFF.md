@@ -16,7 +16,7 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 ## 2. Dónde me quedé
 
 - **Git:** rama `main`, subida a https://github.com/DiegoCoaguilaArenas/veterinaria (repositorio **público**). El último commit y si hay cambios pendientes se ven con `git log -1` y `git status` (aquí no se citan hashes para que este archivo no quede desfasado). La corrección del test del frontend se publicó el 2026-12-04.
-- **Pruebas (última corrida completa, 2026-12-12):** backend 73 suites / 9362 tests, cobertura 99,98 % sentencias / 99,4 % ramas / 100 % funciones y líneas, lint 0 y Newman 713/713 (API simulada); frontend 160 archivos / 2453 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27; en local; repetido por el CI de `acb8538` el 2026-12-12, en verde).
+- **Pruebas (última corrida completa, 2026-12-12):** backend 74 suites / 9364 tests, cobertura 99,98 % sentencias / 99,4 % ramas / 100 % funciones y líneas, lint 0 y Newman 713/713 (API simulada); frontend 160 archivos / 2453 tests, lint 0 y build OK; `tests/db` 9 suites / 80 tests (PostgreSQL 16 real, 2026-11-27; en local; repetido por el CI de `acb8538` el 2026-12-12, en verde).
 - **CI de GitHub Actions:** **en verde en sus 5 trabajos para `acb8538`** (2026-12-12), incluido `tests/db` con PostgreSQL real sobre el esquema nuevo. Antes: en verde para `b4b5750`, `9537df7`, `d3c5f2e`, `ccd0cf6`, `931baca`, `c1d671a`, `4a419d1` y `bc93026`; la de `d9d10b5` falló en un test del frontend (ver sección 5) y se corrigió.
 - **Documentos:** informe técnico regenerado (50 páginas); documento de la Sesión 3 (14 páginas) y de la Sesión 4 (≈22 páginas, con las 15 capturas de Postman).
 - **Postman:** instalado en el equipo; el 2026-12-03 el Collection Runner de la Sesión 4 dio 44 aprobadas y 0 fallidas contra `npm run dev` con la base local.
@@ -25,7 +25,8 @@ Entregar **Clinipet** (antes VetSaaS), plataforma SaaS multi-clínica de gestió
 - **Docker:** el 2026-12-04 quedó encendido, con el compose del proyecto en marcha y las imágenes `:local` reconstruidas con el código actual (el próximo `docker compose up -d` las usa). El compose del proyecto (`vetsaas-web-1`, `-api-1`, `-db-1`, web en el puerto 8080) se levanta con `docker compose up --build -d`; sus contenedores arrancan las migraciones solos (`start:prod`). No hay contenedores de pruebas.
 - **Newman contra el compose (2026-12-04):** 628/628 requests, 3349 comprobaciones, 0 fallos y 0 saltados contra PostgreSQL 16 en Docker, con el código de `a429df1`. Se usó un compose aparte y desechable (`-p vetsaas-newman`, `WEB_PORT=8090`, `DOCS_ENABLED=true`, `LOGIN_MAX_INTENTOS=1000`, seed), ya eliminado; los datos del compose propio no se tocaron. El resultado está reflejado en los README, `docs/DESPLIEGUE.md` y el informe (regenerado); de paso se corrigieron las frases que decían que GitHub Actions no se había ejecutado.
 - **Mutaciones en el backend de los módulos nuevos (2026-12-04):** 25 mutaciones en pedidos, productos, adopciones, solicitudes de adopción, favoritos, horarios (incluida la reserva del cliente en `citas`) y recomendaciones: **las 25 detectadas, ninguna sobrevivió**. Se hicieron sobre una copia desechable, corriendo las pruebas de cada módulo (control previo sin cambios en verde, 0 errores de red). No se mutaron el frontend ni los candados de concurrencia. Ojo: encadenar 25 veces la suite completa en Windows agota los puertos (`EADDRINUSE`) y hace parecer detectado todo; esa corrida se descartó. El resultado está en `backend/tests/README.md` (sección 6), los README, `CLAUDE.md` y el informe (regenerado).
-- **Sin verificar:** despliegue en Render y Neon y subida del logo desde un navegador real.
+- **Desplegado en Render + Neon (2026-12-13).** Probado el 2026-12-13 en el despliegue: web (https://vetsaas-web-yobr.onrender.com) y API (https://vetsaas-api.onrender.com) en línea con las 9 migraciones aplicadas en Neon, rutas internas al recargar, permiso de origen (CORS), *handshake* de Socket.io, inicio de sesión del superadministrador, desactivar cuentas e imágenes (17 de 17 públicas).
+- **Sin verificar:** una conversación completa con el asistente, la subida de un logo desde el navegador, que el límite de intentos distinga a clientes distintos (`TRUST_PROXY`) y el arranque en frío durante una demostración.
 
 ## 3. Archivos de uso
 
@@ -69,6 +70,8 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
   - **Pantallas:** recorridas con la API simulada y, el 2026-12-12, también contra la base de desarrollo del usuario (escritorio y 375 px), con datos «PRUEBA» que se borraron al terminar.
 - **Páginas de clínica a lo ancho (2026-12-12, pedido del usuario):** se veían muy centradas en ordenador. Un solo ancho (`ANCHO_CLINICA` en `utils/plantillas.js`, hasta 1536 px) para cabecera, contenido y pie de `/c/:slug/*`; cada plantilla reparte el contenido en columnas sin cambiar su estilo (Consultorio: contacto y especialidades en la misma fila y 4 columnas de servicios; Cercana: servicios, consejos y reseñas en columnas tipo revista; Panel: cuadrícula más ancha); Productos, Adopción y Recomendaciones ya no van en una columna de 768 px; la reserva pasa a 1024 px. Las páginas generales de la plataforma no cambian.
 
+- **Despliegue (2026-12-13):** `render.yaml` usa Neon (la API en la región `virginia`); script `prisma/migrar-imagenes-a-bd.js` (`npm run prisma:migrar-imagenes`) que copia a la tabla `archivos` las imágenes que quedaron en disco, con su prueba.
+
 ## 5. Qué falló y por qué
 
 | Qué falló | Por qué | Cómo se resolvió |
@@ -90,13 +93,15 @@ Comandos de arranque en local (en CMD): `cd backend` → `npm run dev`; en otra 
 | La primera captura de «06 Eliminar» salió 404 | La petición se envió dos veces: la primera ya había borrado el servicio. | Se repitió la cadena 02→06 y dio 204. |
 | `docker rm -f vetsaas-pg-test` falló al principio | Docker Desktop estaba apagado; después el contenedor ya no existía. | Sin consecuencias. |
 | `tests/db` no corrió en local con las migraciones nuevas | Prisma bloquea que una IA ejecute `db push --force-reset` sin consentimiento expreso. | No se forzó: se comprobó en una PostgreSQL temporal que las 9 migraciones se aplican desde cero sin diferencias con el esquema, y `tests/db` lo ejecuta el CI al subir. |
+| En el despliegue, todas las imágenes daban 404 | El seed se ejecutó desde el PC sin `STORAGE_DRIVER=bd` (la guía no lo decía) y los archivos quedaron en `uploads/`. | Script que los copia a Neon (28 de 28) y guía corregida. |
+| Render renombró la web (`vetsaas-web-yobr`) y `CORS_ORIGIN` quedó con la dirección antigua | El nombre `vetsaas-web` ya estaba ocupado. | Se puso la dirección real en `CORS_ORIGIN` de la API. |
 
 ## 6. Siguiente paso
 
 Lo pedido está hecho. Lo que queda, en el orden recomendado:
 
-1. **Desplegar** (Render + Neon, guía en `docs/DESPLIEGUE.md`). Es lo único grande que nunca se ha probado y necesita las cuentas del usuario. Aplicar las 9 migraciones y crear el superadministrador real con `crear-superadmin` (el seed publica la contraseña `Demo1234`: solo para una demo). **En curso:** `render.yaml` ya usa Neon (región `virginia`, `DATABASE_URL` se escribe en el panel de Render); el usuario está siguiendo los pasos.
-2. **Informe técnico final**, con las cifras actuales (123 operaciones en 92 rutas, 22 modelos, 9362 pruebas de backend, 2453 de frontend, 713 requests de Postman), los módulos nuevos, capturas nuevas y la URL del despliegue. Faltan carátula, integrantes y los marcadores `[[COMPLETAR]]`. Cambiar `docs/informe/datos.js` y regenerar **una sola vez**; luego abrir el Word y actualizar el índice (F9).
+1. **Despliegue: hecho** (ver sección 2). Queda probar en él: conversación con el asistente, subida de un logo y el límite de intentos. Cada `git push` a `main` lo vuelve a desplegar. Para cargar el seed en una base remota hace falta `STORAGE_DRIVER=bd`; si se olvida, `npm run prisma:migrar-imagenes`.
+2. **Informe técnico final**, con las cifras actuales (123 operaciones en 92 rutas, 22 modelos, 9364 pruebas de backend, 2453 de frontend, 713 requests de Postman), los módulos nuevos, capturas nuevas y la URL del despliegue (https://vetsaas-web-yobr.onrender.com). Faltan carátula, integrantes y los marcadores `[[COMPLETAR]]`. Cambiar `docs/informe/datos.js` y regenerar **una sola vez**; luego abrir el Word y actualizar el índice (F9).
 3. **Créditos del `README.md`** (marcadores `[[...]]`) y decidir si el repositorio sigue público.
 4. **Revisar antes de entregar** los Word de las Sesiones 3, 4 y 5 (sus cifras son de su fecha).
 
