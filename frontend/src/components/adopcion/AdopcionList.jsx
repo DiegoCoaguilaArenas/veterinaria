@@ -9,7 +9,6 @@ import Field from '../ui/Field';
 import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
 import ResumenPanel from '../panel/ResumenPanel';
-import AdopcionForm from './AdopcionForm';
 import FotoMascota from './FotoMascota';
 import { EstadoAdopcionBadge } from './Insignias';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -22,6 +21,9 @@ import { describirErrorAdopcion, edadLegible, ESPECIES, etiquetaSexo, etiquetaTa
 const LIMITE = 10;
 const OPCIONES_ESTADO = [{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ESTADOS_ADOPCION).map(([valor, { etiqueta }]) => ({ valor, etiqueta }))];
 const OPCIONES_ESPECIE = [{ valor: '', etiqueta: 'Todas' }, ...ESPECIES];
+
+const RUTA_BASE = '/panel/adopciones';
+const RUTA_NUEVA = `${RUTA_BASE}/nueva`;
 
 /**
  * Mascotas en adopción de MI clínica (panel; ADMIN_CLINICA y VETERINARIO publican y editan, D4). Lista paginada con portada, estado y
@@ -36,7 +38,6 @@ export default function AdopcionList() {
   const [pagina, setPagina] = useState(1);
   const [enVuelo, setEnVuelo] = useState(() => new Set());
   const [aviso, setAviso] = useState(null); // { tipo: 'ok' | 'error', texto }
-  const [formulario, setFormulario] = useState({ abierto: false, mascota: null });
 
   const { data, loading, error, refetch } = useFetch(
     (signal) => listarAdopciones({ limite: LIMITE, pagina, ...(estado ? { estado } : {}), ...(especie ? { especie } : {}) }, { signal }),
@@ -91,15 +92,6 @@ export default function AdopcionList() {
     }
   }
 
-  const abrirNueva = () => setFormulario({ abierto: true, mascota: null });
-  const abrirEdicion = (mascota) => setFormulario({ abierto: true, mascota });
-  const cerrarFormulario = () => setFormulario((previo) => ({ ...previo, abierto: false }));
-  function alGuardar(guardada, { cerrar }) {
-    setAviso(null);
-    if (cerrar) cerrarFormulario();
-    refetch();
-  }
-
   let contenido;
   if (error) {
     contenido = <ErrorState titulo="No pudimos cargar las mascotas" error={error} onRetry={refetch} />;
@@ -133,7 +125,7 @@ export default function AdopcionList() {
               Quitar filtros
             </Button>
           ) : (
-            <Button icono={Plus} onClick={abrirNueva}>
+            <Button as={Link} to={RUTA_NUEVA} icono={Plus}>
               Publicar mi primera mascota
             </Button>
           )
@@ -175,7 +167,7 @@ export default function AdopcionList() {
                     {m.estado === 'EN_PROCESO' ? 'Marcar disponible' : 'Marcar en proceso'}
                   </Button>
                 )}
-                <Button variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${m.nombre}`} onClick={() => abrirEdicion(m)}>
+                <Button as={Link} to={`${RUTA_BASE}/${m.id}/editar`} state={{ mascota: m }} variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${m.nombre}`}>
                   Editar
                 </Button>
                 <Button variante="fantasma" tamano="sm" icono={Trash2} aria-label={`Eliminar ${m.nombre}`} disabled={eliminacion.enviando} onClick={() => pedirEliminar(m)} className="text-red-700 hover:bg-red-50">
@@ -238,7 +230,7 @@ export default function AdopcionList() {
             />
           </Field>
         </div>
-        <Button icono={Plus} onClick={abrirNueva}>
+        <Button as={Link} to={RUTA_NUEVA} icono={Plus}>
           Publicar mascota
         </Button>
       </div>
@@ -250,7 +242,6 @@ export default function AdopcionList() {
 
       {contenido}
 
-      <AdopcionForm abierto={formulario.abierto} mascota={formulario.mascota} onCerrar={cerrarFormulario} onGuardado={alGuardar} />
       {dialogo}
     </section>
   );

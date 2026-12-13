@@ -3,7 +3,7 @@ import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Field from '../ui/Field';
 import Input from '../ui/Input';
-import Modal from '../ui/Modal';
+import MarcoFormulario from '../ui/MarcoFormulario';
 import Select from '../ui/Select';
 import Textarea from '../ui/Textarea';
 import { useMutation } from '../../hooks/useMutation';
@@ -18,6 +18,7 @@ import {
 } from '../../utils/recomendaciones';
 
 const ID_FORM = 'recomendacion-form';
+const VOLVER = { to: '/panel/recomendaciones', texto: 'Volver a las recomendaciones' };
 const CAMPOS = ['especie', 'categoria', 'titulo', 'contenido', 'activa'];
 const OPCIONES_ESPECIE = ESPECIES.map((e) => ({ valor: e.valor, etiqueta: e.etiqueta }));
 const OPCIONES_CATEGORIA = CATEGORIAS_RECOMENDACION.map((c) => ({ valor: c.valor, etiqueta: c.etiqueta }));
@@ -74,12 +75,11 @@ function Formulario({ recomendacion, onCerrar, onGuardado }) {
   }
 
   return (
-    <Modal
-      abierto
+    <MarcoFormulario
       titulo={esEdicion ? 'Editar recomendación' : 'Nueva recomendación'}
-      onCerrar={enviando ? undefined : onCerrar}
-      cerrarAlClickFuera={false}
-      tamano="lg"
+      descripcion="Un consejo para un tipo de animal: tus clientes lo ven en la ficha pública de la clínica."
+      tituloTarjeta="Datos de la recomendación"
+      volver={VOLVER}
       pie={
         <>
           <Button variante="secundario" onClick={onCerrar} disabled={enviando}>
@@ -130,15 +130,14 @@ function Formulario({ recomendacion, onCerrar, onGuardado }) {
           </span>
         </label>
       </form>
-    </Modal>
+    </MarcoFormulario>
   );
 }
 
 /**
- * Alta y edición de una recomendación en un Modal. `recomendacion` = null crea; con una, edita (PATCH parcial).
- * Props: abierto, recomendacion, onCerrar, onGuardado(recomendacion).
+ * Alta y edición de una recomendación como PÁGINA. `recomendacion` = null crea; con una, edita (PATCH parcial).
+ * Props: recomendacion, onCerrar, onGuardado(recomendacion).
  */
-export default function RecomendacionForm({ abierto, recomendacion = null, onCerrar, onGuardado }) {
-  if (!abierto) return null;
+export default function RecomendacionForm({ recomendacion = null, onCerrar, onGuardado }) {
   return <Formulario recomendacion={recomendacion} onCerrar={onCerrar} onGuardado={onGuardado} />;
 }

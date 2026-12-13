@@ -36,7 +36,7 @@ La API aplica las migraciones de Prisma (`prisma migrate deploy`) **cada vez que
 
 | Aspecto | Estado |
 |---|---|
-| Aplicación: 68 suites de Jest (8469 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 142 archivos de Vitest (2288 tests), lint de ambos lados en 0 avisos, Newman 628 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
+| Aplicación: 69 suites de Jest (8550 tests, cobertura 100 % de líneas y funciones, 99,97 % de sentencias y 99,4 % de ramas), 152 archivos de Vitest (2350 tests), lint de ambos lados en 0 avisos, Newman 633 requests sin fallos y `chat:test` 10/10 | Verificado **sin base de datos**, con un Prisma falso en memoria |
 | Colección Postman completa (628 requests) contra el compose con PostgreSQL real | **Probado en local** (2026-12-04): 0 fallos, sobre una base vacía con el seed |
 | Suite `tests/db` (9 suites, 80 tests: concurrencia de reservas, solicitudes, pedidos, adopciones y guardado de horarios, restricciones y driver `bd`) | **Ejecutada contra una PostgreSQL 16 real y desechable, en verde** (en local; el job `backend-db` de CI la repite en GitHub, también en verde) |
 | **Construcción de las imágenes** (`backend/Dockerfile`, `frontend/Dockerfile`) y `docker compose up --build -d` | **Probado en local**: `db`, `api` y `web` quedan *healthy*; la imagen del frontend se compila en **Debian** (en Alpine fallaba el *parser* de Rollup con «Code is nested too deeply») |
@@ -572,7 +572,7 @@ El flujo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull request` (
 |---|---|
 | `backend` | `npm ci`, `prisma generate`, `prisma validate`, `npm run lint` y `npm run test:cov` (los umbrales de cobertura hacen fallar el job si bajan). Sin base de datos |
 | `backend-db` | Levanta un servicio `postgres:16` con la base `vetsaas_test` y ejecuta `npm run test:integration` con `DATABASE_URL_TEST` (la suite `tests/db`: 9 suites, 80 tests). **La suite vacía esa base**: aquí es la desechable del servicio de CI; nunca apuntes `DATABASE_URL_TEST` a una base con datos reales |
-| `backend-newman` | `npm run postman:build` y `npm run postman:test` (la colección de 628 requests con Newman sobre el servidor de prueba, más el chat) |
+| `backend-newman` | `npm run postman:build` y `npm run postman:test` (la colección de 633 requests con Newman sobre el servidor de prueba, más el chat) |
 | `frontend` | `npm ci`, `npm run lint`, `npm run test:run` y `npm run build` |
 | `docker-build` | `docker compose build` (solo **compila** las imágenes `api` y `web`, sin publicarlas ni ejecutarlas), con `JWT_SECRET` y `POSTGRES_*` de prueba |
 

@@ -3,7 +3,7 @@ import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Field from '../ui/Field';
 import Input from '../ui/Input';
-import Modal from '../ui/Modal';
+import MarcoFormulario from '../ui/MarcoFormulario';
 import Select from '../ui/Select';
 import Textarea from '../ui/Textarea';
 import ImagenSelector from './ImagenSelector';
@@ -14,6 +14,7 @@ import { mensajeErrorImagen } from '../../utils/imagenes';
 import { CATEGORIAS } from '../../utils/pedidos';
 
 const ID_FORM = 'producto-form';
+const VOLVER = { to: '/panel/productos', texto: 'Volver a productos' };
 const CAMPOS = ['nombre', 'descripcion', 'precio', 'stock', 'categoria', 'activo'];
 const OPCIONES_CATEGORIA = CATEGORIAS.map((c) => ({ valor: c.valor, etiqueta: c.etiqueta }));
 
@@ -153,12 +154,11 @@ function Formulario({ producto, onCerrar, onGuardado }) {
   }
 
   return (
-    <Modal
-      abierto
+    <MarcoFormulario
       titulo={esEdicion ? 'Editar producto' : 'Nuevo producto'}
-      onCerrar={enviando ? undefined : onCerrar}
-      cerrarAlClickFuera={false}
-      tamano="lg"
+      descripcion={esEdicion ? 'Actualiza los datos, el stock o la imagen del producto.' : 'Agrega un artículo al catálogo de la tienda.'}
+      tituloTarjeta="Datos del producto"
+      volver={VOLVER}
       pie={
         <>
           <Button variante="secundario" onClick={onCerrar} disabled={enviando}>
@@ -220,16 +220,15 @@ function Formulario({ producto, onCerrar, onGuardado }) {
           />
         </fieldset>
       </form>
-    </Modal>
+    </MarcoFormulario>
   );
 }
 
 /**
- * Alta y edición de un producto en un Modal (con su imagen). `producto` = null crea; con un producto, edita (PATCH parcial).
- * Props: abierto, producto, onCerrar, onGuardado(producto, { cerrar }) — `cerrar: false` indica que el producto se
- * guardó pero la imagen falló (el formulario sigue abierto; el padre solo debe refrescar la lista).
+ * Alta y edición de un producto como PÁGINA (con su imagen). `producto` = null crea; con un producto, edita (PATCH parcial).
+ * Props: producto, onCerrar, onGuardado(producto, { cerrar }) — `cerrar: false` indica que el producto se guardó pero la
+ * imagen falló (se queda en la página para reintentar; no hay que salir).
  */
-export default function ProductoForm({ abierto, producto = null, onCerrar, onGuardado }) {
-  if (!abierto) return null;
+export default function ProductoForm({ producto = null, onCerrar, onGuardado }) {
   return <Formulario producto={producto} onCerrar={onCerrar} onGuardado={onGuardado} />;
 }

@@ -15,6 +15,9 @@ import api, { unwrap, unwrapConMeta } from './api';
 export const listarProductos = (params = {}, config = {}) =>
   api.get('/productos', { ...config, params }).then(unwrapConMeta);
 
+/** Un producto de la clínica por id (ADMIN_CLINICA y VETERINARIO; otra clínica → 404). */
+export const obtenerProducto = (id, config = {}) => api.get(`/productos/${id}`, config).then(unwrap);
+
 /** payload: { nombre, descripcion?, precio, stock?, categoria?, activo? } (sin clinicaId ni imagen). */
 export const crearProducto = (payload) => api.post('/productos', payload).then(unwrap);
 

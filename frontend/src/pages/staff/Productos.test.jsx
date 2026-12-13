@@ -17,15 +17,15 @@ describe('Productos (panel)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Productos' })).toBeInTheDocument();
     expect(screen.getByText(/precio, stock e imagen/)).toBeInTheDocument();
     expect(await screen.findByText('Collar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nuevo producto' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Editar Collar' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nuevo producto' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Editar Collar' })).toBeInTheDocument();
   });
 
   it('el veterinario solo consulta', async () => {
     renderConProviders(<Productos />, { usuario: usuarioDePrueba('VETERINARIO') });
     expect(screen.getByText(/solo lectura/)).toBeInTheDocument();
     expect(await screen.findByText('Collar')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Nuevo producto' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Editar Collar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Editar Collar' })).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import EmptyState from '../ui/EmptyState';
@@ -9,7 +10,6 @@ import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
 import ResumenPanel from '../panel/ResumenPanel';
-import ProductoForm from './ProductoForm';
 import ProductoImagen from './ProductoImagen';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useFetch } from '../../hooks/useFetch';
@@ -33,6 +33,9 @@ const OPCIONES_CATEGORIA = [{ valor: '', etiqueta: 'Todas' }, ...CATEGORIAS.map(
 
 const MENSAJE_CON_PEDIDOS = 'Este producto tiene pedidos y no se puede eliminar. Ocúltalo de la tienda en su lugar.';
 
+const RUTA_BASE = '/panel/productos';
+const RUTA_NUEVO = `${RUTA_BASE}/nuevo`;
+
 /**
  * Catálogo de productos de la tienda de la clínica.
  * Estados: cargando (esqueletos), error (reintento), vacío (con «Crear primer producto» para el admin) y lista paginada.
@@ -47,7 +50,6 @@ export default function ProductoList({ puedeEditar = false }) {
   const [pagina, setPagina] = useState(1);
   const [enVuelo, setEnVuelo] = useState(() => new Set()); // ids con PATCH en curso
   const [aviso, setAviso] = useState(null); // { tipo: 'ok' | 'error', texto }
-  const [formulario, setFormulario] = useState({ abierto: false, producto: null });
 
   // Búsqueda con retardo: no se consulta en cada tecla.
   useEffect(() => {
@@ -119,15 +121,6 @@ export default function ProductoList({ puedeEditar = false }) {
     }
   }
 
-  const abrirNuevo = () => setFormulario({ abierto: true, producto: null });
-  const abrirEdicion = (producto) => setFormulario({ abierto: true, producto });
-  const cerrarFormulario = () => setFormulario((previo) => ({ ...previo, abierto: false }));
-  function alGuardar(guardado, { cerrar }) {
-    setAviso(null);
-    if (cerrar) cerrarFormulario();
-    refetch();
-  }
-
   let contenido;
   if (error) {
     contenido = <ErrorState titulo="No pudimos cargar los productos" error={error} onRetry={refetch} />;
@@ -169,7 +162,7 @@ export default function ProductoList({ puedeEditar = false }) {
               Quitar filtros
             </Button>
           ) : puedeEditar ? (
-            <Button icono={Plus} onClick={abrirNuevo}>
+            <Button as={Link} to={RUTA_NUEVO} icono={Plus}>
               Crear primer producto
             </Button>
           ) : null
@@ -219,7 +212,7 @@ export default function ProductoList({ puedeEditar = false }) {
                       <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${producto.activo ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </span>
                   </button>
-                  <Button variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${producto.nombre}`} onClick={() => abrirEdicion(producto)}>
+                  <Button as={Link} to={`${RUTA_BASE}/${producto.id}/editar`} state={{ producto }} variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${producto.nombre}`}>
                     Editar
                   </Button>
                   <Button
@@ -305,7 +298,7 @@ export default function ProductoList({ puedeEditar = false }) {
           </Field>
         </div>
         {puedeEditar && (
-          <Button icono={Plus} onClick={abrirNuevo}>
+          <Button as={Link} to={RUTA_NUEVO} icono={Plus}>
             Nuevo producto
           </Button>
         )}
@@ -318,7 +311,6 @@ export default function ProductoList({ puedeEditar = false }) {
 
       {contenido}
 
-      {puedeEditar && <ProductoForm abierto={formulario.abierto} producto={formulario.producto} onCerrar={cerrarFormulario} onGuardado={alGuardar} />}
       {dialogo}
     </section>
   );

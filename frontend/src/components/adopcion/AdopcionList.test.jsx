@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actualizarAdopcion, crearAdopcion, eliminarAdopcion, listarAdopciones, subirFotoAdopcion } from '../../services/adopcionService';
 import { foto, mascotaPersonal } from '../../test/adopcion';
@@ -10,8 +10,6 @@ import AdopcionList from './AdopcionList';
 vi.mock('../../services/adopcionService');
 
 const montar = (rol = 'VETERINARIO') => renderConProviders(<AdopcionList />, { usuario: usuarioDePrueba(rol), ruta: '/panel/adopciones' });
-const formulario = () => screen.getByRole('dialog', { name: /Publicar una mascota|Editar a/ });
-const archivo = (nombre = 'foto.png') => new File([new Uint8Array(100)], nombre, { type: 'image/png' });
 
 beforeEach(() => {
   window.URL.createObjectURL = vi.fn(() => 'blob:vista-previa');
@@ -69,7 +67,7 @@ describe('AdopcionList: lista y filtros', () => {
     vi.mocked(listarAdopciones).mockResolvedValue(pagina([]));
     montar();
     expect(await screen.findByText('Aún no publicas mascotas')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publicar mi primera mascota' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Publicar mi primera mascota' })).toBeInTheDocument();
   });
 
   it('si falla muestra el error con reintento', async () => {
@@ -160,158 +158,11 @@ describe('AdopcionList: estado y eliminación', () => {
   });
 });
 
-describe('AdopcionForm: publicar', () => {
-  async function abrirNueva(user) {
+describe('AdopcionList: enlaces al formulario', () => {
+  it('«Publicar mascota» y «Editar» son enlaces a las páginas del formulario', async () => {
+    montar();
     await screen.findByText('Rocky');
-    await user.click(screen.getByRole('button', { name: 'Publicar mascota' }));
-    return formulario();
-  }
-  const llenar = async (user, d) => {
-    await user.type(within(d).getByLabelText(/^Nombre/), 'Luna');
-    await user.clear(within(d).getByLabelText('Años'));
-    await user.type(within(d).getByLabelText('Años'), '1');
-    await user.clear(within(d).getByLabelText('Meses'));
-    await user.type(within(d).getByLabelText('Meses'), '3');
-    await user.type(within(d).getByLabelText(/^Su historia/), 'Rescatada de la calle, muy juguetona.');
-  };
-
-  it('valida los campos antes de enviar', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await user.click(within(d).getByRole('button', { name: 'Publicar mascota' }));
-    expect(within(d).getByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument();
-    expect(within(d).getByText('Cuenta su historia en al menos 10 caracteres.')).toBeInTheDocument();
-    expect(crearAdopcion).not.toHaveBeenCalled();
-  });
-
-  it('antes de publicar explica que las fotos se agregan después', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    expect(within(d).getByText(/Primero publica la ficha/)).toBeInTheDocument();
-    expect(within(d).queryByLabelText('Agregar fotos')).not.toBeInTheDocument();
-  });
-
-  it('publica con el payload correcto (sin clinicaId ni estado) y queda abierto para agregar fotos', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await llenar(user, d);
-    await user.selectOptions(within(d).getByLabelText(/^Especie/), 'GATO');
-    await user.selectOptions(within(d).getByLabelText(/^Sexo/), 'HEMBRA');
-    await user.selectOptions(within(d).getByLabelText(/^Tamaño/), 'PEQUENO');
-    await user.click(within(d).getByLabelText('Vacunas al día'));
-    await user.click(within(d).getByRole('button', { name: 'Publicar mascota' }));
-
-    await waitFor(() => expect(crearAdopcion).toHaveBeenCalledTimes(1));
-    expect(crearAdopcion).toHaveBeenCalledWith({
-      nombre: 'Luna',
-      especie: 'GATO',
-      sexo: 'HEMBRA',
-      edadMeses: 15,
-      tamano: 'PEQUENO',
-      descripcion: 'Rescatada de la calle, muy juguetona.',
-      vacunado: true,
-      esterilizado: false,
-    });
-    expect(await screen.findByText(/Mascota publicada\. Ahora puedes agregar sus fotos/)).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Editar a Luna' })).toBeInTheDocument();
-    expect(within(formulario()).getByLabelText('Agregar fotos')).toBeEnabled();
-    await waitFor(() => expect(listarAdopciones).toHaveBeenCalledTimes(2)); // la lista de fondo se refrescó
-  });
-
-  it('tras publicar, un segundo envío edita (no crea un duplicado) y «Listo» cierra', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await llenar(user, d);
-    await user.click(within(d).getByRole('button', { name: 'Publicar mascota' }));
-    await screen.findByText(/Mascota publicada/);
-    await user.click(within(formulario()).getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(crearAdopcion).toHaveBeenCalledTimes(1);
-    expect(actualizarAdopcion).not.toHaveBeenCalled(); // sin cambios no hay PATCH
-  });
-
-  it('puede agregar fotos en el mismo formulario una vez publicada', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await llenar(user, d);
-    await user.click(within(d).getByRole('button', { name: 'Publicar mascota' }));
-    await screen.findByText(/Mascota publicada/);
-    const f = archivo('luna.png');
-    fireEvent.change(within(formulario()).getByLabelText('Agregar fotos'), { target: { files: [f] } });
-    await waitFor(() => expect(subirFotoAdopcion).toHaveBeenCalledWith('nueva', f, expect.anything()));
-    expect(await within(formulario()).findByText('(1 de 4)')).toBeInTheDocument();
-  });
-
-  it('un error del servidor se muestra como alerta del formulario', async () => {
-    vi.mocked(crearAdopcion).mockRejectedValue(errorApi(500, 'ERROR_INTERNO', 'Se cayó el servidor'));
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await llenar(user, d);
-    await user.click(within(d).getByRole('button', { name: 'Publicar mascota' }));
-    expect(await within(d).findByText('Se cayó el servidor')).toBeInTheDocument();
-  });
-
-  it('«Cancelar» cierra sin crear nada', async () => {
-    const { user } = montar();
-    const d = await abrirNueva(user);
-    await user.click(within(d).getByRole('button', { name: 'Cancelar' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(crearAdopcion).not.toHaveBeenCalled();
-  });
-});
-
-describe('AdopcionForm: editar', () => {
-  async function abrirEdicion(user, nombre = 'Rocky') {
-    await screen.findByText(nombre);
-    await user.click(screen.getByRole('button', { name: `Editar ${nombre}` }));
-    return screen.getByRole('dialog', { name: `Editar a ${nombre}` });
-  }
-
-  it('precarga los valores y envía solo lo que cambió (PATCH parcial)', async () => {
-    const { user } = montar();
-    const d = await abrirEdicion(user);
-    expect(within(d).getByLabelText(/^Nombre/)).toHaveValue('Rocky');
-    expect(within(d).getByLabelText('Años')).toHaveValue(2);
-    expect(within(d).getByLabelText('Meses')).toHaveValue(6);
-    await user.click(within(d).getByLabelText('Esterilizado'));
-    await user.click(within(d).getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(actualizarAdopcion).toHaveBeenCalledWith('a', { esterilizado: true }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  });
-
-  it('vaciar la raza manda raza: null; sin cambios no se llama al servidor', async () => {
-    const { user } = montar();
-    let d = await abrirEdicion(user);
-    await user.click(within(d).getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(actualizarAdopcion).not.toHaveBeenCalled();
-
-    d = await abrirEdicion(user);
-    await user.clear(within(d).getByLabelText(/^Raza/));
-    await user.click(within(d).getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(actualizarAdopcion).toHaveBeenCalledWith('a', { raza: null }));
-  });
-
-  it('el selector de estado solo ofrece Disponible y En proceso', async () => {
-    const { user } = montar();
-    const d = await abrirEdicion(user);
-    const opciones = within(within(d).getByLabelText('Estado')).getAllByRole('option').map((o) => o.value);
-    expect(opciones).toEqual(['DISPONIBLE', 'EN_PROCESO']);
-  });
-
-  it('una mascota adoptada tiene el estado bloqueado y se explica', async () => {
-    vi.mocked(listarAdopciones).mockResolvedValue(pagina([mascotaPersonal('a', { nombre: 'Rocky', estado: 'ADOPTADA' })]));
-    const { user } = montar();
-    const d = await abrirEdicion(user);
-    expect(within(d).getByLabelText('Estado')).toBeDisabled();
-    expect(within(d).getByText(/Ya fue adoptada: su estado no se puede cambiar/)).toBeInTheDocument();
-  });
-
-  it('muestra la galería con sus fotos y permite eliminar con confirmación fuera del formulario', async () => {
-    const { user } = montar();
-    const d = await abrirEdicion(user);
-    expect(within(d).getByText('(1 de 4)')).toBeInTheDocument();
-    await user.click(within(d).getByRole('button', { name: 'Eliminar la foto 1' }));
-    expect(screen.getByRole('alertdialog', { name: 'Eliminar la foto' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Publicar mascota' })).toHaveAttribute('href', '/panel/adopciones/nueva');
+    expect(screen.getByRole('link', { name: 'Editar Rocky' })).toHaveAttribute('href', '/panel/adopciones/a/editar');
   });
 });

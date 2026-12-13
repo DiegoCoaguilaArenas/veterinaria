@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   actualizarRecomendacion,
@@ -60,11 +60,11 @@ describe('RecomendacionList: lista', () => {
     montar();
     await screen.findByText('Paseos diarios');
 
-    expect(screen.getByRole('button', { name: 'Editar Paseos diarios' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Editar Paseos diarios' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Recomendación Paseos diarios visible en la ficha' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Eliminar Paseos diarios' })).toBeInTheDocument();
 
-    expect(screen.queryByRole('button', { name: 'Editar Arenero limpio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Editar Arenero limpio' })).not.toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: /Arenero limpio/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Eliminar Arenero limpio' })).not.toBeInTheDocument();
     expect(within(tarjeta('Arenero limpio')).getByText(/solo lectura/)).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe('RecomendacionList: lista', () => {
   it('un administrador ve botones en todas (puedeModificar true aunque no sean suyas)', async () => {
     vi.mocked(listarRecomendaciones).mockResolvedValue(pagina([{ ...DE_LA_COMPANERA, puedeModificar: true }]));
     montar();
-    expect(await screen.findByRole('button', { name: 'Editar Arenero limpio' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Editar Arenero limpio' })).toBeInTheDocument();
   });
 
   it('filtrar por especie, categoría y estado vuelve a pedir desde la página 1', async () => {
@@ -112,9 +112,7 @@ describe('RecomendacionList: lista', () => {
     vi.mocked(listarRecomendaciones).mockResolvedValue(pagina([]));
     const { user } = montar();
     expect(await screen.findByText('Aún no hay recomendaciones')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Escribir la primera' }));
-    expect(await screen.findByRole('dialog', { name: 'Nueva recomendación' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('link', { name: 'Escribir la primera' })).toHaveAttribute('href', '/panel/recomendaciones/nueva');
 
     await user.selectOptions(screen.getByLabelText('Especie'), 'CONEJO');
     expect(await screen.findByText('Sin resultados')).toBeInTheDocument();
@@ -244,129 +242,19 @@ describe('RecomendacionList: eliminar', () => {
   });
 });
 
-describe('RecomendacionList: formulario', () => {
-  const abrirNueva = async (user) => {
-    await user.click(await screen.findByRole('button', { name: 'Nueva recomendación' }));
-    return screen.findByRole('dialog', { name: 'Nueva recomendación' });
-  };
-
-  it('crear: valida en el cliente antes de enviar y marca cada campo', async () => {
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-
-    expect(within(dialogo).getByText('El título debe tener al menos 3 caracteres.')).toBeInTheDocument();
-    expect(within(dialogo).getByText('El texto debe tener al menos 10 caracteres.')).toBeInTheDocument();
-    expect(crearRecomendacion).not.toHaveBeenCalled();
-  });
-
-  it('crear: rechaza HTML en el cliente', async () => {
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-    await user.type(within(dialogo).getByLabelText(/^Título/), '<b>Hola</b> mundo');
-    fireEvent.change(within(dialogo).getByLabelText(/^Texto/), { target: { value: 'Contenido válido pero con <script>x</script> dentro' } });
-
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-
-    expect(within(dialogo).getAllByText('El texto no admite etiquetas HTML.')).toHaveLength(2);
-    expect(crearRecomendacion).not.toHaveBeenCalled();
-  });
-
-  it('crear: envía el texto recortado con la especie y la categoría elegidas, avisa y recarga la lista', async () => {
-    const { user } = montar();
+describe('RecomendacionList: enlaces al formulario', () => {
+  it('«Nueva recomendación» y «Editar» son enlaces a las páginas del formulario', async () => {
+    montar();
     await screen.findByText('Paseos diarios');
-    const dialogo = await abrirNueva(user);
-    await user.selectOptions(within(dialogo).getByLabelText(/^Especie/), 'GATO');
-    await user.selectOptions(within(dialogo).getByLabelText(/^Categoría/), 'ALIMENTACION');
-    await user.type(within(dialogo).getByLabelText(/^Título/), '  Agua y comida húmeda  ');
-    await user.type(within(dialogo).getByLabelText(/^Texto/), '  Ofrece agua fresca en varios puntos de la casa.  ');
-    const llamadas = vi.mocked(listarRecomendaciones).mock.calls.length;
+    expect(screen.getByRole('link', { name: 'Nueva recomendación' })).toHaveAttribute('href', '/panel/recomendaciones/nueva');
+    expect(screen.getByRole('link', { name: 'Editar Paseos diarios' })).toHaveAttribute('href', '/panel/recomendaciones/a/editar');
+  });
 
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-
-    expect(crearRecomendacion).toHaveBeenCalledWith({
-      especie: 'GATO',
-      categoria: 'ALIMENTACION',
-      titulo: 'Agua y comida húmeda',
-      contenido: 'Ofrece agua fresca en varios puntos de la casa.',
-      activa: true,
+  it('muestra el aviso que llega al volver de guardar en el formulario', async () => {
+    renderConProviders(<RecomendacionList />, {
+      usuario: usuarioDePrueba('VETERINARIO', { id: 'usuario-veterinario' }),
+      ruta: { pathname: '/panel/recomendaciones', state: { aviso: 'Recomendación «X» creada.' } },
     });
-    expect(await screen.findByText('Recomendación «Agua y comida húmeda» creada.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Nueva recomendación' })).not.toBeInTheDocument());
-    await waitFor(() => expect(vi.mocked(listarRecomendaciones).mock.calls.length).toBeGreaterThan(llamadas));
-  });
-
-  it('crear oculta (borrador): desmarcar «Visible» envía activa false', async () => {
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-    await user.type(within(dialogo).getByLabelText(/^Título/), 'Borrador de prueba');
-    await user.type(within(dialogo).getByLabelText(/^Texto/), 'Un texto de borrador suficientemente largo.');
-    await user.click(within(dialogo).getByRole('checkbox', { name: /Visible en la ficha pública/ }));
-
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-
-    expect(crearRecomendacion).toHaveBeenCalledWith(expect.objectContaining({ activa: false }));
-  });
-
-  it('un 400 del servidor se muestra bajo su campo y el formulario sigue abierto', async () => {
-    vi.mocked(crearRecomendacion).mockRejectedValueOnce(
-      errorApi(400, 'VALIDATION_ERROR', 'Datos inválidos', [{ campo: 'titulo', mensaje: 'El texto no admite etiquetas HTML' }]),
-    );
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-    await user.type(within(dialogo).getByLabelText(/^Título/), 'Título válido');
-    await user.type(within(dialogo).getByLabelText(/^Texto/), 'Un texto válido y suficientemente largo.');
-
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-
-    expect(await within(dialogo).findByText('El texto no admite etiquetas HTML')).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Nueva recomendación' })).toBeInTheDocument();
-  });
-
-  it('un error inesperado se muestra como alerta general', async () => {
-    vi.mocked(crearRecomendacion).mockRejectedValueOnce(errorApi(500, 'ERROR_INTERNO', 'Error interno del servidor'));
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-    await user.type(within(dialogo).getByLabelText(/^Título/), 'Título válido');
-    await user.type(within(dialogo).getByLabelText(/^Texto/), 'Un texto válido y suficientemente largo.');
-    await user.click(within(dialogo).getByRole('button', { name: 'Crear recomendación' }));
-    expect(await within(dialogo).findByText('Error interno del servidor')).toBeInTheDocument();
-  });
-
-  it('editar: carga los valores y envía SOLO lo que cambió', async () => {
-    const { user } = montar();
-    await screen.findByText('Paseos diarios');
-    await user.click(screen.getByRole('button', { name: 'Editar Paseos diarios' }));
-    const dialogo = await screen.findByRole('dialog', { name: 'Editar recomendación' });
-    expect(within(dialogo).getByLabelText(/^Título/)).toHaveValue('Paseos diarios');
-    expect(within(dialogo).getByLabelText(/^Especie/)).toHaveValue('PERRO');
-
-    await user.clear(within(dialogo).getByLabelText(/^Título/));
-    await user.type(within(dialogo).getByLabelText(/^Título/), 'Paseos y juego');
-    await user.click(within(dialogo).getByRole('button', { name: 'Guardar cambios' }));
-
-    expect(actualizarRecomendacion).toHaveBeenCalledWith('a', { titulo: 'Paseos y juego' });
-    expect(await screen.findByText('Recomendación «Paseos y juego» actualizada.')).toBeInTheDocument();
-  });
-
-  it('editar sin cambiar nada no llama a la API y cierra', async () => {
-    const { user } = montar();
-    await screen.findByText('Paseos diarios');
-    await user.click(screen.getByRole('button', { name: 'Editar Paseos diarios' }));
-    const dialogo = await screen.findByRole('dialog', { name: 'Editar recomendación' });
-
-    await user.click(within(dialogo).getByRole('button', { name: 'Guardar cambios' }));
-
-    expect(actualizarRecomendacion).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar recomendación' })).not.toBeInTheDocument());
-  });
-
-  it('Cancelar cierra sin guardar', async () => {
-    const { user } = montar();
-    const dialogo = await abrirNueva(user);
-    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Nueva recomendación' })).not.toBeInTheDocument());
-    expect(crearRecomendacion).not.toHaveBeenCalled();
+    expect(await screen.findByText('Recomendación «X» creada.')).toBeInTheDocument();
   });
 });

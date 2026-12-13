@@ -40,12 +40,15 @@ const Dashboard = lazy(() => import('../pages/staff/Dashboard'));
 const Agenda = lazy(() => import('../pages/staff/Agenda'));
 const Horario = lazy(() => import('../pages/staff/Horario'));
 const Recomendaciones = lazy(() => import('../pages/staff/Recomendaciones'));
+const RecomendacionFormulario = lazy(() => import('../pages/staff/RecomendacionFormulario'));
 const Solicitudes = lazy(() => import('../pages/staff/Solicitudes'));
 const CitasClinica = lazy(() => import('../pages/staff/CitasClinica'));
 const Servicios = lazy(() => import('../pages/staff/Servicios'));
 const Productos = lazy(() => import('../pages/staff/Productos'));
+const ProductoFormulario = lazy(() => import('../pages/staff/ProductoFormulario'));
 const Pedidos = lazy(() => import('../pages/staff/Pedidos'));
 const Adopciones = lazy(() => import('../pages/staff/Adopciones'));
+const AdopcionFormulario = lazy(() => import('../pages/staff/AdopcionFormulario'));
 const SolicitudesAdopcion = lazy(() => import('../pages/staff/SolicitudesAdopcion'));
 const Equipo = lazy(() => import('../pages/staff/Equipo'));
 const Marca = lazy(() => import('../pages/staff/Marca'));
@@ -140,6 +143,8 @@ export default function AppRouter() {
           <Route path="horario" element={<Horario />} />
           {/* Recomendaciones por especie: todo el personal las ve y escribe (editar/borrar lo decide el servidor) */}
           <Route path="recomendaciones" element={<Recomendaciones />} />
+          <Route path="recomendaciones/nueva" element={<RecomendacionFormulario />} />
+          <Route path="recomendaciones/:id/editar" element={<RecomendacionFormulario />} />
           {/* Bandeja de solicitudes de reserva: ADMIN_CLINICA y VETERINARIO (el layout ya lo restringe; el guard lo deja explícito) */}
           <Route
             path="solicitudes"
@@ -168,6 +173,22 @@ export default function AppRouter() {
             }
           />
           <Route
+            path="productos/nuevo"
+            element={
+              <ProtectedRoute roles={[ADMIN_CLINICA]}>
+                <ProductoFormulario />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="productos/:id/editar"
+            element={
+              <ProtectedRoute roles={[ADMIN_CLINICA]}>
+                <ProductoFormulario />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="pedidos"
             element={
               <ProtectedRoute roles={[ADMIN_CLINICA, VETERINARIO]}>
@@ -181,6 +202,22 @@ export default function AppRouter() {
             element={
               <ProtectedRoute roles={[ADMIN_CLINICA, VETERINARIO]}>
                 <Adopciones />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="adopciones/nueva"
+            element={
+              <ProtectedRoute roles={[ADMIN_CLINICA, VETERINARIO]}>
+                <AdopcionFormulario />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="adopciones/:id/editar"
+            element={
+              <ProtectedRoute roles={[ADMIN_CLINICA, VETERINARIO]}>
+                <AdopcionFormulario />
               </ProtectedRoute>
             }
           />

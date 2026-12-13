@@ -393,7 +393,7 @@ npm run test:integration  # con DATABASE_URL_TEST exportada (base "*test*" desec
 | Newman (`postman:test`) | 633 requests en 23 carpetas, 0 fallos contra la API simulada (el 2026-12-04, con 628 requests, también contra el compose con PostgreSQL real) |
 | Chat (`chat:test`) | 10 de 10 comprobaciones |
 | `tests/db` (PostgreSQL 16 real, base desechable) | 9 suites, 80 tests, en verde (7 suites el 2026-11-26; las 2 de horarios y recomendaciones, el 2026-11-27) |
-| Frontend (Vitest) | 149 archivos, 2340 tests |
+| Frontend (Vitest) | 152 archivos, 2350 tests |
 | Lint y build del frontend | 0 errores y 0 avisos; compilación sin errores |
 | API | 100 operaciones, 74 rutas, 21 públicas, 72 restringidas por rol, 74 códigos de error |
 

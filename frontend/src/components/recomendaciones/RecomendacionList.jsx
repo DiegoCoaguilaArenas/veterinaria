@@ -1,4 +1,5 @@
 import { Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
@@ -7,7 +8,6 @@ import ErrorState from '../ui/ErrorState';
 import Field from '../ui/Field';
 import Select from '../ui/Select';
 import Skeleton from '../ui/Skeleton';
-import RecomendacionForm from './RecomendacionForm';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import ResumenPanel from '../panel/ResumenPanel';
 import { useFetch } from '../../hooks/useFetch';
@@ -30,6 +30,9 @@ const OPCIONES_CATEGORIA = [{ valor: '', etiqueta: 'Todas' }, ...CATEGORIAS_RECO
 
 const MENSAJE_AJENA = 'Solo su autora o autor y el administrador pueden modificar esta recomendación.';
 
+const RUTA_BASE = '/panel/recomendaciones';
+const RUTA_NUEVA = `${RUTA_BASE}/nueva`;
+
 /**
  * Recomendaciones por especie de la clínica (panel del personal). Todo el personal ve las de la clínica; cada una indica su
  * autor y solo se puede editar, ocultar o borrar si `puedeModificar` (su autor o el administrador). Estados: cargando,
@@ -42,8 +45,9 @@ export default function RecomendacionList() {
   const [estado, setEstado] = useState('todas');
   const [pagina, setPagina] = useState(1);
   const [enVuelo, setEnVuelo] = useState(() => new Set()); // ids con PATCH en curso
-  const [aviso, setAviso] = useState(null); // { tipo: 'ok' | 'error', texto }
-  const [formulario, setFormulario] = useState({ abierto: false, recomendacion: null });
+  // Al volver de guardar en la página del formulario llega el aviso por el estado de la navegación.
+  const avisoInicial = useLocation().state?.aviso;
+  const [aviso, setAviso] = useState(() => (avisoInicial ? { tipo: 'ok', texto: avisoInicial } : null)); // { tipo: 'ok' | 'error', texto }
 
   const { data, loading, error, refetch, setData } = useFetch(
     (signal) =>
@@ -117,16 +121,6 @@ export default function RecomendacionList() {
     }
   }
 
-  const abrirNueva = () => setFormulario({ abierto: true, recomendacion: null });
-  const abrirEdicion = (recomendacion) => setFormulario({ abierto: true, recomendacion });
-  const cerrarFormulario = () => setFormulario((previo) => ({ ...previo, abierto: false }));
-  function alGuardar(guardada) {
-    const eraNueva = !formulario.recomendacion;
-    setAviso({ tipo: 'ok', texto: eraNueva ? `Recomendación «${guardada.titulo}» creada.` : `Recomendación «${guardada.titulo}» actualizada.` });
-    cerrarFormulario();
-    refetch();
-  }
-
   let contenido;
   if (error) {
     contenido = <ErrorState titulo="No pudimos cargar las recomendaciones" error={error} onRetry={refetch} />;
@@ -165,7 +159,7 @@ export default function RecomendacionList() {
               Quitar filtros
             </Button>
           ) : (
-            <Button icono={Plus} onClick={abrirNueva}>
+            <Button as={Link} to={RUTA_NUEVA} icono={Plus}>
               Escribir la primera
             </Button>
           )
@@ -213,7 +207,7 @@ export default function RecomendacionList() {
                         <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${r.activa ? 'translate-x-5' : 'translate-x-0.5'}`} />
                       </span>
                     </button>
-                    <Button variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${r.titulo}`} onClick={() => abrirEdicion(r)}>
+                    <Button as={Link} to={`${RUTA_BASE}/${r.id}/editar`} state={{ recomendacion: r }} variante="secundario" tamano="sm" icono={Pencil} aria-label={`Editar ${r.titulo}`}>
                       Editar
                     </Button>
                     <Button
@@ -279,7 +273,7 @@ export default function RecomendacionList() {
             <Select opciones={OPCIONES_ESTADO} value={estado} onChange={cambiarFiltro(setEstado)} />
           </Field>
         </div>
-        <Button icono={Plus} onClick={abrirNueva}>
+        <Button as={Link} to={RUTA_NUEVA} icono={Plus}>
           Nueva recomendación
         </Button>
       </div>
@@ -291,7 +285,6 @@ export default function RecomendacionList() {
 
       {contenido}
 
-      <RecomendacionForm abierto={formulario.abierto} recomendacion={formulario.recomendacion} onCerrar={cerrarFormulario} onGuardado={alGuardar} />
       {dialogo}
     </section>
   );

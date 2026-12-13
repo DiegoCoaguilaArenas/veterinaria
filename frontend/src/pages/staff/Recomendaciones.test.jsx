@@ -20,7 +20,7 @@ describe('Recomendaciones (panel)', () => {
     expect(screen.getByText(/no reemplaza una consulta veterinaria/)).toBeInTheDocument();
     expect(screen.getByText(/evita indicar medicamentos o dosis/)).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 3, name: 'Paseos diarios' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nueva recomendación' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nueva recomendación' })).toBeInTheDocument();
   });
 
   it('fija el título del documento', async () => {

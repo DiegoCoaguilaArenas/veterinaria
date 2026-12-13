@@ -3,7 +3,7 @@ import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Field from '../ui/Field';
 import Input from '../ui/Input';
-import Modal from '../ui/Modal';
+import MarcoFormulario from '../ui/MarcoFormulario';
 import Select from '../ui/Select';
 import Textarea from '../ui/Textarea';
 import GaleriaUploader from './GaleriaUploader';
@@ -13,6 +13,7 @@ import { actualizarAdopcion, crearAdopcion } from '../../services/adopcionServic
 import { ESPECIES, ESTADOS_EDITABLES, infoEstadoAdopcion, SEXOS, TAMANOS } from '../../utils/adopcion';
 
 const ID_FORM = 'adopcion-form';
+const VOLVER = { to: '/panel/adopciones', texto: 'Volver a las mascotas' };
 const CAMPOS = ['nombre', 'especie', 'raza', 'sexo', 'edadMeses', 'tamano', 'descripcion', 'estadoSalud', 'caracter', 'estado', 'vacunado', 'esterilizado'];
 const OPCIONES_ESTADO = ESTADOS_EDITABLES.map((valor) => ({ valor, etiqueta: infoEstadoAdopcion(valor).etiqueta }));
 
@@ -159,12 +160,11 @@ function Formulario({ mascota, onCerrar, onGuardado }) {
 
   return (
     <>
-      <Modal
-        abierto
+      <MarcoFormulario
         titulo={esEdicion ? `Editar a ${base.nombre}` : 'Publicar una mascota'}
-        onCerrar={enviando ? undefined : onCerrar}
-        cerrarAlClickFuera={false}
-        tamano="lg"
+        descripcion={esEdicion ? 'Actualiza su ficha, su estado y sus fotos.' : 'Publica una mascota para que las familias la encuentren y pidan adoptarla.'}
+        tituloTarjeta="Datos de la mascota"
+        volver={VOLVER}
         pie={
           <>
             <Button variante="secundario" onClick={onCerrar} disabled={enviando}>
@@ -254,18 +254,17 @@ function Formulario({ mascota, onCerrar, onGuardado }) {
             <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">Primero publica la ficha: luego podrás agregar hasta 4 fotos en este mismo formulario.</p>
           )}
         </div>
-      </Modal>
+      </MarcoFormulario>
       {dialogo}
     </>
   );
 }
 
 /**
- * Alta y edición de una mascota en adopción en un Modal. `mascota` = null publica (DISPONIBLE); con una mascota, edita con PATCH
- * parcial. Al crear, el formulario sigue abierto en modo edición para agregar las fotos (necesitan el id de la mascota).
- * Props: abierto, mascota, onCerrar, onGuardado(mascota, { cerrar }) — `cerrar: false` indica que solo hay que refrescar la lista.
+ * Alta y edición de una mascota en adopción como PÁGINA. `mascota` = null publica (DISPONIBLE); con una mascota, edita con PATCH
+ * parcial. Al crear, la página sigue abierta en modo edición para agregar las fotos (necesitan el id de la mascota).
+ * Props: mascota, onCerrar, onGuardado(mascota, { cerrar }) — `cerrar: false` indica que se queda en la página (fotos o alta recién hecha).
  */
-export default function AdopcionForm({ abierto, mascota = null, onCerrar, onGuardado }) {
-  if (!abierto) return null;
+export default function AdopcionForm({ mascota = null, onCerrar, onGuardado }) {
   return <Formulario mascota={mascota} onCerrar={onCerrar} onGuardado={onGuardado} />;
 }
